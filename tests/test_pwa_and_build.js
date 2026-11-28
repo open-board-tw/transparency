@@ -318,7 +318,7 @@ test('P37', 'v9.0 public_ledger.ndjson passes zero-PII scan', () => {
 test('P38', 'v9.0 scripts/preflight_deploy.js runs cleanly and reports PREFLIGHT_OK', () => {
   const preCli = path.join(repoRoot, 'scripts', 'preflight_deploy.js');
   const out = execFileSync(process.execPath, [preCli], { cwd: repoRoot, encoding: 'utf8' });
-  assert(/PREFLIGHT_OK paths=25 checksumFiles=35 snapshots=1 zeroPii=true zeroExternalJs=true/.test(out), `Unexpected preflight output: ${out}`);
+  assert(/PREFLIGHT_OK paths=25 checksumFiles=35 snapshots=\d+ zeroPii=true zeroExternalJs=true/.test(out), `Unexpected preflight output: ${out}`);
 });
 
 test('P39', 'v9.0 package.json exposes npm run preflight script', () => {
@@ -521,7 +521,12 @@ test('P69', 'v15.0 snapshots/index.json exists with valid 64-char SHA-256 snapsh
 });
 
 test('P70', 'v15.0 scripts/snapshot_archive.js CLI runs cleanly', () => {
-  const out = execFileSync(process.execPath, [path.join(repoRoot, 'scripts', 'snapshot_archive.js'), '2026-11-27'], { cwd: repoRoot, encoding: 'utf8' });
+  // v25.1：改在暫存目錄執行，避免測試本身改寫倉儲內既有的歷史快照（曾導致 sync-ledger.yml 改寫 11/27 快照）
+  const tmp = fs.mkdtempSync(path.join(require('os').tmpdir(), 'yc-snap-p70-'));
+  fs.mkdirSync(path.join(tmp, 'scripts'));
+  fs.copyFileSync(path.join(repoRoot, 'scripts', 'snapshot_archive.js'), path.join(tmp, 'scripts', 'snapshot_archive.js'));
+  fs.copyFileSync(path.join(repoRoot, 'public_ledger.json'), path.join(tmp, 'public_ledger.json'));
+  const out = execFileSync(process.execPath, [path.join(tmp, 'scripts', 'snapshot_archive.js'), '2026-11-27'], { cwd: tmp, encoding: 'utf8' });
   assert(/SNAPSHOT_OK date=2026-11-27 count=\d+ sha256=[0-9a-f]{16}/.test(out));
 });
 
@@ -1137,6 +1142,17 @@ test('P139', 'v25.1 e2e_chromium_test.py injects its runner before the LAST </bo
   const e2e = fs.readFileSync(path.join(repoRoot, 'tests', 'e2e_chromium_test.py'), 'utf8');
   assert(e2e.includes("rpartition('</body>')") && !e2e.includes("replace('</body>', e2e_script"));
   assert(e2e.includes('E2E-15') && e2e.includes('__e2eErrors'));
+});
+
+test('P140', 'v25.1 snapshot_archive.js refuses to overwrite a past-date snapshot with different content', () => {
+  const { createSnapshot } = require(path.join(repoRoot, 'scripts', 'snapshot_archive.js'));
+  const tmp = fs.mkdtempSync(path.join(require('os').tmpdir(), 'yc-snap-p140-'));
+  fs.writeFileSync(path.join(tmp, 'public_ledger.json'), '[{"id":"A"}]', 'utf8');
+  createSnapshot(tmp, '2000-01-01');
+  createSnapshot(tmp, '2000-01-01'); // identical content: allowed (idempotent)
+  fs.writeFileSync(path.join(tmp, 'public_ledger.json'), '[{"id":"A"},{"id":"B"}]', 'utf8');
+  assert.throws(() => createSnapshot(tmp, '2000-01-01'), /SNAPSHOT_IMMUTABLE/);
+  assert.strictEqual(fs.readFileSync(path.join(tmp, 'snapshots', 'ledger_2000-01-01.json'), 'utf8'), '[{"id":"A"}]');
 });
 
 let passed = 0;

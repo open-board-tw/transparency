@@ -1,7 +1,7 @@
 {
   "schema": "yc-api-summary-v1",
   "version": "25.0.0",
-  "generatedAt": "2026-11-28T15:22:35.751Z",
+  "generatedAt": "2026-11-28T15:32:59.209Z",
   "disclaimer": "本端點僅提供去個資之客觀公開統計摘要，不代表主管機關違法或裁罰認定。",
   "totalCases": 1,
   "byDomain": {
