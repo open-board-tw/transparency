@@ -5,7 +5,16 @@
   <id>https://veryjasper.github.io/transparency/feed.xml</id>
   <link href="https://veryjasper.github.io/transparency/feed.xml" rel="self" type="application/atom+xml" />
   <link href="https://veryjasper.github.io/transparency/" rel="alternate" type="text/html" />
-  <updated>2026-11-25T00:00:00Z</updated>
+  <updated>2026-11-28T00:00:00Z</updated>
+  <entry>
+    <id>urn:yellow-card-ledger:YC-2026-002</id>
+    <title>[noise] 【系統測試 B】上線驗證用測試案件，請勿合併（TEST-CLEAN-001）</title>
+    <category term="noise" />
+    <link href="https://veryjasper.github.io/transparency/#case=YC-2026-002" rel="alternate" type="text/html" />
+    <link href="https://veryjasper.github.io/transparency/api/cases/YC-2026-002.json" rel="alternate" type="application/json" />
+    <updated>2026-11-28T00:00:00Z</updated>
+    <summary type="text">測試機關 TEST-CLEAN-001｜目前僅止於行政勸導／陳情紀錄（非主管機關違法裁罰認定）｜此為自動轉 PR 測試，內容不含任何個資，驗證完畢後將關閉、不合併。</summary>
+  </entry>
   <entry>
     <id>urn:yellow-card-ledger:YC-2026-001</id>
     <title>[consumer] UdiLife 生活大師 百研加長乳膠防滑家事手套/洗碗手套/多用途手套-1雙入（公競字第1150016256號）</title>

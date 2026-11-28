@@ -1,32 +1,32 @@
 {
   "schema": "yc-api-summary-v1",
   "version": "25.0.0",
-  "generatedAt": "2026-11-28T15:32:59.209Z",
+  "generatedAt": "2026-11-28T15:33:51.456Z",
   "disclaimer": "本端點僅提供去個資之客觀公開統計摘要，不代表主管機關違法或裁罰認定。",
-  "totalCases": 1,
+  "totalCases": 2,
   "byDomain": {
     "consumer": 1,
     "traffic": 0,
-    "noise": 0
+    "noise": 1
   },
   "byVerifyStatus": {
     "persists": 1,
-    "unchecked": 0,
+    "unchecked": 1,
     "modified": 0,
     "delisted": 0,
     "contested": 0
   },
   "byEnforcement": {
-    "advisory_only": 1,
+    "advisory_only": 2,
     "penalized": 0,
     "none": 0
   },
   "archiveCoverage": {
     "archivedCount": 0,
-    "totalCases": 1,
+    "totalCases": 2,
     "coveragePct": 0
   },
-  "ledgerSha256": "b7dc8c602113248fa35a8e37fec6f44050a27163085f3c32f0578e33b67ed68c",
+  "ledgerSha256": "8667226e1c0481e32bc1f7308abb51f28751442a409c8894f4428b732118b55d",
   "endpoints": {
     "ledger": "./public_ledger.json",
     "ndjson": "./public_ledger.ndjson",
@@ -37,6 +37,7 @@
     "checksums": "./SHA256SUMS.txt"
   },
   "caseEndpoints": {
-    "YC-2026-001": "./api/cases/YC-2026-001.json"
+    "YC-2026-001": "./api/cases/YC-2026-001.json",
+    "YC-2026-002": "./api/cases/YC-2026-002.json"
   }
 }

@@ -64,5 +64,67 @@
         "note": "收到公平會回函（案號 1151115006），當日實測原商品頁主標題仍保留「乳膠」字樣，建檔開放後續接力查核。"
       }
     ]
+  },
+  {
+    "id": "YC-2026-002",
+    "domain": "noise",
+    "title": "【系統測試 B】上線驗證用測試案件，請勿合併",
+    "platform": "測試用路段（非真實地點）",
+    "sku": "",
+    "productUrl": "https://ww3.moenv.gov.tw/",
+    "waybackUrl": "",
+    "category": "環境噪音公害",
+    "pageClaim": "系統上線驗證，非真實案件。",
+    "specText": "系統上線驗證，非真實案件。",
+    "summary": "此為自動轉 PR 測試，內容不含任何個資，驗證完畢後將關閉、不合併。",
+    "agency": "測試機關",
+    "agencyPortal": "https://ww3.moenv.gov.tw/",
+    "docType": "其他公開公文",
+    "statutoryDeadline": "",
+    "letterNo": "TEST-CLEAN-001",
+    "reportDate": "2026-11-28",
+    "letterDate": "2026-11-28",
+    "replyDate": "",
+    "submittedBy": "GitHub Issue #2",
+    "submittedAt": "2026-11-28",
+    "verifyStatus": "unchecked",
+    "lastCheckedDate": "2026-11-28",
+    "lastCheckedBy": "GitHub Issue #2",
+    "agencyReplyExcerpt": "",
+    "officialEnforcement": {
+      "status": "advisory_only",
+      "decisionNo": "",
+      "decisionDate": "",
+      "decisionUrl": "",
+      "summary": ""
+    },
+    "screenshots": [],
+    "crossPlatformLinks": [],
+    "sourceIssueNumber": 2,
+    "sourceIssueUrl": "https://github.com/veryjasper/transparency/issues/2",
+    "revisions": [
+      {
+        "at": "2026-11-28",
+        "actor": "github-actions[bot]",
+        "action": "由 GitHub Issue #2 自動審核同步匯入"
+      }
+    ],
+    "timeline": [
+      {
+        "date": "2026-11-28",
+        "actor": "測試機關",
+        "type": "warning",
+        "epistemic": "政府正式回覆",
+        "note": "登錄公文／陳情案號 TEST-CLEAN-001（其他公開公文）。"
+      },
+      {
+        "date": "2026-11-28",
+        "actor": "GitHub Issue #2",
+        "type": "report",
+        "epistemic": "使用者實測觀察",
+        "note": "此為自動轉 PR 測試，內容不含任何個資，驗證完畢後將關閉、不合併。"
+      }
+    ],
+    "integrityHash": "1f35c1ec"
   }
 ]

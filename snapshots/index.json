@@ -1,5 +1,11 @@
 [
   {
+    "date": "2026-11-28",
+    "file": "ledger_2026-11-28.json",
+    "count": 2,
+    "sha256": "77b3d3b202f774647cdd7105658e2ca008e1c49ecf01d2bbc0e717345cb69e91"
+  },
+  {
     "date": "2026-11-27",
     "file": "ledger_2026-11-27.json",
     "count": 1,
