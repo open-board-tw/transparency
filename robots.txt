@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /tests/
+Disallow: /scripts/
+Sitemap: https://veryjasper.github.io/transparency/sitemap.xml

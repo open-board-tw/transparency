@@ -1,0 +1,42 @@
+{
+  "schema": "yc-api-summary-v1",
+  "version": "25.0.0",
+  "generatedAt": "2026-11-28T15:22:35.751Z",
+  "disclaimer": "本端點僅提供去個資之客觀公開統計摘要，不代表主管機關違法或裁罰認定。",
+  "totalCases": 1,
+  "byDomain": {
+    "consumer": 1,
+    "traffic": 0,
+    "noise": 0
+  },
+  "byVerifyStatus": {
+    "persists": 1,
+    "unchecked": 0,
+    "modified": 0,
+    "delisted": 0,
+    "contested": 0
+  },
+  "byEnforcement": {
+    "advisory_only": 1,
+    "penalized": 0,
+    "none": 0
+  },
+  "archiveCoverage": {
+    "archivedCount": 0,
+    "totalCases": 1,
+    "coveragePct": 0
+  },
+  "ledgerSha256": "b7dc8c602113248fa35a8e37fec6f44050a27163085f3c32f0578e33b67ed68c",
+  "endpoints": {
+    "ledger": "./public_ledger.json",
+    "ndjson": "./public_ledger.ndjson",
+    "atomFeed": "./feed.xml",
+    "schema": "./schema/public_ledger.schema.json",
+    "snapshots": "./snapshots/index.json",
+    "healthReport": "./HEALTH_REPORT.md",
+    "checksums": "./SHA256SUMS.txt"
+  },
+  "caseEndpoints": {
+    "YC-2026-001": "./api/cases/YC-2026-001.json"
+  }
+}

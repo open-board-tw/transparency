@@ -1,0 +1,19 @@
+{
+  "name": "黃牌接力板｜公民監督與行政勸導公開檔案庫",
+  "short_name": "黃牌接力板",
+  "description": "民間獨立、零後端成本的台灣跨領域公民監督與行政勸導公開檔案庫",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7f6f2",
+  "theme_color": "#18181b",
+  "lang": "zh-Hant-TW",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

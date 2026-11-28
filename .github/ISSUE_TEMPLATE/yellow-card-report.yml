@@ -1,0 +1,124 @@
+name: 登錄公開行政勸導／陳情紀錄
+description: 提報去個資化之政府行政勸導書函、交通違停熱點或噪音公害陳情追蹤紀錄
+title: "[待審] 標的名稱（公文／陳情案號）"
+labels: ["triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **收錄原則**：本檔案庫非政府官方網站，僅客觀收錄去個資之公文字號、發函日與實測觀察，**嚴禁張貼自然人姓名、電話、車牌號碼或個人門牌**。
+        維護者加上 `verified` 標籤後，系統將自動執行個資掃描與 Schema 驗證並開啟 Pull Request 寫入 `public_ledger.json`。
+  - type: dropdown
+    id: domain
+    attributes:
+      label: 監督領域
+      options:
+        - consumer（消費行政勸導）
+        - traffic（交通違停陳情）
+        - noise（環境噪音公害）
+    validations:
+      required: true
+  - type: input
+    id: item_title
+    attributes:
+      label: 標的名稱／商品或路段名稱
+      placeholder: 例：某某品牌乳膠手套／忠孝東路四段口紅線違停熱點
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: 銷售平台／發生地點路段
+      placeholder: 例：PChome 24h購物／臺北市大安區某路段
+    validations:
+      required: true
+  - type: input
+    id: agency
+    attributes:
+      label: 主管機關名稱
+      placeholder: 例：公平交易委員會／臺北市政府警察局／環境部
+    validations:
+      required: true
+  - type: input
+    id: letter_no
+    attributes:
+      label: 主管機關公文字號／陳情案號
+      placeholder: 例：公競字第1150016256號
+    validations:
+      required: true
+  - type: input
+    id: letter_date
+    attributes:
+      label: 發函或陳情日期（YYYY-MM-DD）
+      placeholder: 例：2026-11-20（亦支援民國年如 115年11月20日）
+    validations:
+      required: true
+  - type: dropdown
+    id: doc_type
+    attributes:
+      label: 公文／案件性質
+      options:
+        - 行政勸導（無明定改正期限）
+        - 限期改正通知
+        - 員警到場勸導／舉發紀錄
+        - 環保稽查勸導紀錄
+        - 其他公開公文
+    validations:
+      required: true
+  - type: input
+    id: source_url
+    attributes:
+      label: 原始來源網址（商品頁／官方公告／Wayback 快照）
+      placeholder: https://...
+    validations:
+      required: true
+  - type: input
+    id: page_claim
+    attributes:
+      label: 頁面宣稱／現場狀況簡述
+      placeholder: 例：主標題標示「乳膠」
+    validations:
+      required: false
+  - type: input
+    id: spec_text
+    attributes:
+      label: 實際規格／法規或量測對照
+      placeholder: 例：規格表載明「材質：PVC聚氯乙烯」
+    validations:
+      required: false
+  - type: textarea
+    id: objective_summary
+    attributes:
+      label: 客觀事實摘要（請勿使用違法、詐欺等定罪字眼）
+    validations:
+      required: true
+  - type: textarea
+    id: agency_reply_excerpt
+    attributes:
+      label: 政府回函去個資重點摘錄（選填）
+      placeholder: 請先移除個人姓名、Email、電話與承辦人姓名
+    validations:
+      required: false
+  - type: input
+    id: decision_no
+    attributes:
+      label: 正式處分書字號（選填，僅限主管機關正式裁處）
+      placeholder: 例：公處字第115000012號（若僅為行政勸導請留空）
+    validations:
+      required: false
+  - type: input
+    id: decision_url
+    attributes:
+      label: 官方處分公開網址（選填，須為 https://）
+      placeholder: https://www.ftc.gov.tw/...
+    validations:
+      required: false
+  - type: checkboxes
+    id: privacy_check
+    attributes:
+      label: 個資與中立性確認
+      options:
+        - label: 我已確認文字與圖片均不含個人姓名、手機、Email、車牌與門牌。
+          required: true
+        - label: 我了解行政勸導不等於違法裁罰認定。
+          required: true

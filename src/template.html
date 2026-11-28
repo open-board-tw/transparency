@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https:; connect-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self';" />
+  <title>黃牌接力板｜公民監督與行政勸導公開檔案庫</title>
+  <meta name="theme-color" content="#18181b" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="alternate" type="application/atom+xml" title="黃牌接力板公開檔案訂閱（Atom 1.0）" href="./feed.xml" />
+
+  <style id="compiled-tailwind-css">/*__INJECT_COMPILED_CSS__*/</style>
+  <script id="inline-svg-icons">
+    (function () {
+      const ICONS = {
+        'archive': '<rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/>',
+        'bar-chart-2': '<line x1="18" x2="18" y1="20" y2="10"/><line x1="12" x2="12" y1="20" y2="4"/><line x1="6" x2="6" y1="20" y2="14"/>',
+        'book-open': '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
+        'car': '<path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/>',
+        'check': '<path d="M20 6 9 17l-5-5"/>',
+        'check-circle-2': '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
+        'clock': '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+        'copy': '<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
+        'download': '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/>',
+        'external-link': '<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
+        'file-code-2': '<path d="M4 22h14a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v4"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="m5 12-3 3 3 3"/><path d="m9 18 3-3-3-3"/>',
+        'file-down': '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M12 18v-6"/><path d="m9 15 3 3 3-3"/>',
+        'file-pen-line': '<path d="m18 5-2.414-2.414A2 2 0 0 0 14.172 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2"/><path d="M21.378 12.626a1 1 0 0 0-3.004-3.004l-4.01 4.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z"/><path d="M8 18h1"/>',
+        'file-text': '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>',
+        'git-branch': '<line x1="6" x2="6" y1="3" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/>',
+        'git-pull-request': '<circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M13 6h3a2 2 0 0 1 2 2v7"/><line x1="6" x2="6" y1="9" y2="21"/>',
+        'image': '<rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>',
+        'layers': '<path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/>',
+        'layout-list': '<rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/><path d="M14 4h7"/><path d="M14 9h7"/><path d="M14 15h7"/><path d="M14 20h7"/>',
+        'link-2': '<path d="M9 17H7A5 5 0 0 1 7 7h2"/><path d="M15 7h2a5 5 0 1 1 0 10h-2"/><line x1="8" x2="16" y1="12" y2="12"/>',
+        'lock': '<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+        'plus': '<path d="M5 12h14"/><path d="M12 5v14"/>',
+        'refresh-cw': '<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>',
+        'scale': '<path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/>',
+        'search': '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+        'share-2': '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/><line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/>',
+        'sheet': '<rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><line x1="3" x2="21" y1="9" y2="9"/><line x1="3" x2="21" y1="15" y2="15"/><line x1="9" x2="9" y1="9" y2="21"/>',
+        'shield-alert': '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="M12 8v4"/><path d="M12 16h.01"/>',
+        'shield-check': '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>',
+        'shopping-bag': '<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>',
+        'sparkles': '<path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/>',
+        'table-2': '<path d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2V9M9 21H5a2 2 0 0 1-2-2V9m0 0h18"/>',
+        'undo-2': '<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"/>',
+        'upload': '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/>',
+        'volume-2': '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>',
+        'wand-2': '<path d="m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.2 1.2 0 0 0 1.72 0L21.64 5.36a1.2 1.2 0 0 0 0-1.72"/><path d="m14 7 3 3"/>',
+        'x': '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>'
+      };
+      window.lucide = {
+        createIcons: function () {
+          if (typeof document === 'undefined') return;
+          document.querySelectorAll('i[data-lucide]').forEach(function (el) {
+            const name = el.getAttribute('data-lucide');
+            const body = ICONS[name];
+            if (!body) return;
+            const cls = el.getAttribute('class') || 'w-4 h-4';
+            const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            svg.setAttribute('viewBox', '0 0 24 24');
+            svg.setAttribute('fill', 'none');
+            svg.setAttribute('stroke', 'currentColor');
+            svg.setAttribute('stroke-width', '2');
+            svg.setAttribute('stroke-linecap', 'round');
+            svg.setAttribute('stroke-linejoin', 'round');
+            svg.setAttribute('aria-hidden', 'true');
+            svg.setAttribute('class', cls);
+            svg.innerHTML = body;
+            el.replaceWith(svg);
+          });
+        }
+      };
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-paper: #f7f6f2;
+      --bg-surface: #ffffff;
+      --border-hairline: #e5e4df;
+      --ink-primary: #18181b;
+    }
+    body {
+      font-family: 'Inter', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-paper);
+      color: var(--ink-primary);
+      text-rendering: optimizeLegibility;
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .mono-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    .hairline { border-color: var(--border-hairline); }
+    .modal-backdrop {
+      background: rgba(24, 24, 27, 0.52);
+      backdrop-filter: blur(3px);
+    }
+    .record-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      transition: border-color 150ms ease, box-shadow 150ms ease;
+    }
+    .record-card:hover {
+      border-color: #c8c6be;
+      box-shadow: 0 2px 10px rgba(24, 24, 27, 0.04);
+    }
+    kbd {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 10px;
+      line-height: 1;
+    }
+  </style>
+  <style id="offline-fallback-css">
+    /* Zero-CDN Offline Fallback Styles (active ONLY when Tailwind CDN fails to load) */
+    html.offline-fallback body {
+      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background: #fafaf9;
+      color: #18181b;
+      margin: 0;
+      line-height: 1.55;
+    }
+    html.offline-fallback .hidden { display: none !important; }
+    html.offline-fallback header { background: #fff; border-bottom: 1px solid #e4e4e7; padding: 10px 16px; position: sticky; top: 0; z-index: 30; }
+    html.offline-fallback main { max-width: 1024px; margin: 0 auto; padding: 20px 16px; }
+    html.offline-fallback .flex { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    html.offline-fallback .justify-between { justify-content: space-between; }
+    html.offline-fallback .grid { display: grid; gap: 12px; }
+    html.offline-fallback .bg-white { background: #fff; border: 1px solid #e4e4e7; border-radius: 10px; padding: 14px; }
+    html.offline-fallback button, html.offline-fallback a { cursor: pointer; font-size: 13px; border-radius: 6px; padding: 6px 10px; text-decoration: none; }
+    html.offline-fallback button { border: 1px solid #d4d4d8; background: #fff; color: #18181b; }
+    html.offline-fallback button.bg-zinc-900 { background: #18181b; color: #fff; border-color: #18181b; }
+    html.offline-fallback input, html.offline-fallback select, html.offline-fallback textarea {
+      border: 1px solid #d4d4d8; border-radius: 6px; padding: 6px 8px; font-size: 13px; background: #fff; color: #18181b;
+    }
+    html.offline-fallback .fixed.inset-0 {
+      position: fixed; inset: 0; background: rgba(24,24,27,0.55); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50;
+    }
+    html.offline-fallback .fixed.inset-0 > div {
+      background: #fff; border-radius: 12px; max-width: 720px; width: 100%; max-height: 90vh; overflow-y: auto; padding: 18px;
+    }
+  </style>
+  <style id="print-dossier-css">
+    @media print {
+      body { background: #fff !important; color: #000 !important; font-size: 11pt !important; }
+      header, #leaderboard-panel, footer, button, .modal-backdrop, #toast { display: none !important; }
+      main { max-width: 100% !important; padding: 0 !important; margin: 0 !important; }
+      article, .rounded-xl, .rounded-lg { break-inside: avoid; box-shadow: none !important; border: 1px solid #999 !important; }
+      a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 8.5pt; color: #333; word-break: break-all; }
+    }
+  </style>
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Dataset",
+      "name": "黃牌接力板｜公民監督與行政勸導公開檔案庫",
+      "description": "民間獨立、零後端成本的台灣跨領域公民監督公開檔案庫，客觀紀錄去個資政府行政勸導書函、交通違停熱點與環境噪音公害陳情追蹤，不代表主管機關違法認定。",
+      "inLanguage": "zh-Hant-TW",
+      "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "isAccessibleForFree": true
+    }
+  </script>
+  <style id="high-contrast-css">
+    html.high-contrast body { background: #ffffff !important; color: #000000 !important; }
+    html.high-contrast .bg-white, html.high-contrast .bg-zinc-50 { background: #ffffff !important; border-color: #000000 !important; }
+    html.high-contrast .text-zinc-500, html.high-contrast .text-zinc-600, html.high-contrast .text-zinc-400 { color: #18181b !important; }
+    html.high-contrast a { color: #0000ee !important; text-decoration: underline !important; }
+    html.high-contrast button { border-color: #000000 !important; }
+  </style>
+  <style id="mobile-touch-css">
+    @media (max-width: 640px) {
+      button, a[role="button"], label.cursor-pointer { min-height: 36px; }
+      #detail-badges { gap: 6px; }
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+  <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-3 focus:py-1.5 focus:bg-zinc-900 focus:text-white focus:rounded-md focus:text-xs">跳至主要內容</a>
+  <!-- Non-Government Civic Disclaimer Strip -->
+  <div class="bg-zinc-900 text-zinc-300 text-[11px] py-1.5 px-4 text-center">
+    民間獨立公民科技檔案庫（非政府官方網站）・僅客觀收錄去個資之行政勸導、陳情公文與眾包實測，不代表主管機關立場，亦不作違法認定
+  </div>
+
+  <!-- Minimal Editorial Top Bar -->
+  <header class="bg-white/95 backdrop-blur border-b hairline sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="w-7 h-7 rounded-md bg-zinc-900 text-amber-400 flex items-center justify-center shrink-0">
+          <i data-lucide="archive" class="w-4 h-4"></i>
+        </span>
+        <div class="flex items-baseline gap-2 min-w-0">
+          <h1 class="text-sm sm:text-base font-bold tracking-tight text-zinc-900 truncate">黃牌接力板</h1>
+          <span class="hidden sm:inline text-xs text-zinc-400 truncate">公民監督與行政勸導公開檔案庫</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1 sm:gap-1.5">
+        <button id="btn-open-guide" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100 rounded-md transition">
+          <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
+          <span class="hidden md:inline">收錄與中立原則</span>
+        </button>
+        <button id="btn-open-github-sync" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100 rounded-md transition" title="GitHub Issues 協作設定">
+          <i data-lucide="git-branch" class="w-3.5 h-3.5"></i>
+          <span class="hidden md:inline">GitHub 協作</span>
+        </button>
+        <button id="btn-export-json" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100 rounded-md transition" title="匯出公開版 JSON（不含私密原始稿）">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">匯出公開檔</span>
+        </button>
+        <button id="btn-export-csv" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100 rounded-md transition" title="匯出 Excel 可直接開啟的 UTF-8 CSV（防公式注入、不含私密原始稿）">
+          <i data-lucide="sheet" class="w-3.5 h-3.5"></i>
+          <span class="hidden lg:inline">CSV</span>
+        </button>
+        <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100 rounded-md transition cursor-pointer" title="匯入 JSON">
+          <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">匯入</span>
+          <input id="input-import-json" type="file" accept=".json,.csv,application/json,text/csv" class="hidden" />
+        </label>
+        <button id="btn-open-new-case" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-zinc-900 hover:bg-zinc-800 rounded-md transition" title="快捷鍵 N">
+          <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+          <span>登錄公文</span>
+          <kbd class="hidden sm:inline-block ml-0.5 px-1 py-0.5 rounded bg-zinc-700 text-zinc-300">N</kbd>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="max-w-5xl mx-auto px-4 sm:px-6 py-6 space-y-5">
+    <section id="onboarding-banner" aria-label="首次使用三步驟導覽" class="hidden mb-5 bg-white border hairline rounded-xl p-4 shadow-sm">
+      <div class="flex items-start justify-between gap-3">
+        <div class="space-y-2 flex-1">
+          <div class="text-xs font-bold text-zinc-900 flex items-center gap-1.5">
+            <span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 text-[10px]">v3.0 公民導覽</span>
+            <span>30 秒上手黃牌接力板</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-[11px] text-zinc-600">
+            <div class="p-2.5 rounded-lg bg-zinc-50 border hairline"><strong class="text-zinc-900 block mb-0.5">1. 嚴格事實分層</strong>區分「行政勸導」、「眾包實測」與「已查核正式處分」，絕不代替機關定罪。</div>
+            <div class="p-2.5 rounded-lg bg-zinc-50 border hairline"><strong class="text-zinc-900 block mb-0.5">2. 本機個資零外洩</strong>內建馬賽克塗鴉與 AES-256-GCM 私密備份，公開檔絕不夾帶個人電話或車牌。</div>
+            <div class="p-2.5 rounded-lg bg-zinc-50 border hairline"><strong class="text-zinc-900 block mb-0.5">3. 接力存證與比對</strong>支援 SHA-256 證據包驗證、多案並排比較與 GitHub Issue 自動開立 PR。</div>
+          </div>
+        </div>
+        <button id="btn-dismiss-onboarding" type="button" class="px-2.5 py-1 text-[11px] font-medium text-zinc-600 hover:text-zinc-900 bg-zinc-100 hover:bg-zinc-200 rounded-md transition whitespace-nowrap">不再顯示</button>
+      </div>
+    </section>
+
+    <!-- Editorial Masthead & Telemetry -->
+    <section class="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-4 border-b hairline">
+      <div class="space-y-1.5 max-w-2xl">
+        <p class="text-xs font-semibold uppercase tracking-wider text-zinc-500">PUBLIC RECORD &amp; CIVIC RELAY LEDGER</p>
+        <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-zinc-900">客觀紀錄行政勸導與陳情公文，落實獨立公民透明追蹤</h2>
+        <p class="text-xs sm:text-sm text-zinc-600 leading-relaxed">
+          涵蓋<strong class="font-semibold text-zinc-800">消費廣告勸導、交通違停熱點陳情、環境噪音公害</strong>三大領域；嚴格區分政府正式回覆、原始宣稱與眾包實測觀察，並自動防堵個資與車牌外洩。
+        </p>
+      </div>
+
+      <div class="grid grid-cols-5 bg-white border hairline rounded-lg divide-x divide-zinc-200 shrink-0">
+        <div class="px-3 py-2.5 text-center">
+          <div class="text-[11px] text-zinc-500">收錄案數</div>
+          <div id="stat-total" class="text-base sm:text-lg font-bold text-zinc-900 tabular-nums mt-0.5">0</div>
+        </div>
+        <div class="px-3 py-2.5 text-center">
+          <div class="text-[11px] text-rose-700">實測仍在</div>
+          <div id="stat-persists" class="text-base sm:text-lg font-bold text-rose-700 tabular-nums mt-0.5">0</div>
+        </div>
+        <div class="px-3 py-2.5 text-center">
+          <div class="text-[11px] text-amber-700">待複查</div>
+          <div id="stat-unchecked" class="text-base sm:text-lg font-bold text-amber-700 tabular-nums mt-0.5">0</div>
+        </div>
+        <div class="px-3 py-2.5 text-center">
+          <div class="text-[11px] text-emerald-700">已改善</div>
+          <div id="stat-modified" class="text-base sm:text-lg font-bold text-emerald-700 tabular-nums mt-0.5">0</div>
+        </div>
+        <div class="px-3 py-2.5 text-center">
+          <div class="text-[11px] text-violet-700">矛盾/失效</div>
+          <div id="stat-contested" class="text-base sm:text-lg font-bold text-violet-700 tabular-nums mt-0.5">0</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Multi-Domain Civic Module Switcher -->
+    <section class="flex flex-wrap items-center justify-between gap-2">
+      <div id="domain-filter-group" class="flex flex-wrap items-center gap-1.5">
+        <button type="button" data-domain="all" class="domain-pill inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-md bg-zinc-900 text-white transition">
+          <i data-lucide="layers" class="w-3.5 h-3.5"></i>
+          <span>全部領域</span>
+        </button>
+        <button type="button" data-domain="consumer" class="domain-pill inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md bg-white border hairline text-zinc-700 hover:border-zinc-400 transition">
+          <i data-lucide="shopping-bag" class="w-3.5 h-3.5"></i>
+          <span>消費行政勸導</span>
+        </button>
+        <button type="button" data-domain="traffic" class="domain-pill inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md bg-white border hairline text-zinc-700 hover:border-zinc-400 transition">
+          <i data-lucide="car" class="w-3.5 h-3.5"></i>
+          <span>交通違停陳情</span>
+        </button>
+        <button type="button" data-domain="noise" class="domain-pill inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md bg-white border hairline text-zinc-700 hover:border-zinc-400 transition">
+          <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+          <span>環境噪音公害</span>
+        </button>
+      </div>
+      <div id="domain-hint" class="text-[11px] text-zinc-500">顯示所有公開檔案；點「登錄公文」可選擇對應領域模板</div>
+    </section>
+
+    <!-- Filter & View Toolbar -->
+    <section class="space-y-3">
+      <div class="flex flex-col sm:flex-row gap-2">
+        <div class="relative flex-1">
+          <i data-lucide="search" class="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          <input id="input-search" type="text" placeholder="搜尋標的名稱、平台／路段、SKU、公文／陳情案號..." class="w-full pl-9 pr-10 py-2 text-xs sm:text-sm bg-white border hairline rounded-md focus:outline-none focus:border-zinc-900 transition" />
+          <kbd class="hidden sm:inline-block absolute right-2.5 top-1/2 -translate-y-1/2 px-1.5 py-1 rounded border hairline bg-zinc-50 text-zinc-400 pointer-events-none">/</kbd>
+        </div>
+        <select id="select-agency" class="px-3 py-2 text-xs sm:text-sm bg-white border hairline rounded-md text-zinc-700 focus:outline-none focus:border-zinc-900">
+          <option value="all">全部主管機關</option>
+          <option value="公平交易委員會">公平交易委員會</option>
+          <option value="經濟部／縣市商管（商品標示）">經濟部／縣市商管（商品標示）</option>
+          <option value="消保處／地方消保官">消保處／地方消保官</option>
+          <option value="地方警察局／交通局（110／1999）">地方警察局／交通局（110／1999）</option>
+          <option value="環境部／地方環保局">環境部／地方環保局</option>
+          <option value="衛福部／地方衛生局">衛福部／地方衛生局</option>
+        </select>
+        <select id="select-sort" class="px-3 py-2 text-xs sm:text-sm bg-white border hairline rounded-md text-zinc-700 focus:outline-none focus:border-zinc-900">
+          <option value="newest">最新發函日</option>
+          <option value="oldest">發函最久</option>
+          <option value="relays">實測次數最多</option>
+          <option value="last_checked">最近實測日</option>
+        </select>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div id="status-filter-group" class="flex flex-wrap items-center gap-1.5">
+          <button type="button" data-status="all" class="status-pill px-2.5 py-1 text-xs font-semibold rounded-md bg-zinc-900 text-white transition">全部狀態</button>
+          <button type="button" data-status="persists" class="status-pill px-2.5 py-1 text-xs font-medium rounded-md bg-white border hairline text-zinc-700 hover:border-zinc-400 transition">實測：狀況仍在</button>
+          <button type="button" data-status="unchecked" class="status-pill px-2.5 py-1 text-xs font-medium rounded-md bg-white border hairline text-zinc-700 hover:border-zinc-400 transition">待首次複查</button>
+          <button type="button" data-status="modified" class="status-pill px-2.5 py-1 text-xs font-medium rounded-md bg-white border hairline text-zinc-700 hover:border-zinc-400 transition">實測：已修改改善</button>
+          <button type="button" data-status="delisted" class="status-pill px-2.5 py-1 text-xs font-medium rounded-md bg-white border hairline text-zinc-700 hover:border-zinc-400 transition">已下架／無法重現</button>
+          <button type="button" data-status="contested" class="status-pill px-2.5 py-1 text-xs font-medium rounded-md bg-white border hairline text-zinc-700 hover:border-zinc-400 transition">矛盾待複查</button>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="btn-toggle-leaderboard" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium text-zinc-700 bg-white border hairline hover:border-zinc-400 rounded-md transition">
+            <i data-lucide="bar-chart-2" class="w-3.5 h-3.5 text-zinc-500"></i>
+            <span>平台／熱點統計</span>
+            <span id="leaderboard-count-badge" class="text-[11px] text-zinc-400 tabular-nums">0</span>
+          </button>
+          <div class="inline-flex rounded-md border hairline p-0.5 bg-zinc-100/80" title="快捷鍵 V 切換檢視">
+            <button id="btn-view-card" type="button" class="inline-flex items-center gap-1 px-2 py-1 text-xs font-semibold rounded bg-white text-zinc-900 shadow-sm transition">
+              <i data-lucide="layout-list" class="w-3.5 h-3.5"></i>
+              <span>檔案卡</span>
+            </button>
+            <button id="btn-view-table" type="button" class="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded text-zinc-600 hover:text-zinc-900 transition">
+              <i data-lucide="table-2" class="w-3.5 h-3.5"></i>
+              <span>清單</span>
+            </button>
+          </div>
+          <button id="btn-clear-filters" type="button" class="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium text-zinc-700 bg-white border hairline hover:border-zinc-400 rounded-md transition" title="一鍵清除所有搜尋與篩選條件（不影響本機案件資料）">清除篩選</button>
+          <button id="btn-reset-demo" type="button" class="text-xs text-zinc-400 hover:text-zinc-700 transition">重置</button>
+          <button id="btn-filter-watched" type="button" class="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium text-zinc-700 bg-white border hairline hover:border-amber-500 rounded-md transition" title="僅顯示本機關注清單內的案件">★ 關注 <span id="watched-count-badge" class="text-[11px] text-zinc-400 tabular-nums">0</span></button>
+          <button id="btn-filter-penalized" type="button" aria-pressed="false" class="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium text-zinc-700 bg-white border hairline hover:border-indigo-500 rounded-md transition" title="僅顯示具主管機關正式處分書字號與官方公開網址之案件">正式處分 <span id="penalized-count-badge" class="text-[11px] text-zinc-400 tabular-nums">0</span></button>
+          <button id="btn-share-view" type="button" class="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium text-zinc-700 bg-white border hairline hover:border-zinc-400 rounded-md transition" title="複製目前多維度篩選條件之分享連結">分享篩選</button>
+          <button id="btn-open-compare" type="button" class="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium text-zinc-700 bg-white border hairline hover:border-zinc-900 rounded-md transition" title="並排比較已勾選案件（最多 3 筆）">並排比較 <span id="compare-count-badge" class="text-[11px] text-zinc-400 tabular-nums">0</span></button>
+          <button id="btn-toggle-contrast" type="button" aria-pressed="false" class="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium text-zinc-700 bg-white border hairline hover:border-zinc-900 rounded-md transition" title="切換高對比無障礙閱讀模式">高對比</button>
+        </div>
+      </div>
+
+      <div id="leaderboard-panel" class="hidden bg-white border hairline rounded-lg p-3.5">
+        <div class="flex items-center justify-between mb-2.5">
+          <span class="text-xs font-semibold text-zinc-700">各平台／地點收錄統計（點擊即可篩選）</span>
+          <div class="flex items-center gap-1.5">
+            <button id="btn-export-stats-csv" type="button" class="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-medium text-zinc-700 bg-zinc-50 border hairline hover:border-zinc-400 rounded transition">匯出統計 CSV</button>
+            <button id="btn-export-stats-json" type="button" class="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-medium text-zinc-700 bg-zinc-50 border hairline hover:border-zinc-400 rounded transition">匯出統計 JSON</button>
+            <button id="btn-export-ndjson" type="button" class="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-medium text-zinc-700 bg-zinc-50 border hairline hover:border-zinc-400 rounded transition" title="匯出篩選案件之 JSON Lines（pandas/DuckDB/jq 友善，不含私密原始稿）">匯出 NDJSON</button>
+            <button id="btn-export-ledger-bundle" type="button" class="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-medium text-emerald-800 bg-emerald-50 border border-emerald-200 hover:border-emerald-400 rounded transition" title="匯出全庫去個資 SHA-256 雜湊驗證證據包">匯出全庫證據包</button>
+            <button id="btn-export-watchlist-md" type="button" class="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-medium text-zinc-700 bg-zinc-50 border hairline hover:border-amber-500 rounded transition" title="匯出本機關注清單內所有案件之公開簡報 Markdown">匯出關注簡報 MD</button>
+            <button id="btn-export-filtered-md" type="button" class="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-medium text-white bg-zinc-900 hover:bg-zinc-800 rounded transition">匯出篩選簡報 MD</button>
+          </div>
+        </div>
+        <div id="status-dist-slot"></div>
+        <div id="leaderboard-body" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2"></div>
+      </div>
+    </section>
+
+    <!-- Public Records Feed -->
+    <section id="case-list" class="space-y-3" aria-live="polite"></section>
+
+    <!-- Official Legal & Reference Footer -->
+    <footer class="pt-4 border-t hairline flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-zinc-500">
+      <div class="flex flex-wrap items-center gap-x-3.5 gap-y-1.5">
+        <span class="font-semibold text-zinc-700">官方管道與法規：</span>
+        <a href="https://mailbox.ftc.gov.tw/mailbox" target="_blank" rel="noopener noreferrer" class="hover:text-zinc-900 underline decoration-zinc-300 underline-offset-2">公平會信箱</a>
+        <a href="https://law.ftc.gov.tw/law/LawContent.aspx?id=FL022259" target="_blank" rel="noopener noreferrer" class="hover:text-zinc-900 underline decoration-zinc-300 underline-offset-2">公平法第 21 條原則</a>
+        <a href="https://ww3.moenv.gov.tw/" target="_blank" rel="noopener noreferrer" class="hover:text-zinc-900 underline decoration-zinc-300 underline-offset-2">環境部公害陳情</a>
+        <a href="https://oaout.moenv.gov.tw/law/LawContent.aspx?id=FL015471" target="_blank" rel="noopener noreferrer" class="hover:text-zinc-900 underline decoration-zinc-300 underline-offset-2">噪音管制法</a>
+        <a href="https://168.motc.gov.tw/theme/news/post/2205062003495" target="_blank" rel="noopener noreferrer" class="hover:text-zinc-900 underline decoration-zinc-300 underline-offset-2">交通檢舉規範</a>
+        <a href="https://appeal.cpc.ey.gov.tw/" target="_blank" rel="noopener noreferrer" class="hover:text-zinc-900 underline decoration-zinc-300 underline-offset-2">消保會申訴</a>
+        <a href="https://www.moj.gov.tw/media/27851/1121222%E5%A5%89%E6%A0%B8-%E6%94%BF%E5%BA%9C%E8%B3%87%E8%A8%8A%E5%85%AC%E9%96%8B%E6%B3%95%E5%AF%A6%E7%94%A8%E5%B0%8F%E5%B9%AB%E6%89%8B.pdf?mediaDL=true" target="_blank" rel="noopener noreferrer" class="hover:text-zinc-900 underline decoration-zinc-300 underline-offset-2">政資法小幫手</a>
+      </div>
+      <div class="flex flex-wrap items-center gap-3 text-[11px] text-zinc-400 shrink-0 tabular-nums">
+        <span class="hidden md:inline">快捷鍵：<kbd class="px-1 py-0.5 rounded border hairline bg-white text-zinc-500">/</kbd> 搜尋 · <kbd class="px-1 py-0.5 rounded border hairline bg-white text-zinc-500">N</kbd> 登錄 · <kbd class="px-1 py-0.5 rounded border hairline bg-white text-zinc-500">V</kbd> 檢視</span>
+        <div class="flex items-center gap-1.5">
+          <span>基準日：</span>
+          <input id="input-ref-date" type="date" value="2026-11-25" class="bg-transparent border-b border-zinc-300 text-zinc-600 text-[11px] focus:outline-none focus:border-zinc-900" title="調整天數計算基準日" />
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <!-- Modal: Record Detail -->
+  <div id="modal-detail" role="dialog" aria-modal="true" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-white rounded-xl border hairline shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b hairline flex items-start justify-between gap-3">
+        <div class="min-w-0">
+          <div id="detail-badges" class="flex flex-wrap items-center gap-1.5 mb-1.5"></div>
+          <h2 id="detail-title" class="text-base sm:text-lg font-bold text-zinc-900 leading-snug"></h2>
+        </div>
+        <button id="btn-close-detail" type="button" class="p-1.5 text-zinc-400 hover:text-zinc-800 rounded-md hover:bg-zinc-100" title="Esc 關閉">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="detail-body" class="p-5 overflow-y-auto space-y-5 text-sm"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Relay Complaint & FOIA Generator -->
+  <div id="modal-relay" role="dialog" aria-modal="true" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-white rounded-xl border hairline shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b hairline flex items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base font-bold text-zinc-900 flex items-center gap-2">
+            <i data-lucide="file-pen-line" class="w-4 h-4 text-zinc-700"></i>
+            <span>接力補件與公文調閱工具</span>
+          </h2>
+          <p id="relay-subtitle" class="text-xs text-zinc-500 mt-0.5 mono-code"></p>
+        </div>
+        <button id="btn-close-relay" type="button" class="p-1.5 text-zinc-400 hover:text-zinc-800 rounded-md hover:bg-zinc-100" title="Esc 關閉">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="px-5 pt-2.5 border-b hairline flex gap-2 bg-zinc-50/80">
+        <button id="tab-relay-complaint" type="button" class="px-3 py-2 text-xs font-semibold border-b-2 border-zinc-900 text-zinc-900 -mb-px">
+          1. 接力補件／續行陳情文
+        </button>
+        <button id="tab-relay-foia" type="button" class="px-3 py-2 text-xs font-medium border-b-2 border-transparent text-zinc-500 hover:text-zinc-900 -mb-px">
+          2. 《政資法》原公文調閱申請書
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-4 text-sm">
+        <div id="pane-relay-options" class="space-y-3.5">
+          <div id="relay-domain-notice" class="hidden p-2.5 rounded-md bg-amber-50 border border-amber-200 text-xs text-amber-900 leading-relaxed"></div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="relay-check-date" class="block text-xs font-semibold text-zinc-700 mb-1">本次實測查核日期</label>
+              <input id="relay-check-date" type="date" class="w-full px-3 py-1.5 text-xs sm:text-sm border hairline rounded-md tabular-nums" />
+            </div>
+            <div>
+              <label for="relay-checker-name" class="block text-xs font-semibold text-zinc-700 mb-1">查核紀錄代稱（公開顯示，勿填真名）</label>
+              <input id="relay-checker-name" type="text" value="匿名 B 君" class="w-full px-3 py-1.5 text-xs sm:text-sm border hairline rounded-md" />
+            </div>
+          </div>
+          <div>
+            <label for="relay-observation" class="block text-xs font-semibold text-zinc-700 mb-1">本次實測客觀現況</label>
+            <input id="relay-observation" type="text" class="w-full px-3 py-1.5 text-xs sm:text-sm border hairline rounded-md" />
+          </div>
+          <div id="relay-consumer-args" class="space-y-1.5">
+            <div class="text-xs font-semibold text-zinc-700">勾選欲援引之法規與論點（消費領域）：</div>
+            <label class="flex items-start gap-2 text-xs text-zinc-700 cursor-pointer">
+              <input type="checkbox" class="relay-arg mt-0.5 rounded" value="repeat_offense" checked />
+              <span><strong>援引前案勸導公文</strong>：敘明經函請注意後，實測當日頁面仍維持原標示。</span>
+            </label>
+            <label class="flex items-start gap-2 text-xs text-zinc-700 cursor-pointer">
+              <input type="checkbox" class="relay-arg mt-0.5 rounded" value="p7_2" checked />
+              <span><strong>第 21 條處理原則第 7 點第 2 款</strong>：特別顯著主要部分（商品大標題）易影響交易決定，得單獨判定。</span>
+            </label>
+            <label class="flex items-start gap-2 text-xs text-zinc-700 cursor-pointer">
+              <input type="checkbox" class="relay-arg mt-0.5 rounded" value="p7_4" checked />
+              <span><strong>第 21 條處理原則第 7 點第 4 款</strong>：重要交易資訊於版面排版、位置及字體大小顯不成比例。</span>
+            </label>
+            <label class="flex items-start gap-2 text-xs text-zinc-700 cursor-pointer">
+              <input type="checkbox" class="relay-arg mt-0.5 rounded" value="search_flow" checked />
+              <span><strong>搜尋關鍵字導流</strong>：以材質關鍵字搜尋即導流至此商品頁，第一屏未揭露實際材質。</span>
+            </label>
+          </div>
+        </div>
+
+        <div id="pane-foia-options" class="hidden space-y-3">
+          <div class="p-3 rounded-md bg-zinc-50 border hairline text-xs text-zinc-700 leading-relaxed">
+            依《政府資訊公開法》第 9、10、12 條，國民可申請提供特定公文或稽查處理紀錄，機關須於 <strong>15 日內</strong>准駁；依第 18 條第 2 項「分離原則」，僅得遮蔽個資或營業秘密，其餘部分應予提供。對否准處分不服者，依第 20 條可於 30 日內提起訴願。
+          </div>
+          <div>
+            <label for="foia-purpose" class="block text-xs font-semibold text-zinc-700 mb-1">申請用途（公益監督用途可依第 22 條申請減免規費）</label>
+            <input id="foia-purpose" type="text" value="監督行政指導與公害／交通陳情落實情形及維護公共利益" class="w-full px-3 py-1.5 text-xs sm:text-sm border hairline rounded-md" />
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label for="relay-preview" id="relay-preview-label" class="text-xs font-semibold text-zinc-700">草稿預覽（可直接編輯）</label>
+            <span class="text-[11px] text-zinc-400">送件前記得附上當日現場或頁面截圖</span>
+          </div>
+          <textarea id="relay-preview" rows="10" class="w-full p-3 text-xs leading-relaxed border hairline rounded-md bg-zinc-50 mono-code focus:bg-white focus:outline-none focus:border-zinc-900"></textarea>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <div class="flex flex-wrap gap-2">
+            <button id="btn-copy-relay" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-zinc-900 hover:bg-zinc-800 rounded-md transition">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+              <span>一鍵複製檢舉文</span>
+            </button>
+            <a id="link-relay-portal" href="https://mailbox.ftc.gov.tw/mailbox" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-zinc-700 bg-zinc-100 hover:bg-zinc-200 rounded-md transition">
+              <span>前往主管機關管道</span>
+              <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+            </a>
+          </div>
+          <button id="btn-log-relay" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-md transition">
+            <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+            <span>同步記為本次實測 (+1)</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: New Case (Multi-Domain + Smart Parser + PII & Plate Guard + Neutrality Linter) -->
+  <div id="modal-new-case" role="dialog" aria-modal="true" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-white rounded-xl border hairline shadow-2xl w-full max-w-xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b hairline flex items-center justify-between">
+        <h2 class="text-base font-bold text-zinc-900">登錄新公文／陳情檔案</h2>
+        <button id="btn-close-new-case" type="button" class="p-1.5 text-zinc-400 hover:text-zinc-800 rounded-md hover:bg-zinc-100" title="Esc 關閉">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="form-new-case" class="p-5 overflow-y-auto space-y-3.5 text-sm">
+        <div id="new-case-dup-warning" role="alert" class="hidden p-2.5 rounded-lg bg-amber-50 border border-amber-300 text-xs text-amber-900"></div>
+
+        <!-- Domain Selector -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="new-domain" class="block text-xs font-semibold text-zinc-700 mb-1">監督領域模組 *</label>
+            <select id="new-domain" class="w-full px-3 py-1.5 text-sm border hairline rounded-md bg-white font-medium">
+              <option value="consumer">消費行政勸導（商品／廣告標示）</option>
+              <option value="traffic">交通違停陳情（紅黃線／路口熱點）</option>
+              <option value="noise">環境噪音公害（工程／營業／民俗噪音）</option>
+            </select>
+          </div>
+          <div>
+            <label for="new-category" class="block text-xs font-semibold text-zinc-700 mb-1">細項分類 *</label>
+            <select id="new-category" class="w-full px-3 py-1.5 text-sm border hairline rounded-md bg-white">
+              <option value="材質標示不符">材質標示不符</option>
+              <option value="規格／容量不符">規格／容量不符</option>
+              <option value="產地／認證不符">產地／認證不符</option>
+              <option value="紅黃線常態違停熱點">紅黃線常態違停熱點</option>
+              <option value="路口10m／人行道違停">路口10m／人行道違停</option>
+              <option value="營業／設備低頻噪音">營業／設備低頻噪音</option>
+              <option value="施工／夜間噪音公害">施工／夜間噪音公害</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="new-domain-privacy-tip" class="hidden bg-zinc-50 border hairline rounded-md p-2.5 text-[11px] text-zinc-600 leading-relaxed"></div>
+
+        <!-- Smart Paste Parser -->
+        <div class="bg-[#faf9f6] border hairline rounded-lg p-3 space-y-2">
+          <label for="new-raw-paste" class="text-xs font-semibold text-zinc-800 flex items-center gap-1.5">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-600"></i>
+            <span>智慧貼上解析（原始回函僅存本機私密區，不隨公開檔匯出）</span>
+          </label>
+          <textarea id="new-raw-paste" rows="3" placeholder="貼上公平會／環保局／1999 回函全文，自動擷取公文字號與民國日期並移除稱謂" class="w-full px-2.5 py-1.5 text-xs border hairline rounded-md bg-white"></textarea>
+          <div class="flex items-center justify-between gap-2">
+            <span id="parse-status-msg" class="text-[11px] text-zinc-500">解析失敗時保留原文，不覆蓋已填欄位</span>
+            <button id="btn-parse-raw" type="button" class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-zinc-800 bg-amber-100 hover:bg-amber-200 rounded-md transition">
+              <i data-lucide="wand-2" class="w-3 h-3"></i>
+              <span>解析並產生去識別化摘錄</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Granular PII & Plate Warning -->
+        <div id="new-pii-warning" class="hidden bg-amber-50 border border-amber-300 rounded-lg p-2.5 space-y-1.5 text-xs text-amber-900">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5 font-semibold">
+              <i data-lucide="shield-alert" class="w-4 h-4 shrink-0 text-amber-700"></i>
+              <span id="new-pii-msg">偵測到疑似個資或車牌，請人工確認：</span>
+            </div>
+            <button id="btn-redact-new-pii" type="button" class="shrink-0 px-2.5 py-1 text-[11px] font-semibold bg-amber-200 hover:bg-amber-300 text-amber-950 rounded">遮蔽個人資料／車牌</button>
+          </div>
+          <p class="text-[11px] text-amber-800">自動掃描無法保證偵測 100% 姓名或住址；請勿公開車牌號碼與個人門牌。</p>
+        </div>
+
+        <!-- Neutrality Warning -->
+        <div id="new-neutrality-warning" class="hidden bg-rose-50 border border-rose-200 rounded-lg p-2.5 text-xs text-rose-900 flex items-start gap-2">
+          <i data-lucide="scale" class="w-4 h-4 shrink-0 text-rose-700 mt-0.5"></i>
+          <span id="new-neutrality-msg"></span>
+        </div>
+
+        <div>
+          <label for="new-title" id="lbl-new-title" class="block text-xs font-semibold text-zinc-700 mb-1">標的名稱（商品標題／路段熱點／噪音源類型）*</label>
+          <input id="new-title" required type="text" placeholder="例：XX品牌 加長乳膠家事手套 / ○○路與○○巷口常態紅線違停" class="w-full px-3 py-1.5 text-sm border hairline rounded-md" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="new-platform" id="lbl-new-platform" class="block text-xs font-semibold text-zinc-700 mb-1">販售平台／行政區路段 *</label>
+            <input id="new-platform" required type="text" placeholder="例：PChome 24h購物 / 新北市金山區○○路" class="w-full px-3 py-1.5 text-sm border hairline rounded-md" />
+          </div>
+          <div>
+            <label for="new-sku" id="lbl-new-sku" class="block text-xs font-semibold text-zinc-700 mb-1">規格 SKU／發生時段（選填）</label>
+            <input id="new-sku" type="text" placeholder="例：M/L 號、或 每日 18:00–21:00" class="w-full px-3 py-1.5 text-sm border hairline rounded-md" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="new-url" id="lbl-new-url" class="block text-xs font-semibold text-zinc-700 mb-1">來源網址（商品頁／地圖／陳情頁）*</label>
+            <input id="new-url" required type="url" placeholder="https://..." class="w-full px-3 py-1.5 text-sm border hairline rounded-md" />
+          </div>
+          <div>
+            <label for="new-wayback-url" class="block text-xs font-semibold text-zinc-700 mb-1">網頁存檔連結（Wayback，選填）</label>
+            <input id="new-wayback-url" type="url" placeholder="https://web.archive.org/web/..." class="w-full px-3 py-1.5 text-sm border hairline rounded-md" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="new-page-claim" id="lbl-new-claim" class="block text-xs font-semibold text-zinc-700 mb-1">頁面宣稱／現場標線與規定 *</label>
+            <input id="new-page-claim" required type="text" placeholder="例：主標題標示「乳膠」／該路段劃設紅線禁止停車" class="w-full px-3 py-1.5 text-sm border hairline rounded-md" />
+          </div>
+          <div>
+            <label for="new-spec-text" id="lbl-new-spec" class="block text-xs font-semibold text-zinc-700 mb-1">實際規格／現場觀察客觀狀況 *</label>
+            <input id="new-spec-text" required type="text" placeholder="例：規格說明為 PVC／實測多日同時段有車輛佔用" class="w-full px-3 py-1.5 text-sm border hairline rounded-md" />
+          </div>
+        </div>
+        <div>
+          <label for="new-summary" class="block text-xs font-semibold text-zinc-700 mb-1">客觀差異補充說明（不作違法推論）*</label>
+          <textarea id="new-summary" required rows="2" placeholder="僅描述可查證的差異、時間與處理歷程..." class="w-full px-3 py-1.5 text-sm border hairline rounded-md"></textarea>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="new-agency" class="block text-xs font-semibold text-zinc-700 mb-1">受理／發函主管機關 *</label>
+            <select id="new-agency" class="w-full px-3 py-1.5 text-sm border hairline rounded-md bg-white">
+              <option value="公平交易委員會">公平交易委員會</option>
+              <option value="經濟部／縣市商管（商品標示）">經濟部／縣市商管（商品標示）</option>
+              <option value="消保處／地方消保官">消保處／地方消保官</option>
+              <option value="地方警察局／交通局（110／1999）">地方警察局／交通局（110／1999）</option>
+              <option value="環境部／地方環保局">環境部／地方環保局</option>
+              <option value="衛福部／地方衛生局">衛福部／地方衛生局</option>
+            </select>
+          </div>
+          <div>
+            <label for="new-letter-no" class="block text-xs font-semibold text-zinc-700 mb-1">公文字號／陳情案號 *</label>
+            <input id="new-letter-no" required type="text" placeholder="例：公競字第1150016256號" class="w-full px-3 py-1.5 text-sm border hairline rounded-md mono-code" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label for="new-doc-type" class="block text-xs font-semibold text-zinc-700 mb-1">公文／回覆性質 *</label>
+            <select id="new-doc-type" class="w-full px-2.5 py-1.5 text-xs sm:text-sm border hairline rounded-md bg-white">
+              <option value="行政勸導（無明定改正期限）">行政勸導（無明定期限）</option>
+              <option value="限期改正處分書">限期改正處分書</option>
+              <option value="陳情派案／稽查回覆">陳情派案／稽查回覆</option>
+            </select>
+          </div>
+          <div>
+            <label for="new-letter-date" class="block text-xs font-semibold text-zinc-700 mb-1">發文／報案日期 *</label>
+            <input id="new-letter-date" required type="date" class="w-full px-2.5 py-1.5 text-xs sm:text-sm border hairline rounded-md tabular-nums" />
+          </div>
+          <div>
+            <label for="new-statutory-deadline" class="block text-xs font-semibold text-zinc-700 mb-1">法定改正期限（選填）</label>
+            <input id="new-statutory-deadline" type="date" class="w-full px-2.5 py-1.5 text-xs sm:text-sm border hairline rounded-md tabular-nums" />
+          </div>
+        </div>
+        <div>
+          <label for="new-reply-excerpt" class="block text-xs font-semibold text-zinc-700 mb-1">公開版：機關回覆摘錄（已人工確認去個資）</label>
+          <textarea id="new-reply-excerpt" rows="2" placeholder="貼上去個資後的回函重點..." class="w-full px-3 py-1.5 text-sm border hairline rounded-md"></textarea>
+        </div>
+        <div>
+          <label for="new-screenshot" class="block text-xs font-semibold text-zinc-700 mb-1">附上截圖／現場照片（選填，請先塗黑個人帳號、車牌與門牌）</label>
+          <input id="new-screenshot" type="file" accept="image/*" class="w-full text-xs text-zinc-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-zinc-100 file:text-zinc-700 hover:file:bg-zinc-200" />
+          <div id="new-screenshot-preview" class="hidden mt-2 relative inline-block">
+            <img id="new-screenshot-img" alt="截圖預覽" class="max-h-32 rounded-md border hairline" />
+            <button id="btn-clear-new-screenshot" type="button" class="absolute -top-2 -right-2 w-5 h-5 rounded-full bg-zinc-900 text-white text-xs flex items-center justify-center">×</button>
+          </div>
+        </div>
+        <label class="flex items-start gap-2 text-xs text-zinc-600 bg-zinc-50 border hairline rounded-md p-2.5 cursor-pointer">
+          <input id="new-deid-check" required type="checkbox" class="mt-0.5 rounded" />
+          <span>我已人工確認公開欄位與圖片<strong>不包含</strong>自然人姓名、電話、車牌、門牌或帳號等個資，且未將勸導／陳情寫成違法認定。</span>
+        </label>
+        <div class="flex justify-end gap-2 pt-2">
+          <button id="btn-cancel-new-case" type="button" class="px-3.5 py-2 text-xs font-medium text-zinc-700 bg-zinc-100 hover:bg-zinc-200 rounded-md">取消</button>
+          <button type="submit" class="px-4 py-2 text-xs font-semibold text-white bg-zinc-900 hover:bg-zinc-800 rounded-md">建立公開檔案</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: GitHub Issues Zero-Backend Sync Settings -->
+  <div id="modal-github" role="dialog" aria-modal="true" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-white rounded-xl border hairline shadow-2xl w-full max-w-lg max-h-[85vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b hairline flex items-center justify-between">
+        <h2 class="text-base font-bold text-zinc-900 flex items-center gap-2">
+          <i data-lucide="git-branch" class="w-4 h-4"></i>
+          <span>GitHub Issues 靜態協作設定</span>
+        </h2>
+        <button id="btn-close-github" type="button" class="p-1.5 text-zinc-400 hover:text-zinc-800 rounded-md hover:bg-zinc-100" title="Esc 關閉">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="p-5 overflow-y-auto space-y-4 text-xs text-zinc-700 leading-relaxed">
+        <p>設定公開 GitHub 倉儲（格式：<code class="mono-code bg-zinc-100 px-1 py-0.5 rounded">owner/repo</code>）後，點開任何檔案即可一鍵開啟預填完成的 GitHub Issue 頁，讓多人在免付費伺服器的架構下公開協作與留存版本紀錄。</p>
+        <div>
+          <label for="input-github-repo" class="block font-semibold text-zinc-800 mb-1">目標 GitHub 倉儲（owner/repo）</label>
+          <div class="flex gap-2">
+            <input id="input-github-repo" type="text" placeholder="例：civic-tw/yellow-card-ledger" class="flex-1 px-3 py-1.5 text-xs border hairline rounded-md mono-code" />
+            <button id="btn-save-github-repo" type="button" class="px-3.5 py-1.5 text-xs font-semibold text-white bg-zinc-900 hover:bg-zinc-800 rounded-md">儲存</button>
+          </div>
+          <div id="github-repo-status" class="text-[11px] text-zinc-500 mt-1">目前尚未設定倉儲（仍可使用「複製 GitHub Issue」與下載 `.md`）。</div>
+        </div>
+        <div class="pt-3 border-t hairline space-y-2">
+          <label for="input-remote-url" class="block font-semibold text-zinc-800">遠端公開 JSON 唯讀同步來源（GitHub Pages / CORS https://）</label>
+          <div class="flex gap-2">
+            <input id="input-remote-url" type="url" placeholder="https://owner.github.io/repo/public_ledger.json" class="flex-1 px-3 py-1.5 text-xs border hairline rounded-md mono-code" />
+            <button id="btn-save-remote-url" type="button" class="px-3 py-1.5 text-xs font-semibold text-zinc-800 bg-zinc-100 hover:bg-zinc-200 rounded-md">儲存網址</button>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+            <span id="remote-sync-status" class="text-[11px] text-zinc-500">尚未設定遠端同步來源（僅使用本機儲存）。</span>
+            <button id="btn-sync-remote" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-emerald-700 hover:bg-emerald-800 rounded-md transition">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+              <span>立即同步遠端公開檔</span>
+            </button>
+          </div>
+        </div>
+                <div class="p-3 rounded-lg bg-zinc-50 border hairline space-y-1.5">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-semibold text-zinc-800">本機瀏覽器儲存空間配額監控</span>
+            <span id="storage-quota-text" class="mono-code text-[11px] text-zinc-600">0 KB / 5,000 KB</span>
+          </div>
+          <div class="w-full h-2 bg-zinc-200 rounded-full overflow-hidden">
+            <div id="storage-quota-bar" class="h-full bg-zinc-900 transition-all" style="width: 1%"></div>
+          </div>
+          <p id="storage-quota-hint" class="text-[11px] text-zinc-500">空間充裕；建議定期匯出公開 JSON 或 CSV 備份。</p>
+        </div>
+        <div class="p-3.5 rounded-lg bg-amber-50/60 border border-amber-200 space-y-2.5" id="vault-crypto-card">
+          <div class="flex items-center justify-between gap-2">
+            <div class="font-semibold text-zinc-900 text-xs flex items-center gap-1.5">
+              <i data-lucide="lock" class="w-3.5 h-3.5 text-amber-700"></i>
+              <span>私密檔案庫（privateVault）AES-256-GCM 加密備份／還原</span>
+            </div>
+            <span class="mono-code text-[10px] px-1.5 py-0.5 rounded bg-white border border-amber-200 text-amber-800">PBKDF2 120k</span>
+          </div>
+          <p class="text-[11px] text-zinc-600 leading-relaxed">僅於本機瀏覽器端以口令加密未公開之原始公文信件，不會上傳至任何伺服器。換裝置或清除快取前可匯出 <code class="mono-code">.yc-vault.json</code> 加密備份。</p>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="vault-passphrase" type="password" autocomplete="new-password" placeholder="輸入至少 8 碼加密／解密口令" class="flex-1 px-2.5 py-1.5 text-xs bg-white border hairline rounded-md focus:outline-none focus:border-zinc-900" />
+            <button id="btn-export-encrypted-vault" type="button" class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-zinc-900 hover:bg-zinc-800 rounded-md transition whitespace-nowrap">
+              <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+              <span>加密匯出</span>
+            </button>
+            <label class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-zinc-800 bg-white border hairline hover:border-zinc-400 rounded-md transition cursor-pointer whitespace-nowrap">
+              <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+              <span>解密匯入</span>
+              <input id="input-import-encrypted-vault" type="file" accept=".json,.yc-vault.json" class="hidden" />
+            </label>
+            <button id="btn-wipe-private-vault" type="button" class="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-rose-700 bg-white border border-rose-200 hover:bg-rose-50 rounded-md transition whitespace-nowrap" title="於共用電腦使用完畢後一鍵清除本機未公開原信">清空私密庫</button>
+          </div>
+          <p id="vault-crypto-status" class="text-[11px] text-zinc-500 hidden"></p>
+        </div>
+        <div class="p-3.5 rounded-lg bg-emerald-50/60 border border-emerald-200 space-y-2" id="evidence-verifier-card">
+          <div class="flex items-center justify-between gap-2">
+            <div class="font-semibold text-zinc-900 text-xs flex items-center gap-1.5">
+              <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-700"></i>
+              <span>獨立驗證單案 SHA-256 證據包（.yc-evidence.json）</span>
+            </div>
+            <span class="mono-code text-[10px] px-1.5 py-0.5 rounded bg-white border border-emerald-200 text-emerald-800">SHA-256</span>
+          </div>
+          <p class="text-[11px] text-zinc-600">載入他人轉傳的單案證據包，於本機即時重算 SHA-256 指紋，確認公文與時間軸是否一字未改。</p>
+          <div class="flex items-center gap-2">
+            <label class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-zinc-800 bg-white border hairline hover:border-emerald-500 rounded-md transition cursor-pointer">
+              <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+              <span>選擇 .yc-evidence.json 驗證</span>
+              <input id="input-verify-evidence" type="file" accept=".json,.yc-evidence.json" class="hidden" />
+            </label>
+            <span id="evidence-verify-result" class="text-[11px] text-zinc-500">尚未載入檔案</span>
+          </div>
+        </div>
+        <div class="p-3.5 rounded-lg bg-zinc-50 border hairline space-y-2" id="self-diagnostics-card">
+          <div class="flex items-center justify-between gap-2">
+            <div class="font-semibold text-zinc-900 text-xs flex items-center gap-1.5">
+              <i data-lucide="shield-check" class="w-3.5 h-3.5 text-zinc-700"></i>
+              <span>本機檔案庫自我健康檢查（個資／重複／網址／配額）</span>
+            </div>
+            <button id="btn-run-diagnostics" type="button" class="px-2.5 py-1 text-[11px] font-semibold text-white bg-zinc-900 hover:bg-zinc-800 rounded transition">立即檢查</button>
+          </div>
+          <div id="diagnostics-output" class="text-[11px] text-zinc-500">點擊「立即檢查」掃描目前載入的所有公開紀錄。</div>
+        </div>
+        <div class="p-3.5 rounded-lg bg-zinc-50 border hairline space-y-1.5" id="deploy-checklist-card">
+          <div class="font-semibold text-zinc-900 text-xs">GitHub Pages 4 步驟上線檢查表（v12.0）</div>
+          <ol class="list-decimal list-inside text-[11px] text-zinc-600 space-y-1 leading-relaxed">
+            <li>解壓套件並執行 <code class="mono-code">npm run check:all &amp;&amp; npm run preflight</code> 確認全綠。</li>
+            <li>推上公開 GitHub 倉儲（含 <code class="mono-code">.github/</code> 資料夾）並啟用 <code class="mono-code">Settings → Pages</code>。</li>
+            <li>於 <code class="mono-code">Settings → Actions → General</code> 勾選允許 Actions 讀寫與建立 Pull Request。</li>
+            <li>回到本視窗填入倉儲與 <code class="mono-code">public_ledger.json</code> 網址，完成零後端多人接力閉環。</li>
+          </ol>
+        </div>
+
+
+
+
+                <div class="p-3.5 rounded-lg bg-zinc-50 border hairline space-y-2">
+          <div class="font-semibold text-zinc-900">下載 GitHub Actions 自動同步工作流範本</div>
+          <p class="text-[11px] text-zinc-600">下載後放入倉儲 <code class="mono-code">.github/workflows/sync-ledger.yml</code>，即可定時將已加上 <code class="mono-code">verified</code> 標籤的公開 Issues 匯整為靜態 JSON 供 GitHub Pages 讀取。</p>
+          <button id="btn-download-gha" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-zinc-800 bg-white border hairline hover:border-zinc-400 rounded-md transition">
+            <i data-lucide="file-code-2" class="w-3.5 h-3.5"></i>
+            <span>下載 sync-ledger.yml 範本</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Neutrality & Legal Guide -->
+  <div id="modal-guide" role="dialog" aria-modal="true" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-white rounded-xl border hairline shadow-2xl w-full max-w-lg max-h-[85vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b hairline flex items-center justify-between">
+        <h2 class="text-base font-bold text-zinc-900">收錄原則、多領域規範與個資防線</h2>
+        <button id="btn-close-guide" type="button" class="p-1.5 text-zinc-400 hover:text-zinc-800 rounded-md hover:bg-zinc-100" title="Esc 關閉">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="p-5 overflow-y-auto space-y-3 text-xs text-zinc-700 leading-relaxed">
+        <div class="p-3.5 rounded-lg bg-zinc-50 border hairline">
+          <div class="font-semibold text-zinc-900 mb-1">1. 六層資訊嚴格區分</div>
+          <p>明確區分<strong>政府正式回覆</strong>、<strong>商品／現場標示宣稱</strong>、<strong>使用者實測觀察</strong>、<strong>已確認事實</strong>、<strong>矛盾待複查</strong>與<strong>已下架／無法重現</strong>，絕不將實測或勸導寫成違法認定。</p>
+        </div>
+        <div class="p-3.5 rounded-lg bg-zinc-50 border hairline">
+          <div class="font-semibold text-zinc-900 mb-1">2. 交通違停與噪音公害特別原則</div>
+          <p>一般路旁紅黃線違停依法須撥打 110 請員警到場處理（路口 10 公尺內、公車招呼站等法定項目始得檢具證據檢舉）；噪音公害統一透過環境部公害陳情系統（ww3.moenv.gov.tw）派案。本檔案庫<strong>嚴禁公開車牌與個人門牌</strong>，僅以路段與陳情案號進行公共透明追蹤。</p>
+        </div>
+        <div class="p-3.5 rounded-lg bg-zinc-50 border hairline">
+          <div class="font-semibold text-zinc-900 mb-1">3. 私密原始區隔離與不可抹除稽核</div>
+          <p>原始回函僅暫存本機私密區，不隨公開檔匯出；既有紀錄不可任意硬刪除，所有更新皆寫入修訂稽核軌跡並計算雜湊值。</p>
+        </div>
+        <div class="p-3.5 rounded-lg bg-zinc-50 border hairline">
+          <div class="font-semibold text-zinc-900 mb-1">4. 商家與當事人更正／澄清機制</div>
+          <p>若業者或利害關係人認為收錄事實有誤、或已完成標示改善，可於該案「接力實測回報」選擇<strong>更正／澄清聲明</strong>並附佐證連結或截圖；系統將以獨立語意標籤併列呈現於時間軸，兼顧平衡揭露與歷史不可抹除性。</p>
+        </div>
+        <div class="p-3.5 rounded-lg bg-zinc-50 border hairline">
+          <div class="font-semibold text-zinc-900 mb-1">5. 法律邊界與善意合理評論參考（非個別法律意見）</div>
+          <p class="text-xs text-zinc-600 leading-relaxed">
+            依<a href="https://mojlaw.moj.gov.tw/LawContent.aspx?LSID=FL001424&amp;lawNumber=309&amp;TypeSort=2" target="_blank" rel="noopener noreferrer" class="text-blue-700 hover:underline">《中華民國刑法》第 310、311 條</a>規定，針對涉及公共利益之「可受公評之事」，以善意發表適當評論或基於合理查證陳述真實事實者，原則上具阻卻違法事由；惟嚴禁虛構不實、人身攻擊或抽象謾罵。涉及個人資料部分，請遵循<a href="https://www.pdpc.gov.tw/News_Html/100/" target="_blank" rel="noopener noreferrer" class="text-blue-700 hover:underline">《個人資料保護法》</a>去識別化原則，嚴禁揭露自然人聯絡方式、門牌與汽機車車牌（含<a href="https://www.thb.gov.tw/News_Content_table.aspx?n=87&amp;sms=13235&amp;s=41934" target="_blank" rel="noopener noreferrer" class="text-blue-700 hover:underline">公路局</a>新式 3-4 碼及原型式 3-3 碼機車車牌）。
+          </p>
+        </div>
+        <div id="guide-shortcuts" class="p-3.5 rounded-lg bg-zinc-50 border hairline">
+          <div class="font-semibold text-zinc-900 mb-1.5">6. 鍵盤快捷鍵一覽（無障礙快速操作）</div>
+          <ul class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[11px] text-zinc-600">
+            <li><kbd class="px-1.5 py-0.5 rounded border hairline bg-white font-mono text-zinc-800">/</kbd> 聚焦關鍵字搜尋列</li>
+            <li><kbd class="px-1.5 py-0.5 rounded border hairline bg-white font-mono text-zinc-800">N</kbd> 開啟新增案件表單</li>
+            <li><kbd class="px-1.5 py-0.5 rounded border hairline bg-white font-mono text-zinc-800">V</kbd> 切換檔案卡／清單檢視</li>
+            <li><kbd class="px-1.5 py-0.5 rounded border hairline bg-white font-mono text-zinc-800">?</kbd> 開啟本說明與法律邊界手冊</li>
+            <li><kbd class="px-1.5 py-0.5 rounded border hairline bg-white font-mono text-zinc-800">Esc</kbd> 關閉目前視窗並回歸焦點</li>
+          </ul>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Reset Confirmation -->
+  <div id="modal-reset" role="dialog" aria-modal="true" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl border hairline shadow-2xl w-full max-w-sm p-5 space-y-4">
+      <h3 class="text-base font-bold text-zinc-900">重置為初始資料？</h3>
+      <p class="text-xs text-zinc-600 leading-relaxed">這會清除你在本機新增或修改的公開檔案與私密原始稿，恢復成初始預載資料。建議先點右上角「匯出公開檔」備份 JSON。</p>
+      <div class="flex justify-end gap-2">
+        <button id="btn-cancel-reset" type="button" class="px-3.5 py-2 text-xs font-medium text-zinc-700 bg-zinc-100 hover:bg-zinc-200 rounded-md">取消</button>
+        <button id="btn-confirm-reset" type="button" class="px-3.5 py-2 text-xs font-semibold text-white bg-rose-700 hover:bg-rose-800 rounded-md">確定重置</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Image Lightbox -->
+  <div id="modal-lightbox" role="dialog" aria-modal="true" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="relative max-w-4xl max-h-[90vh] flex flex-col items-center">
+      <button id="btn-close-lightbox" type="button" class="mb-2 self-end px-3 py-1 text-xs font-semibold bg-white text-zinc-900 rounded-md shadow">關閉預覽 ×</button>
+      <img id="lightbox-img" alt="存證截圖大圖" class="max-w-full max-h-[82vh] rounded-lg shadow-2xl border border-white/20 bg-white" />
+    </div>
+  </div>
+
+  <!-- Modal: Canvas Image Redaction (Mosaic / Solid Black Bar) -->
+  <div id="modal-redact-img" role="dialog" aria-modal="true" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-white rounded-xl border hairline shadow-2xl w-full max-w-3xl max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 border-b hairline flex items-center justify-between gap-3">
+        <div>
+          <h2 class="text-sm sm:text-base font-bold text-zinc-900 flex items-center gap-2">
+            <i data-lucide="shield-check" class="w-4 h-4 text-amber-600"></i>
+            <span>截圖隱私遮蔽工具（拖曳框選塗黑車牌／帳號／門牌）</span>
+          </h2>
+          <p class="text-[11px] text-zinc-500 mt-0.5">所有遮蔽直接燒錄至像素層（不可逆），壓縮後才存入本機檔案。</p>
+        </div>
+        <button id="btn-close-redact-img" type="button" class="p-1.5 text-zinc-400 hover:text-zinc-800 rounded-md hover:bg-zinc-100" title="Esc 關閉">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="px-5 py-2.5 bg-zinc-50 border-b hairline flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="inline-flex rounded-md border hairline p-0.5 bg-white">
+          <button id="btn-redact-mode-black" type="button" class="px-2.5 py-1 text-xs font-semibold rounded bg-zinc-900 text-white transition">實心黑條（推薦）</button>
+          <button id="btn-redact-mode-mosaic" type="button" class="px-2.5 py-1 text-xs font-medium rounded text-zinc-600 hover:text-zinc-900 transition">馬賽克區塊</button>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button id="btn-redact-undo" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-zinc-700 bg-white border hairline hover:bg-zinc-100 rounded-md">
+            <i data-lucide="undo-2" class="w-3.5 h-3.5"></i>
+            <span>復原</span>
+          </button>
+          <button id="btn-redact-reset" type="button" class="px-2.5 py-1 text-xs font-medium text-zinc-600 bg-white border hairline hover:bg-zinc-100 rounded-md">重設原圖</button>
+        </div>
+      </div>
+      <div class="p-4 overflow-auto flex-1 bg-zinc-100/80 flex items-center justify-center min-h-[260px]">
+        <canvas id="redact-canvas" class="max-w-full h-auto border border-zinc-300 rounded shadow-sm bg-white cursor-crosshair touch-none"></canvas>
+      </div>
+      <div class="px-5 py-3 border-t hairline flex flex-wrap items-center justify-between gap-2 bg-white">
+        <span id="redact-count-hint" class="text-xs text-zinc-500">已套用 0 處遮蔽（在圖片上拖曳即可框選）</span>
+        <div class="flex items-center gap-2">
+          <button id="btn-cancel-redact-img" type="button" class="px-3.5 py-1.5 text-xs font-medium text-zinc-700 bg-zinc-100 hover:bg-zinc-200 rounded-md">取消</button>
+          <button id="btn-confirm-redact-img" type="button" class="px-4 py-1.5 text-xs font-semibold text-white bg-zinc-900 hover:bg-zinc-800 rounded-md">確認套用並壓縮存檔</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+
+  <!-- Modal: Side-by-Side Case Comparison (v3.0) -->
+  <div id="modal-compare" role="dialog" aria-modal="true" aria-labelledby="compare-modal-title" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-white rounded-xl border hairline shadow-2xl w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b hairline flex items-center justify-between gap-3">
+        <div>
+          <h2 id="compare-modal-title" class="text-base font-bold text-zinc-900">多案件客觀並排比較（最多 3 筆）</h2>
+          <p class="text-[11px] text-zinc-500 mt-0.5">僅呈現客觀公文欄位與實測狀態對照，不構成違法認定。</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btn-export-compare-csv" type="button" class="px-2.5 py-1.5 text-xs font-medium text-zinc-700 bg-white border hairline hover:border-zinc-400 rounded-md transition">匯出對照 CSV</button>
+          <button id="btn-copy-compare-md" type="button" class="px-2.5 py-1.5 text-xs font-semibold text-white bg-zinc-900 hover:bg-zinc-800 rounded-md transition">複製 Markdown 對照表</button>
+          <button id="btn-close-compare" type="button" aria-label="關閉並排比較視窗" class="p-1.5 text-zinc-500 hover:text-zinc-900 rounded-md hover:bg-zinc-100">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+      <div id="compare-body" class="p-5 overflow-auto text-xs"></div>
+    </div>
+  </div>
+
+  <div id="toast" role="status" aria-live="polite" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-zinc-900 text-white text-xs font-medium px-4 py-2.5 rounded-md shadow-lg flex items-center gap-2">
+    <i data-lucide="check" class="w-3.5 h-3.5 text-emerald-400"></i>
+    <span id="toast-msg">已複製</span>
+  </div>
+
+  <script>
+/*__INJECT_APP_JS__*/
+  </script>
+</body>
+</html>

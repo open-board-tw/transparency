@@ -1,0 +1,37 @@
+name: Automated Verified Release Package
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Run full test, audit, snapshot diff & preflight gates
+        run: |
+          npm run check:all
+          npm run preflight
+          npm run audit:html
+          npm run modular:verify
+          npm run snapshot:diff
+          npm run snapshot:guard
+      - name: Build release archive
+        run: |
+          TAG="${GITHUB_REF_NAME:-manual}"
+          zip -r "yellow_card_ledger_${TAG}.zip" . -x ".git/*" "*.zip" "*/__pycache__/*"
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          gh release create "$TAG" "yellow_card_ledger_${TAG}.zip" SHA256SUMS.txt HEALTH_REPORT.md \
+            --title "黃牌接力板 ${TAG}" \
+            --notes-file CHANGELOG.md

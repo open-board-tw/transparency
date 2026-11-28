@@ -1,0 +1,92 @@
+name: Sync Verified Issues to Public Ledger (Auto-PR)
+on:
+  issues:
+    types: [labeled, edited, closed]
+  workflow_dispatch:
+  schedule:
+    - cron: "0 2 * * *"
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: read
+
+concurrency:
+  group: sync-public-ledger
+  cancel-in-progress: true
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Fetch verified issues
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh issue list --label "verified" --state all --limit 500 \
+            --json number,title,body,labels,createdAt,updatedAt,url \
+            > verified_issues_raw.json
+
+      - name: Parse issues, block PII, and update public_ledger.json
+        run: |
+          node scripts/parse_issues_to_ledger.js \
+            --issues verified_issues_raw.json \
+            --ledger public_ledger.json \
+            --output public_ledger.json \
+            --report sync_report.md
+          node scripts/generate_feed.js
+          node scripts/generate_api_index.js
+          node scripts/generate_seo_files.js
+          node scripts/export_ndjson.js
+          node scripts/snapshot_archive.js
+          node scripts/generate_health_report.js
+          node scripts/build_dist.js
+          cat sync_report.md
+
+      - name: Run mandatory unit, fuzz, HTML audit, snapshot & preflight gates
+        run: |
+          node tests/test_relay_board.js
+          node tests/test_sync_pipeline.js
+          node tests/test_pwa_and_build.js
+          node tests/test_fuzz_security.js
+          node scripts/verify_ledger_integrity.js public_ledger.json
+          node scripts/audit_html_security.js index.html
+          node scripts/snapshot_archive.js --verify
+          node scripts/preflight_deploy.js
+
+      - name: Create or update Pull Request if public_ledger.json changed
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if git diff --quiet public_ledger.json; then
+            echo "No changes in public_ledger.json; skipping PR."
+            exit 0
+          fi
+
+          BRANCH="bot/sync-public-ledger"
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$BRANCH"
+          git add public_ledger.json public_ledger.ndjson feed.xml api/ robots.txt sitemap.xml HEALTH_REPORT.md snapshots/ SHA256SUMS.txt
+          git commit -m "chore(ledger): sync verified civic records from GitHub Issues"
+          git push -f origin "$BRANCH"
+
+          EXISTING_PR=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number // empty')
+          if [ -n "$EXISTING_PR" ]; then
+            gh pr edit "$EXISTING_PR" --body-file sync_report.md
+            echo "Updated existing PR #$EXISTING_PR"
+          else
+            gh pr create \
+              --base main \
+              --head "$BRANCH" \
+              --title "chore(ledger): 自動同步已審核公開紀錄" \
+              --body-file sync_report.md
+          fi

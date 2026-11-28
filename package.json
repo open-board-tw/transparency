@@ -1,0 +1,30 @@
+{
+  "name": "yellow-card-civic-relay-ledger",
+  "version": "25.0.0",
+  "private": true,
+  "description": "黃牌接力板｜台灣民間獨立公民監督與行政勸導公開檔案庫（零後端、零外部 JS）",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {},
+  "scripts": {
+    "test": "node tests/test_relay_board.js && node tests/test_sync_pipeline.js && node tests/test_pwa_and_build.js && node tests/test_fuzz_security.js",
+    "verify": "node scripts/verify_ledger_integrity.js public_ledger.json && node scripts/snapshot_archive.js --verify && node scripts/build_dist.js --check",
+    "build:all": "node scripts/generate_feed.js && node scripts/generate_api_index.js && node scripts/generate_seo_files.js && node scripts/export_ndjson.js && node scripts/build_dist.js",
+    "bench": "node scripts/benchmark_scale.js",
+    "preflight": "node scripts/preflight_deploy.js",
+    "normalize": "node scripts/normalize_ledger.js public_ledger.json",
+    "audit:html": "node scripts/audit_html_security.js index.html",
+    "modular:verify": "node scripts/modularize.js --verify-roundtrip",
+    "metrics": "node scripts/repo_metrics.js",
+    "health": "node scripts/generate_health_report.js",
+    "migrate": "node scripts/migrate_ledger.js public_ledger.json",
+    "snapshot": "node scripts/snapshot_archive.js",
+    "check:all": "npm test && npm run verify",
+    "modular:build": "node scripts/modularize.js --build",
+    "snapshot:verify": "node scripts/snapshot_archive.js --verify",
+    "snapshot:diff": "node scripts/diff_snapshots.js",
+    "snapshot:guard": "node scripts/diff_snapshots.js --fail-on-disappearance"
+  }
+}

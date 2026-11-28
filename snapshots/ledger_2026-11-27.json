@@ -1,0 +1,68 @@
+[
+  {
+    "id": "YC-2026-001",
+    "domain": "consumer",
+    "title": "UdiLife 生活大師 百研加長乳膠防滑家事手套/洗碗手套/多用途手套-1雙入",
+    "platform": "PChome 24h購物",
+    "sku": "M / L 號（1雙入）",
+    "productUrl": "https://24h.pchome.com.tw/prod/DAAC1P-A900IY4J5",
+    "waybackUrl": "",
+    "category": "材質標示不符",
+    "pageClaim": "商品頁主標題標示「乳膠」，主圖標示「嚴選材質」",
+    "specText": "第 4 張商品縮圖及「規格說明」載明「材質：PVC聚氯乙烯」",
+    "summary": "商品名稱提及「乳膠」，但同一銷售頁面第 4 張縮圖及規格說明出現「PVC聚氯乙烯」之不同材質描述，第一屏未顯示 PVC。",
+    "agency": "公平交易委員會",
+    "agencyPortal": "https://mailbox.ftc.gov.tw/mailbox",
+    "docType": "行政勸導（無明定改正期限）",
+    "statutoryDeadline": "",
+    "letterNo": "公競字第1150016256號",
+    "reportDate": "2026-11-15",
+    "letterDate": "2026-11-20",
+    "replyDate": "2026-11-25",
+    "submittedBy": "匿名 A 君",
+    "submittedAt": "2026-11-25",
+    "verifyStatus": "persists",
+    "lastCheckedDate": "2026-11-25",
+    "lastCheckedBy": "匿名 A 君",
+    "agencyReplyExcerpt": "查案關商品於PChome 24h購物網站銷售頁面之商品圖片及「規格說明」均載有「……材質：PVC聚氯乙烯……」，是業者已於購買頁面揭示商品材質資訊，故現階段尚不足以產生廣告不實之情事。為避免爭議，本會業以115年11月20日公競字第1150016256號書函請PChome 24h購物網站及轉知案關商品供應商注意廣告內容應清楚明確並與事實相符。",
+    "screenshots": [],
+    "crossPlatformLinks": [],
+    "officialEnforcement": {
+      "status": "advisory_only",
+      "decisionNo": "",
+      "decisionDate": "",
+      "decisionUrl": "",
+      "summary": ""
+    },
+    "revisions": [
+      {
+        "at": "2026-11-25",
+        "actor": "匿名 A 君",
+        "action": "初始建檔（公開去個資版）"
+      }
+    ],
+    "timeline": [
+      {
+        "date": "2026-11-15",
+        "actor": "匿名 A 君",
+        "type": "report",
+        "epistemic": "使用者實測觀察",
+        "note": "向公平交易委員會反映該商品標題標示「乳膠」但規格說明載明為「PVC聚氯乙烯」。"
+      },
+      {
+        "date": "2026-11-20",
+        "actor": "公平交易委員會",
+        "type": "warning",
+        "epistemic": "政府正式回覆",
+        "note": "發函（公競字第1150016256號）請 PChome 24h 購物網站及轉知供應商注意廣告內容應清楚明確並與事實相符。"
+      },
+      {
+        "date": "2026-11-25",
+        "actor": "匿名 A 君",
+        "type": "check_persists",
+        "epistemic": "使用者實測觀察",
+        "note": "收到公平會回函（案號 1151115006），當日實測原商品頁主標題仍保留「乳膠」字樣，建檔開放後續接力查核。"
+      }
+    ]
+  }
+]

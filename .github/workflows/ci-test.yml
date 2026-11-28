@@ -1,0 +1,30 @@
+name: Automated Unit, Security & Preflight Gates
+on:
+  push:
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Run full test suite, CLI integrity, snapshot verification & SHA256SUMS
+        run: npm run check:all
+      - name: Run HTML security audit, modular roundtrip, snapshot diff & preflight
+        run: |
+          npm run audit:html
+          npm run modular:verify
+          npm run snapshot:diff
+          npm run snapshot:guard
+          npm run preflight
+  e2e-chromium:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run offline headless Chromium DOM E2E suite (15 checks)
+        run: python3 tests/e2e_chromium_test.py

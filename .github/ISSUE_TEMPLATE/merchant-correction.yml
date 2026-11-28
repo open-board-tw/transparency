@@ -1,0 +1,29 @@
+name: 商家／利害關係人更正與澄清聲明
+description: 提供客觀佐證、已改善商品頁面連結或澄清說明，以獨立標籤併列呈現於案件時間軸
+title: "[更正澄清] 案件編號（例如 YC-2026-001）"
+labels: ["correction", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **平衡揭露原則**：本檔案庫非政府官方網站。業者、平台或利害關係人提交之更正與佐證將以「商家／當事人澄清」獨立語意標籤併列呈現，保留透明歷史軌跡。請勿張貼自然人聯絡電話、Email 或個人證號。
+  - type: input
+    id: case_id
+    attributes:
+      label: 對應案件編號
+      placeholder: 例：YC-2026-001
+    validations:
+      required: true
+  - type: input
+    id: evidence_url
+    attributes:
+      label: 佐證連結（已修正商品頁／官方公告／Wayback 快照）
+      placeholder: https://...
+    validations:
+      required: true
+  - type: textarea
+    id: clarification_text
+    attributes:
+      label: 客觀更正或澄清說明（去個資化）
+    validations:
+      required: true
