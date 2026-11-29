@@ -19,6 +19,15 @@ jobs:
           npm run snapshot:diff
           npm run snapshot:guard
           npm run preflight
+  supabase-rls:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Verify inbox row-level security in PGlite (anon can only insert; reviewers only; no deletes)
+        run: npm run test:rls
   e2e-chromium:
     runs-on: ubuntu-latest
     steps:

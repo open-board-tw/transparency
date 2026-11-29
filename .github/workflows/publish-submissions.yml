@@ -1,0 +1,116 @@
+name: Publish Approved Submissions (Supabase → static JSON → PR)
+# 混合式架構的發布管線：
+#   1. 每天（或手動）從 Supabase 讀出審核通過的投稿，轉成公開檔案庫，跑完整閘門後開 PR。
+#   2. PR 合併進 main 後，把已經公開的投稿在 Supabase 標成 exported。
+# 金鑰只放在 Settings → Secrets and variables → Actions：SUPABASE_URL、SUPABASE_SERVICE_ROLE_KEY。
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "30 2 * * *"
+  push:
+    branches: [main]
+    paths: [public_ledger.json]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: publish-submissions
+  cancel-in-progress: false
+
+jobs:
+  export:
+    if: github.event_name != 'push'
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Skip until Supabase secrets are configured
+        id: guard
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_SERVICE_ROLE_KEY" ]; then
+            echo "Supabase secrets not set; nothing to publish."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Export approved submissions and merge into ledger
+        if: steps.guard.outputs.ready == 'true'
+        run: |
+          node scripts/export_from_supabase.js --out approved_submissions.json
+          node scripts/parse_issues_to_ledger.js \
+            --issues approved_submissions.json \
+            --ledger public_ledger.json \
+            --output public_ledger.json \
+            --report publish_report.md
+          node scripts/generate_feed.js
+          node scripts/generate_api_index.js
+          node scripts/generate_seo_files.js
+          node scripts/export_ndjson.js
+          node scripts/snapshot_archive.js
+          node scripts/generate_health_report.js
+          node scripts/build_dist.js
+          cat publish_report.md
+
+      - name: Run mandatory gates before opening a PR
+        if: steps.guard.outputs.ready == 'true'
+        run: |
+          node tests/test_relay_board.js
+          node tests/test_sync_pipeline.js
+          node tests/test_pwa_and_build.js
+          node tests/test_fuzz_security.js
+          node tests/test_submission_pipeline.js
+          node scripts/verify_ledger_integrity.js public_ledger.json
+          node scripts/audit_html_security.js index.html
+          node scripts/snapshot_archive.js --verify
+          node scripts/diff_snapshots.js --fail-on-disappearance
+          node scripts/preflight_deploy.js
+
+      - name: Open or update PR
+        if: steps.guard.outputs.ready == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if git diff --quiet public_ledger.json; then
+            echo "No newly approved submissions."
+            exit 0
+          fi
+          BRANCH="bot/publish-submissions"
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$BRANCH"
+          git add public_ledger.json public_ledger.ndjson feed.xml api/ robots.txt sitemap.xml HEALTH_REPORT.md snapshots/ SHA256SUMS.txt
+          git commit -m "chore(ledger): publish approved submissions"
+          git push -f origin "$BRANCH"
+          EXISTING_PR=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number // empty')
+          if [ -n "$EXISTING_PR" ]; then
+            gh pr edit "$EXISTING_PR" --body-file publish_report.md
+          else
+            gh pr create --base main --head "$BRANCH" --title "chore(ledger): 公開審核通過的投稿" --body-file publish_report.md
+          fi
+
+  mark-exported:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Mark published submissions as exported
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_SERVICE_ROLE_KEY" ]; then
+            echo "Supabase secrets not set; skipping."; exit 0
+          fi
+          node scripts/export_from_supabase.js --mark-exported ledger=public_ledger.json

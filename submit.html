@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'self'; form-action 'none';">
+<title>投稿｜黃牌接力板</title>
+<style>
+:root {
+  --bg: #f6f6f3; --surface: #ffffff; --ink: #1d1d1b; --muted: #6a6a64; --line: #e2e2dc;
+  --yellow: #f2c200; --note: #fff8d6; --bad: #a3261b; --bad-bg: #fdecea; --good: #2f7a4b;
+  --f-body: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root {
+  --bg: #161614; --surface: #1f1f1c; --ink: #ecebe6; --muted: #a3a29b; --line: #33332f;
+  --yellow: #e8bb12; --note: #2b2713; --bad: #f08a7e; --bad-bg: #3a1d1a; --good: #6cc28e; color-scheme: dark } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 16px; line-height: 1.7; }
+.wrap { max-width: 680px; margin: 0 auto; padding: 24px max(16px, env(safe-area-inset-left, 0px)) 64px; }
+header { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 19px; text-decoration: none; color: inherit; }
+.brand::before { content: ""; width: 13px; height: 18px; background: var(--yellow); border-radius: 2px; transform: rotate(-8deg); }
+header a.back { color: var(--muted); font-size: 14px; }
+h1 { font-size: 26px; margin: 28px 0 8px; line-height: 1.35; }
+.lede { color: var(--muted); margin: 0 0 20px; }
+.box { background: var(--note); border-radius: 8px; padding: 12px 16px; font-size: 14px; }
+.box ul { margin: 4px 0 0; padding-left: 1.2em; }
+form { display: grid; gap: 18px; margin-top: 24px; }
+fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 18px; }
+legend { font-weight: 700; font-size: 17px; margin-bottom: 4px; }
+label { display: grid; gap: 4px; font-weight: 500; font-size: 15px; }
+label small, .hint { font-weight: 400; color: var(--muted); font-size: 13px; }
+input, select, textarea { font: inherit; font-size: 15px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--ink); width: 100%; }
+textarea { min-height: 96px; resize: vertical; }
+input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible { outline: 2px solid var(--yellow); outline-offset: 2px; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+@media (max-width: 560px) { .row2 { grid-template-columns: 1fr; } }
+.check { display: flex; gap: 10px; align-items: flex-start; font-weight: 400; }
+.check input { width: auto; margin-top: 6px; }
+.private { border-left: 3px solid var(--line); padding-left: 14px; }
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+button { font: inherit; font-size: 15px; padding: 10px 20px; border-radius: 6px; border: 1px solid var(--ink); background: var(--ink); color: var(--bg); cursor: pointer; justify-self: start; }
+button[disabled] { opacity: .5; cursor: not-allowed; }
+.msg { border-radius: 8px; padding: 12px 16px; font-size: 14px; }
+.msg.bad { background: var(--bad-bg); color: var(--bad); }
+.msg.good { background: var(--surface); border: 1px solid var(--good); }
+footer { margin-top: 40px; font-size: 13px; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="brand" href="./">黃牌接力板</a>
+    <a class="back" href="./">← 回案件列表</a>
+  </header>
+
+  <h1>投稿一件公文</h1>
+  <p class="lede">你檢舉或陳情後收到了主管機關的回覆嗎？把公文內容整理給我們。投稿不需要任何帳號，審核通過前不會公開。</p>
+
+  <div class="box">
+    <strong>送出前請確認</strong>
+    <ul>
+      <li>不要寫任何人的姓名、電話、Email、身分證字號、車牌或住址。承辦人姓名也不要寫。</li>
+      <li>只寫看得到的事實。行政勸導不等於違法，請不要用「詐欺」「違法」這類字眼。</li>
+      <li>公文字號必須是真的，審核時會查證。</li>
+    </ul>
+  </div>
+
+  <div id="disabled-note" class="msg bad" hidden>投稿功能還沒啟用。網站管理者完成資料庫設定後就能使用。</div>
+
+  <form id="f" novalidate>
+    <fieldset>
+      <legend>公文資訊</legend>
+      <div class="row2">
+        <label>監督領域
+          <select id="domain" required>
+            <option value="consumer">消費標示</option>
+            <option value="traffic">交通違停</option>
+            <option value="noise">噪音</option>
+          </select>
+        </label>
+        <label>公文性質
+          <select id="docType" required>
+            <option>行政勸導（無明定改正期限）</option>
+            <option>限期改正通知</option>
+            <option>員警到場勸導／舉發紀錄</option>
+            <option>環保稽查勸導紀錄</option>
+            <option>其他公開公文</option>
+          </select>
+        </label>
+      </div>
+      <label>主管機關 <input id="agency" required maxlength="80" placeholder="例如：公平交易委員會"></label>
+      <div class="row2">
+        <label>公文字號或陳情案號 <input id="letterNo" required maxlength="80" placeholder="例如：公競字第1150016256號"></label>
+        <label>發函日期 <input id="letterDate" type="date" required></label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>發生什麼事</legend>
+      <label>商品名稱或路段 <input id="title" required maxlength="160"></label>
+      <div class="row2">
+        <label>銷售平台或地點 <input id="platform" maxlength="120"></label>
+        <label>原始網址 <small>商品頁、官方公告或 Wayback 快照</small><input id="productUrl" type="url" required maxlength="500" placeholder="https://"></label>
+      </div>
+      <label>頁面寫的或現場看到的 <textarea id="pageClaim" maxlength="1000"></textarea></label>
+      <label>實際規格或法規 <textarea id="specText" maxlength="1000"></textarea></label>
+      <label>客觀事實摘要 <small>一兩句話說明差在哪裡</small><textarea id="summary" required maxlength="1500"></textarea></label>
+      <label>政府回覆摘錄 <small>選填，請先刪掉所有個資</small><textarea id="agencyReplyExcerpt" maxlength="3000"></textarea></label>
+    </fieldset>
+
+    <fieldset class="private">
+      <legend>只給審核者看（不會公開）</legend>
+      <label>聯絡方式 <small>選填。審核需要問你問題時使用，不會出現在網站上。</small><input id="contact" maxlength="200"></label>
+    </fieldset>
+
+    <div class="hp" aria-hidden="true"><label>網站 <input id="website" tabindex="-1" autocomplete="off"></label></div>
+
+    <label class="check"><input id="c1" type="checkbox" required> 我確認上面公開的欄位都沒有姓名、電話、Email、身分證字號、車牌與住址。</label>
+    <label class="check"><input id="c2" type="checkbox" required> 我了解行政勸導不等於違法裁罰。</label>
+
+    <div id="out" class="msg" hidden role="status" aria-live="polite"></div>
+    <button id="send" type="submit">送出投稿</button>
+  </form>
+
+  <footer>投稿內容會先進入私密收件匣，審核者會再檢查一次個資，並查證公文字號。通過後才會公開，公開版本可能經過刪修。</footer>
+</div>
+
+<script src="shared/pii.js"></script>
+<script>
+(function () {
+  'use strict';
+  var PUBLIC_FIELDS = ['domain', 'docType', 'agency', 'letterNo', 'letterDate', 'title', 'platform', 'productUrl', 'pageClaim', 'specText', 'summary', 'agencyReplyExcerpt'];
+  var REQUIRED = { agency: '主管機關', letterNo: '公文字號', letterDate: '發函日期', title: '商品名稱或路段', productUrl: '原始網址', summary: '客觀事實摘要' };
+  var cfg = null;
+  var form = document.getElementById('f');
+  var out = document.getElementById('out');
+  var btn = document.getElementById('send');
+
+  function show(kind, html) { out.className = 'msg ' + kind; out.innerHTML = html; out.hidden = false; }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+
+  fetch('site.config.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (c) {
+    cfg = c;
+    if (!c.supabaseUrl || !c.supabaseAnonKey || !/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(c.supabaseUrl)) {
+      document.getElementById('disabled-note').hidden = false; btn.disabled = true;
+    }
+  }).catch(function () { document.getElementById('disabled-note').hidden = false; btn.disabled = true; });
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    out.hidden = true;
+    if (document.getElementById('website').value) { show('good', '已收到。'); return; } // 機器人陷阱
+    var payload = {};
+    PUBLIC_FIELDS.forEach(function (k) { payload[k] = document.getElementById(k).value.trim(); });
+    var missing = Object.keys(REQUIRED).filter(function (k) { return !payload[k]; }).map(function (k) { return REQUIRED[k]; });
+    if (missing.length) { show('bad', '還沒填：' + esc(missing.join('、'))); return; }
+    if (!/^https?:\/\//i.test(payload.productUrl)) { show('bad', '原始網址必須以 https:// 或 http:// 開頭。'); return; }
+    if (!document.getElementById('c1').checked || !document.getElementById('c2').checked) { show('bad', '請勾選最下面兩個確認項目。'); return; }
+
+    var allText = PUBLIC_FIELDS.map(function (k) { return payload[k]; }).join('\n');
+    var pii = window.OpenBoardPii.detectPii(allText);
+    if (pii.length) {
+      show('bad', '公開欄位裡看起來有個資：' + esc(pii.map(function (p) { return p.type; }).join('、')) + '。請刪掉或改成「某某」後再送出。聯絡方式請寫在「只給審核者看」的欄位。');
+      return;
+    }
+
+    btn.disabled = true; btn.textContent = '送出中…';
+    fetch(cfg.supabaseUrl + '/rest/v1/yc_submissions', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'apikey': cfg.supabaseAnonKey,
+        'Authorization': 'Bearer ' + cfg.supabaseAnonKey,
+        'Prefer': 'return=minimal'
+      },
+      body: JSON.stringify({ kind: 'new_case', payload: payload, contact: document.getElementById('contact').value.trim() || null })
+    }).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      form.reset();
+      show('good', '<strong>已收到投稿，謝謝。</strong>審核通過後會出現在網站上。');
+    }).catch(function (err) {
+      show('bad', '送出失敗（' + esc(err.message) + '）。請稍後再試，內容還在表單裡。');
+    }).finally(function () { btn.disabled = false; btn.textContent = '送出投稿'; });
+  });
+})();
+</script>
+</body>
+</html>

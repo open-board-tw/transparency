@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://veryjasper.github.io/transparency/schema/public_ledger.schema.json",
+  "$id": "https://open-board-tw.github.io/transparency/schema/public_ledger.schema.json",
   "title": "Yellow Card Civic Relay Ledger Public Dataset Schema (v21.0)",
   "type": "array",
   "items": {

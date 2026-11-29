@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /tests/
 Disallow: /scripts/
-Sitemap: https://veryjasper.github.io/transparency/sitemap.xml
+Sitemap: https://open-board-tw.github.io/transparency/sitemap.xml
