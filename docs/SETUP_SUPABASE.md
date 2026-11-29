@@ -10,8 +10,8 @@
    - `20261129000002_follow_up_correction_guard.sql`（回報、商家更正的欄位檢查與頻率限制）
 3. **取得公開連線資訊**：Project Settings → API，複製 **Project URL** 與 **anon public** key，填進 `site.config.json` 的 `supabaseUrl`、`supabaseAnonKey`。這兩個本來就是公開的，可以放進倉儲。
 4. **設定匯出用的秘密金鑰**：GitHub `open-board-tw/transparency` → Settings → Secrets and variables → Actions → New repository secret，新增：
-   - `SUPABASE_URL`：同上 Project URL
-   - `SUPABASE_SERVICE_ROLE_KEY`：Project Settings → API 的 **service_role** key
+   - `SUPABASE_URL`：`https://<專案 ID>.supabase.co`（專案 ID 在 Project Settings → General；本專案是 `https://ahtzzlzsvjeqisztupbg.supabase.co`）
+   - `SUPABASE_SERVICE_ROLE_KEY`：Project Settings → API Keys 的 **Secret key**（`sb_secret_` 開頭；舊版介面叫 service_role key，兩種都能用）
 
    ⚠️ service_role 金鑰能繞過所有權限，**只能放在 GitHub Secrets**，不要貼到聊天、程式碼或任何網頁。
 

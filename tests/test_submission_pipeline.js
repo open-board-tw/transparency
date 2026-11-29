@@ -215,6 +215,12 @@ test('U18', '資料庫端依種類檢查欄位並有頻率限制', () => {
   assert(!/grant\s+insert[^;]*client_fp/i.test(sql), '訪客不得寫入 client_fp');
 });
 
+test('U19', '匯出用金鑰：新版 sb_secret_ 只放 apikey，舊版 JWT 兩個標頭都放', () => {
+  assert.deepStrictEqual(exporter.authHeaders('sb_secret_abc'), { apikey: 'sb_secret_abc' });
+  const jwt = 'eyJhbGciOiJIUzI1NiJ9.eyJyb2xlIjoieCJ9.sig';
+  assert.deepStrictEqual(exporter.authHeaders(jwt), { apikey: jwt, Authorization: `Bearer ${jwt}` });
+});
+
 let passed = 0;
 for (const t of tests) {
   try { t.fn(); console.log(`PASS [${t.id}] ${t.name}`); passed++; }

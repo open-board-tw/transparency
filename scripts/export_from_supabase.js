@@ -115,13 +115,25 @@ function requireEnv() {
   return { url, key };
 }
 
+// 新版 sb_secret_ 金鑰不是 JWT，只能放 apikey 標頭；舊版 service_role JWT 兩個標頭都放
+function authHeaders(key) {
+  return /^eyJ/.test(key) ? { apikey: key, Authorization: `Bearer ${key}` } : { apikey: key };
+}
+
 async function rest(pathAndQuery, init = {}) {
   const { url, key } = requireEnv();
-  const res = await fetch(`${url}/rest/v1/${pathAndQuery}`, {
+  const call = (auth) => fetch(`${url}/rest/v1/${pathAndQuery}`, {
     ...init,
-    headers: { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json', ...(init.headers || {}) }
+    headers: { ...auth, 'Content-Type': 'application/json', ...(init.headers || {}) }
   });
-  if (!res.ok) throw new Error(`Supabase ${init.method || 'GET'} ${pathAndQuery.split('?')[0]} 失敗：HTTP ${res.status}`);
+  let res = await call(authHeaders(key));
+  // 新版金鑰若被拒，改用兩個標頭再試一次（不同時期的 Supabase 閘道行為不同）
+  if (res.status === 401 && !/^eyJ/.test(key)) res = await call({ apikey: key, Authorization: `Bearer ${key}` });
+  if (!res.ok) {
+    // 只印 Supabase 回的錯誤訊息，不印金鑰
+    const detail = String(await res.text().catch(() => '')).replace(/sb_secret_\w+|eyJ[\w.-]+/g, '[redacted]').slice(0, 300);
+    throw new Error(`Supabase ${init.method || 'GET'} ${pathAndQuery.split('?')[0]} 失敗：HTTP ${res.status} ${detail}`);
+  }
   return res.status === 204 ? null : res.json();
 }
 
@@ -179,4 +191,4 @@ if (require.main === module) {
   main().catch((err) => { console.error(`EXPORT_FAILED: ${err.message}`); process.exit(1); });
 }
 
-module.exports = { submissionToIssue, refsInLedger, KEY_TO_LABEL };
+module.exports = { submissionToIssue, refsInLedger, authHeaders, KEY_TO_LABEL };
