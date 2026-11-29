@@ -69,7 +69,7 @@ jobs:
           node tests/test_fuzz_security.js
           node tests/test_submission_pipeline.js
           node scripts/verify_ledger_integrity.js public_ledger.json
-          node scripts/audit_html_security.js index.html
+          node scripts/audit_html_security.js index.html && node scripts/audit_html_security.js tools.html
           node scripts/snapshot_archive.js --verify
           node scripts/diff_snapshots.js --fail-on-disappearance
           node scripts/preflight_deploy.js

@@ -14,6 +14,7 @@ const path = require('path');
 
 const RELEASE_FILES = [
   'index.html',
+  'tools.html',
   'styles.css',
   'public_ledger.json',
   'public_ledger.ndjson',

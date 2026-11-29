@@ -22,7 +22,7 @@ function collectMetrics(rootDir) {
   };
   const allFiles = walk(rootDir);
   const totalBytes = allFiles.reduce((acc, f) => acc + fs.statSync(f).size, 0);
-  const indexHtml = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
+  const indexHtml = fs.readFileSync(path.join(rootDir, 'tools.html'), 'utf8');
   const pkg = JSON.parse(fs.readFileSync(path.join(rootDir, 'package.json'), 'utf8'));
   const hasModularSrc = fs.existsSync(path.join(rootDir, 'src', 'app.js')) &&
     fs.existsSync(path.join(rootDir, 'src', 'template.html')) &&

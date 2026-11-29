@@ -40,7 +40,7 @@ function buildSyntheticCases(count = 500) {
 }
 
 function runBenchmark(rootDir) {
-  const html = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
+  const html = fs.readFileSync(path.join(rootDir, 'tools.html'), 'utf8');
   const scriptMatch = html.match(/<script>([\s\S]*?)<\/script>\s*<\/body>/);
   const sb = { console, Date, Math, JSON, Array, Object, String, Number, Boolean, Set, RegExp, URL, URLSearchParams, TextEncoder, TextDecoder, encodeURIComponent, decodeURIComponent };
   vm.createContext(sb);

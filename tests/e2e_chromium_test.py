@@ -6,7 +6,7 @@ import subprocess
 import sys
 
 html_candidates = [
-    pathlib.Path('index.html'),
+    pathlib.Path('tools.html'),
     pathlib.Path('artifacts/file_generation/ttl=63d/output/consumer_relay_board.html')
 ]
 html_file = next((p for p in html_candidates if p.exists()), None)

@@ -108,7 +108,7 @@ test('U09', '投稿頁只連到 Supabase、用 anon 金鑰、不讀回資料', (
 });
 
 test('U10', '公開檔案中不得出現 service_role 金鑰', () => {
-  const files = ['site.config.json', 'submit.html', 'index.html', 'shared/pii.js'];
+  const files = ['site.config.json', 'submit.html', 'index.html', 'tools.html', 'shared/pii.js'];
   for (const f of files) {
     const s = fs.readFileSync(path.join(root, f), 'utf8');
     assert(!/service_role/i.test(s.replace(/SUPABASE_SERVICE_ROLE_KEY/g, '')), `${f} 含 service_role 字樣`);

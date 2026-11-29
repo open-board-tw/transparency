@@ -2,9 +2,9 @@
 /**
  * Yellow Card Ledger — Modular Source Extractor, Builder & Byte-Exact Reassembler (scripts/modularize.js, v16.0)
  * Usage:
- *   node scripts/modularize.js                    # Extract index.html into src/
- *   node scripts/modularize.js --build            # Reassemble src/ into index.html
- *   node scripts/modularize.js --verify-roundtrip # Verify src/ reassembles index.html byte-for-byte
+ *   node scripts/modularize.js                    # Extract tools.html into src/
+ *   node scripts/modularize.js --build            # Reassemble src/ into tools.html
+ *   node scripts/modularize.js --verify-roundtrip # Verify src/ reassembles tools.html byte-for-byte
  */
 
 'use strict';
@@ -18,12 +18,12 @@ function sha256(str) {
 }
 
 function extractModules(rootDir) {
-  const indexPath = path.join(rootDir, 'index.html');
+  const indexPath = path.join(rootDir, 'tools.html');
   const html = fs.readFileSync(indexPath, 'utf8');
   const styleMatch = html.match(/(<style id="compiled-tailwind-css">)([\s\S]*?)(<\/style>)/);
   const scriptMatch = html.match(/(  <script>\n)([\s\S]*?)(\n  <\/script>\n<\/body>)/);
   if (!styleMatch || !scriptMatch) {
-    throw new Error('Could not locate compiled-tailwind-css or main <script> block in index.html');
+    throw new Error('Could not locate compiled-tailwind-css or main <script> block in tools.html');
   }
 
   const srcDir = path.join(rootDir, 'src');
@@ -58,7 +58,7 @@ function assembleFromModules(rootDir) {
 
 function buildFromModules(rootDir) {
   const rebuilt = assembleFromModules(rootDir);
-  const indexPath = path.join(rootDir, 'index.html');
+  const indexPath = path.join(rootDir, 'tools.html');
   fs.writeFileSync(indexPath, rebuilt, 'utf8');
   return {
     sha256: sha256(rebuilt),
@@ -72,7 +72,7 @@ if (require.main === module) {
     const out = buildFromModules(rootDir);
     console.log(`MODULAR_BUILD_OK sha256=${out.sha256.slice(0, 16)} bytes=${out.bytes}`);
   } else if (process.argv.includes('--verify-roundtrip')) {
-    const orig = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
+    const orig = fs.readFileSync(path.join(rootDir, 'tools.html'), 'utf8');
     const rebuilt = assembleFromModules(rootDir);
     if (sha256(orig) !== sha256(rebuilt)) {
       console.error('MODULAR_ROUNDTRIP_MISMATCH');
