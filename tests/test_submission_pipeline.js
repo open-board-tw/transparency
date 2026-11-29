@@ -141,6 +141,80 @@ test('U12', '發布工作流程使用 Secrets 並在開 PR 前跑完整閘門', 
   assert(yml.includes('--mark-exported'));
 });
 
+const fuRec = { result: 'modified', checkDate: '2026-11-28', note: '主標題已改為 PVC 手套', evidenceUrl: 'https://web.archive.org/web/2026/x' };
+test('U13', '回報最新狀況審核通過後，加到時間軸並更新最近查看與狀態', () => {
+  const issue = exporter.submissionToIssue(row(7, fuRec, { kind: 'follow_up', case_ref: 'YC-2026-001' }));
+  assert.deepStrictEqual(issue.labels, [{ name: 'follow_up' }]);
+  const { ledger, stats } = parser.mergeIssuesIntoLedger(baseLedger(), [issue]);
+  assert.strictEqual(stats.updated.length, 1, JSON.stringify(stats));
+  const c = ledger.find((x) => x.id === 'YC-2026-001');
+  const ev = c.timeline[c.timeline.length - 1];
+  assert.strictEqual(ev.type, 'check_modified');
+  assert.strictEqual(ev.epistemic, '使用者實測觀察');
+  assert(ev.actor.includes('線上投稿 S-7'));
+  assert(ev.note.includes('主標題已改為 PVC 手套'));
+  assert.strictEqual(c.verifyStatus, 'modified');
+  assert.strictEqual(c.lastCheckedDate, '2026-11-28');
+  assert(exporter.refsInLedger(ledger).has('S-7'), 'mark-exported 要能認出已收錄的回報');
+  // 重跑不重複收錄
+  const again = parser.mergeIssuesIntoLedger(ledger, [issue]);
+  assert.strictEqual(again.stats.skipped.length, 1);
+});
+
+test('U14', '回報含個資、案件不存在或日期在未來時擋下', () => {
+  const bad = [
+    row(8, { ...fuRec, note: '店長王先生 0912-345-678 說會改' }, { kind: 'follow_up', case_ref: 'YC-2026-001' }),
+    row(9, fuRec, { kind: 'follow_up', case_ref: 'YC-2026-999' }),
+    row(10, { ...fuRec, checkDate: '2099-01-01' }, { kind: 'follow_up', case_ref: 'YC-2026-001' }),
+    row(11, { ...fuRec, result: 'illegal' }, { kind: 'follow_up', case_ref: 'YC-2026-001' })
+  ].map(exporter.submissionToIssue);
+  const { ledger, stats } = parser.mergeIssuesIntoLedger(baseLedger(), bad);
+  assert.strictEqual(stats.rejected.length, 4, JSON.stringify(stats));
+  assert.deepStrictEqual(ledger, baseLedger());
+});
+
+const corrRec = { correctionType: 'improved', statement: '已於 11/28 將商品標題改為「PVC 防滑手套」。', evidenceUrl: 'https://example.com/fixed' };
+test('U15', '商家更正審核通過後，以「商家澄清」加到時間軸並註明更正類型', () => {
+  const issue = exporter.submissionToIssue(row(12, corrRec, { kind: 'correction', case_ref: 'YC-2026-001' }));
+  const { ledger, stats } = parser.mergeIssuesIntoLedger(baseLedger(), [issue]);
+  assert.strictEqual(stats.updated.length, 1, JSON.stringify(stats));
+  const c = ledger.find((x) => x.id === 'YC-2026-001');
+  const ev = c.timeline[c.timeline.length - 1];
+  assert.strictEqual(ev.type, 'correction');
+  assert.strictEqual(ev.epistemic, '商家／當事人澄清');
+  assert(ev.note.startsWith('商家表示已改善：'));
+  assert(ev.note.includes('https://example.com/fixed'));
+  assert(ev.actor.includes('線上投稿 S-12'));
+  assert.strictEqual(c.verifyStatus, 'persists', '商家說改了不等於民眾查看過，狀態不變');
+  assert(exporter.refsInLedger(ledger).has('S-12'));
+});
+
+test('U16', '商家更正沒有佐證網址或含個資時擋下', () => {
+  const bad = [
+    row(13, { ...corrRec, evidenceUrl: '' }, { kind: 'correction', case_ref: 'YC-2026-001' }),
+    row(14, { ...corrRec, statement: '請聯絡 abc@example.com' }, { kind: 'correction', case_ref: 'YC-2026-001' })
+  ].map(exporter.submissionToIssue);
+  const { stats } = parser.mergeIssuesIntoLedger(baseLedger(), bad);
+  assert.strictEqual(stats.rejected.length, 2, JSON.stringify(stats));
+});
+
+test('U17', '投稿頁支援三種投稿、有防機器人與頻率限制提示，案件頁按鈕改連免帳號表單', () => {
+  const html = fs.readFileSync(path.join(root, 'submit.html'), 'utf8');
+  for (const k of ['new_case', 'follow_up', 'correction']) assert(html.includes(`data-mode="${k}"`), k);
+  assert(html.includes('MIN_FILL_MS') && html.includes('id="website"'));
+  assert(html.includes('rate_limited'));
+  assert(html.includes('我們已經改善了') && html.includes('案件內容有事實錯誤') && html.includes('補充說明或回應'));
+  const index = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  assert(index.includes("submit.html?kind=follow_up&case=") && index.includes("submit.html?kind=correction&case="));
+  assert(!index.includes('issues/new'), '案件頁不應再要求 GitHub 帳號');
+});
+
+test('U18', '資料庫端依種類檢查欄位並有頻率限制', () => {
+  const sql = fs.readFileSync(path.join(root, 'supabase', 'migrations', '20261129000002_follow_up_correction_guard.sql'), 'utf8');
+  assert(sql.includes('rate_limited') && sql.includes('client_fp'));
+  assert(!/grant\s+insert[^;]*client_fp/i.test(sql), '訪客不得寫入 client_fp');
+});
+
 let passed = 0;
 for (const t of tests) {
   try { t.fn(); console.log(`PASS [${t.id}] ${t.name}`); passed++; }

@@ -74,5 +74,31 @@ await expectOk('R21 匯出流程（service_role）讀得到已核准投稿並能
 await expectDenied('R22 超過 20KB 的投稿會被拒絕', () => as('anon', '', `insert into public.yc_submissions (payload) values (jsonb_build_object('x', repeat('a', 21000)))`));
 await expectDenied('R23 案件編號格式錯誤會被拒絕', () => as('anon', '', `insert into public.yc_submissions (payload, case_ref) values (${payload}, 'DROP TABLE')`));
 
+// 第二支 migration：免帳號回報、商家更正、頻率限制
+const fu = (o) => `'${JSON.stringify(o)}'::jsonb`;
+const today = new Date().toISOString().slice(0, 10);
+const goodFollow = fu({ result: 'persists', checkDate: today, note: '主標題仍寫乳膠' });
+const goodCorr = fu({ role: 'merchant', correctionType: 'improved', statement: '已於本週修改商品標題為 PVC 材質', evidenceUrl: 'https://example.com/p' });
+await expectOk('G01 訪客可以免帳號回報最新狀況', () => as('anon', '', `insert into public.yc_submissions (kind, case_ref, payload) values ('follow_up', 'YC-2026-001', ${goodFollow})`));
+await expectDenied('G02 回報沒有案件編號會被拒絕', () => as('anon', '', `insert into public.yc_submissions (kind, payload) values ('follow_up', ${goodFollow})`));
+await expectDenied('G03 回報結果不在選項內會被拒絕', () => as('anon', '', `insert into public.yc_submissions (kind, case_ref, payload) values ('follow_up', 'YC-2026-001', ${fu({ result: 'illegal', checkDate: today, note: '看到了什麼' })})`));
+await expectDenied('G04 查看日期在未來會被拒絕', () => as('anon', '', `insert into public.yc_submissions (kind, case_ref, payload) values ('follow_up', 'YC-2026-001', ${fu({ result: 'persists', checkDate: '2099-01-01', note: '看到了什麼' })})`));
+await expectOk('G05 商家可以免帳號提出更正', () => as('anon', '', `insert into public.yc_submissions (kind, case_ref, payload, contact) values ('correction', 'YC-2026-001', ${goodCorr}, '客服信箱')`));
+await expectDenied('G06 更正沒有佐證網址會被拒絕', () => as('anon', '', `insert into public.yc_submissions (kind, case_ref, payload) values ('correction', 'YC-2026-001', ${fu({ role: 'merchant', correctionType: 'improved', statement: '已於本週修改商品標題', evidenceUrl: 'javascript:alert(1)' })})`));
+await expectDenied('G07 更正類型不在選項內會被拒絕', () => as('anon', '', `insert into public.yc_submissions (kind, case_ref, payload) values ('correction', 'YC-2026-001', ${fu({ role: 'merchant', correctionType: 'delete_case', statement: '請把整個案件刪掉謝謝', evidenceUrl: 'https://example.com' })})`));
+await expectDenied('G08 新案件不能指定案件編號', () => as('anon', '', `insert into public.yc_submissions (kind, case_ref, payload) values ('new_case', 'YC-2026-001', ${payload})`));
+await expectDenied('G09 訪客不能自己寫入來源雜湊', () => as('anon', '', `insert into public.yc_submissions (payload, client_fp) values (${payload}, 'x')`));
+await db.exec(`select set_config('request.headers', '{"x-forwarded-for":"203.0.113.9, 10.0.0.1"}', false);`);
+let okCount = 0;
+for (let i = 0; i < 5; i++) { try { await as('anon', '', `insert into public.yc_submissions (kind, case_ref, payload) values ('follow_up', 'YC-2026-001', ${goodFollow})`); okCount++; } catch (e) { /* counted below */ } }
+await expectOk('G10 同一來源一小時內前 5 件可以送出', async () => ({ rows: [okCount] }), () => okCount === 5);
+await expectDenied('G11 同一來源第 6 件會被頻率限制擋下', () => as('anon', '', `insert into public.yc_submissions (kind, case_ref, payload) values ('follow_up', 'YC-2026-001', ${goodFollow})`));
+await db.exec(`select set_config('request.headers', '{"x-forwarded-for":"198.51.100.7"}', false);`);
+await expectOk('G12 不同來源不受影響', () => as('anon', '', `insert into public.yc_submissions (kind, case_ref, payload) values ('follow_up', 'YC-2026-001', ${goodFollow})`));
+await expectOk('G13 只存雜湊、不存原始 IP', () => as('service_role', '', `select client_fp from public.yc_submissions where client_fp is not null`), (r) => r.rows.length === 6 && r.rows.every((x) => /^[0-9a-f]{32}$/.test(x.client_fp)));
+await db.exec(`select set_config('request.headers', '', false);`);
+await expectOk('G14 匯出流程（service_role）不受頻率限制', () => as('service_role', '', `insert into public.yc_submissions (payload, created_at) select ${payload}, now() from generate_series(1, 300)`), (r) => r.affectedRows === 300);
+await expectDenied('G15 全站一小時超過 300 件時暫停收件', () => as('anon', '', `insert into public.yc_submissions (payload) values (${payload})`));
+
 console.log(`\nSUPABASE RLS SUMMARY: ${passed} / ${passed + failed} passed`);
 process.exit(failed ? 1 : 0);

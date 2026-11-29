@@ -38,9 +38,51 @@ const KEY_TO_LABEL = {
 };
 const ALLOWED_DOMAINS = ['consumer', 'traffic', 'noise'];
 
+// 回報最新狀況、商家更正 → 對應 parse_issues_to_ledger.js 的 follow_up／correction 分支
+const FOLLOW_UP_LABELS = {
+  caseId: '對應案件編號',
+  checkDate: '查看日期（YYYY-MM-DD）',
+  result: '查看結果',
+  note: '查看到的情況（去個資化）',
+  evidenceUrl: '佐證連結（已修正商品頁／官方公告／Wayback 快照）'
+};
+const CORRECTION_LABELS = {
+  caseId: '對應案件編號',
+  correctionType: '更正類型',
+  statement: '客觀更正或澄清說明（去個資化）',
+  evidenceUrl: '佐證連結（已修正商品頁／官方公告／Wayback 快照）'
+};
+
+function formBody(map, rec) {
+  const lines = [];
+  for (const [key, label] of Object.entries(map)) {
+    const val = String(rec[key] == null ? '' : rec[key]).replace(/\r\n/g, '\n').replace(/^###\s/gm, '').trim();
+    lines.push(`### ${label}`, '', val || '_No response_', '');
+  }
+  return lines.join('\n');
+}
+
 function submissionToIssue(row) {
   const rec = row && row.public_record;
   if (!rec || typeof rec !== 'object') throw new Error(`投稿 ${row && row.ref_no} 沒有去個資版本（public_record）`);
+  const kind = row.kind || 'new_case';
+  if (kind === 'follow_up' || kind === 'correction') {
+    const ref = `S-${row.ref_no}`;
+    // 案件編號以投稿時的 case_ref 為準，審核者不需要在公開版本重填
+    const merged = { ...rec, caseId: rec.caseId || row.case_ref || '' };
+    return {
+      number: Number(row.ref_no),
+      title: `${kind === 'follow_up' ? '查看回報' : '商家更正'} ${merged.caseId}`,
+      body: formBody(kind === 'follow_up' ? FOLLOW_UP_LABELS : CORRECTION_LABELS, merged),
+      labels: [{ name: kind }],
+      createdAt: row.created_at,
+      updatedAt: row.reviewed_at || row.created_at,
+      url: '',
+      sourceLabel: `線上投稿 ${ref}`,
+      submissionRef: ref,
+      submissionId: row.id
+    };
+  }
   const domain = ALLOWED_DOMAINS.includes(rec.domain) ? rec.domain : 'consumer';
   const lines = [];
   for (const [key, label] of Object.entries(KEY_TO_LABEL)) {
@@ -84,12 +126,21 @@ async function rest(pathAndQuery, init = {}) {
 }
 
 async function fetchApproved() {
-  return rest('yc_submissions?status=eq.approved&select=id,ref_no,created_at,reviewed_at,public_record&order=ref_no.asc');
+  return rest('yc_submissions?status=eq.approved&select=id,ref_no,kind,case_ref,created_at,reviewed_at,public_record&order=ref_no.asc');
 }
 
 // 只把「已經出現在公開檔案庫」的投稿標成 exported，被 parser 擋下的保持 approved，留給審核者處理
+// 新案件看 sourceSubmissionRef；回報與更正看時間軸上「線上投稿 S-n」的標註
 function refsInLedger(ledger) {
-  return new Set((ledger || []).map((x) => x && x.sourceSubmissionRef).filter(Boolean));
+  const refs = new Set();
+  for (const x of ledger || []) {
+    if (!x) continue;
+    if (x.sourceSubmissionRef) refs.add(x.sourceSubmissionRef);
+    for (const t of x.timeline || []) {
+      for (const m of String((t && t.actor) || '').matchAll(/線上投稿 (S-\d+)/g)) refs.add(m[1]);
+    }
+  }
+  return refs;
 }
 
 async function markExported(ledgerPath) {
