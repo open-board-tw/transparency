@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'self'; form-action 'none';">
 <title>投稿｜黃牌接力板</title>
+<meta name="robots" content="noindex">
 <style>
 :root {
   --bg: #f6f6f3; --surface: #ffffff; --ink: #1d1d1b; --muted: #6a6a64; --line: #e2e2dc;
@@ -15,6 +16,7 @@
   --bg: #161614; --surface: #1f1f1c; --ink: #ecebe6; --muted: #a3a29b; --line: #33332f;
   --yellow: #e8bb12; --note: #2b2713; --bad: #f08a7e; --bad-bg: #3a1d1a; --good: #6cc28e; color-scheme: dark } }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 16px; line-height: 1.7; }
 .wrap { max-width: 680px; margin: 0 auto; padding: 24px max(16px, env(safe-area-inset-left, 0px)) 64px; }
 header { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
@@ -45,31 +47,66 @@ button[disabled] { opacity: .5; cursor: not-allowed; }
 .msg.bad { background: var(--bad-bg); color: var(--bad); }
 .msg.good { background: var(--surface); border: 1px solid var(--good); }
 footer { margin-top: 40px; font-size: 13px; color: var(--muted); }
+.tabs { display: flex; gap: 4px; flex-wrap: wrap; margin: 20px 0 0; }
+.tabs a { font-size: 14px; border: 1px solid transparent; color: var(--muted); padding: 4px 12px; border-radius: 999px; text-decoration: none; }
+.tabs a[aria-current="page"] { border-color: var(--ink); color: var(--ink); }
+.casebox { margin: 0 0 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px; font-size: 15px; }
+.casebox .id { font-family: ui-monospace, Menlo, monospace; font-size: 13px; color: var(--muted); }
+.choices { display: grid; gap: 8px; }
+.choice { display: flex; gap: 10px; align-items: flex-start; font-weight: 400; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; cursor: pointer; }
+.choice input { width: auto; margin-top: 6px; }
+.choice small { display: block; }
+.choice:has(input:checked) { border-color: var(--ink); box-shadow: inset 3px 0 0 var(--yellow); }
+.group-title { font-weight: 500; font-size: 15px; margin-bottom: 4px; }
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
     <a class="brand" href="./">黃牌接力板</a>
-    <a class="back" href="./">← 回案件列表</a>
+    <a class="back" id="back" href="./">← 回案件列表</a>
   </header>
 
-  <h1>投稿一件公文</h1>
-  <p class="lede">你檢舉或陳情後收到了主管機關的回覆嗎？把公文內容整理給我們。投稿不需要任何帳號，審核通過前不會公開。</p>
+  <nav class="tabs" id="tabs" aria-label="投稿種類">
+    <a href="./submit.html" data-kind="new_case">投稿新案件</a>
+    <a href="./submit.html?kind=follow_up" data-kind="follow_up">回報最新狀況</a>
+    <a href="./submit.html?kind=correction" data-kind="correction">商家更正</a>
+  </nav>
 
-  <div class="box">
+  <section data-mode="new_case">
+    <h1>投稿一件公文</h1>
+    <p class="lede">你檢舉或陳情後收到了主管機關的回覆嗎？把公文內容整理給我們。投稿不需要任何帳號，審核通過前不會公開。</p>
+  </section>
+  <section data-mode="follow_up" hidden>
+    <h1>回報最新狀況</h1>
+    <p class="lede">你回去看了被勸導的商品頁或地點嗎？告訴我們現在的樣子，改了、沒改、還是不見了都有用。不需要帳號，審核通過後會加到案件時間軸，標示為「民眾查看」。</p>
+  </section>
+  <section data-mode="correction" hidden>
+    <h1>商家更正</h1>
+    <p class="lede">如果你是被點名的商家、平台或當事人，可以在這裡告訴我們：<strong>你們已經改善了</strong>、<strong>案件內容哪裡寫錯了</strong>，或<strong>想補充說明或回應</strong>。審核後會把你的說明加到案件時間軸，標示為「商家澄清」。原本的紀錄不會刪除，但如果真的寫錯，我們會修正並留下修訂紀錄。不需要帳號。</p>
+  </section>
+
+  <div class="casebox" id="casebox" hidden></div>
+
+  <div class="box" id="rules">
     <strong>送出前請確認</strong>
     <ul>
       <li>不要寫任何人的姓名、電話、Email、身分證字號、車牌或住址。承辦人姓名也不要寫。</li>
       <li>只寫看得到的事實。行政勸導不等於違法，請不要用「詐欺」「違法」這類字眼。</li>
-      <li>公文字號必須是真的，審核時會查證。</li>
+      <li data-mode="new_case">公文字號必須是真的，審核時會查證。</li>
+      <li data-mode="correction" hidden>請附上佐證網址，例如修改後的商品頁、官方公告或網頁存檔。審核者可能會用你留的聯絡方式確認你的身分。</li>
     </ul>
   </div>
 
   <div id="disabled-note" class="msg bad" hidden>投稿功能還沒啟用。網站管理者完成資料庫設定後就能使用。</div>
+  <div id="nocase-note" class="msg bad" hidden>找不到這個案件。請從案件頁的按鈕進來，或在下方填寫案件編號。</div>
 
   <form id="f" novalidate>
-    <fieldset>
+    <fieldset data-mode="follow_up correction" hidden>
+      <label>案件編號 <small>例如 YC-2026-001，在案件頁標題下方</small><input id="caseRef" maxlength="20" placeholder="YC-2026-001" autocomplete="off"></label>
+    </fieldset>
+
+    <fieldset data-mode="new_case">
       <legend>公文資訊</legend>
       <div class="row2">
         <label>監督領域
@@ -95,8 +132,7 @@ footer { margin-top: 40px; font-size: 13px; color: var(--muted); }
         <label>發函日期 <input id="letterDate" type="date" required></label>
       </div>
     </fieldset>
-
-    <fieldset>
+    <fieldset data-mode="new_case">
       <legend>發生什麼事</legend>
       <label>商品名稱或路段 <input id="title" required maxlength="160"></label>
       <div class="row2">
@@ -109,62 +145,156 @@ footer { margin-top: 40px; font-size: 13px; color: var(--muted); }
       <label>政府回覆摘錄 <small>選填，請先刪掉所有個資</small><textarea id="agencyReplyExcerpt" maxlength="3000"></textarea></label>
     </fieldset>
 
-    <fieldset class="private">
-      <legend>只給審核者看（不會公開）</legend>
-      <label>聯絡方式 <small>選填。審核需要問你問題時使用，不會出現在網站上。</small><input id="contact" maxlength="200"></label>
+    <fieldset data-mode="follow_up" hidden>
+      <legend>你看到的情況</legend>
+      <label>查看日期 <input id="checkDate" type="date"></label>
+      <div>
+        <div class="group-title">現在的樣子</div>
+        <div class="choices" role="radiogroup" aria-label="現在的樣子">
+          <label class="choice"><input type="radio" name="result" value="persists"><span>還是一樣<small class="hint">跟勸導前相同，沒有改</small></span></label>
+          <label class="choice"><input type="radio" name="result" value="modified"><span>已經改了<small class="hint">標示或現場已改善</small></span></label>
+          <label class="choice"><input type="radio" name="result" value="delisted"><span>下架或不見了<small class="hint">商品頁下架、店家或設施已不存在</small></span></label>
+          <label class="choice"><input type="radio" name="result" value="unreproducible"><span>沒辦法確認<small class="hint">找不到頁面、現場看不出來</small></span></label>
+        </div>
+      </div>
+      <label>你看到什麼 <small>例如「主標題仍寫乳膠」「紅線上已沒有車輛停放」</small><textarea id="note" maxlength="1500"></textarea></label>
+      <label>佐證網址 <small>選填，最好是網頁存檔（web.archive.org）連結</small><input id="evidenceUrlFollow" type="url" maxlength="500" placeholder="https://"></label>
     </fieldset>
 
+    <fieldset data-mode="correction" hidden>
+      <legend>更正內容</legend>
+      <label>你的身分
+        <select id="role">
+          <option value="merchant">被點名的商家或品牌</option>
+          <option value="platform">銷售平台</option>
+          <option value="other">其他當事人</option>
+        </select>
+      </label>
+      <div>
+        <div class="group-title">要更正什麼</div>
+        <div class="choices" role="radiogroup" aria-label="要更正什麼">
+          <label class="choice"><input type="radio" name="correctionType" value="improved"><span>我們已經改善了<small class="hint">例如已修改標題、補上標示、移除爭議內容</small></span></label>
+          <label class="choice"><input type="radio" name="correctionType" value="factual_error"><span>案件內容有事實錯誤<small class="hint">例如商品名稱、日期、公文內容寫錯</small></span></label>
+          <label class="choice"><input type="radio" name="correctionType" value="response"><span>補充說明或回應<small class="hint">內容沒錯，但想讓讀者知道我們的立場或處理經過</small></span></label>
+        </div>
+      </div>
+      <label>說明 <small>會公開在案件時間軸上，請寫客觀事實，不要寫任何人的個資</small><textarea id="statement" maxlength="2000"></textarea></label>
+      <label>佐證網址 <small>必填，例如修改後的商品頁、官方公告或網頁存檔</small><input id="evidenceUrl" type="url" maxlength="500" placeholder="https://"></label>
+    </fieldset>
+
+    <fieldset class="private">
+      <legend>只給審核者看（不會公開）</legend>
+      <label>聯絡方式 <small id="contact-hint">選填。審核需要問你問題時使用，不會出現在網站上。</small><input id="contact" maxlength="200"></label>
+    </fieldset>
     <div class="hp" aria-hidden="true"><label>網站 <input id="website" tabindex="-1" autocomplete="off"></label></div>
-
-    <label class="check"><input id="c1" type="checkbox" required> 我確認上面公開的欄位都沒有姓名、電話、Email、身分證字號、車牌與住址。</label>
-    <label class="check"><input id="c2" type="checkbox" required> 我了解行政勸導不等於違法裁罰。</label>
-
+    <label class="check"><input id="c1" type="checkbox"> 我確認上面公開的欄位都沒有姓名、電話、Email、身分證字號、車牌與住址。</label>
+    <label class="check" data-mode="new_case follow_up"><input id="c2" type="checkbox"> 我了解行政勸導不等於違法裁罰。</label>
+    <label class="check" data-mode="correction" hidden><input id="c3" type="checkbox"> 我確認自己是這個案件的當事人或其代表，說明內容屬實。</label>
     <div id="out" class="msg" hidden role="status" aria-live="polite"></div>
-    <button id="send" type="submit">送出投稿</button>
+    <button id="send" type="submit">送出</button>
   </form>
-
-  <footer>投稿內容會先進入私密收件匣，審核者會再檢查一次個資，並查證公文字號。通過後才會公開，公開版本可能經過刪修。</footer>
+  <footer>投稿內容會先進入私密收件匣，審核者會再檢查一次個資並查證。通過後才會公開，公開版本可能經過刪修。為了防止灌水，同一個網路連線每小時最多送出 5 件。</footer>
 </div>
-
 <script src="shared/pii.js"></script>
 <script>
 (function () {
   'use strict';
-  var PUBLIC_FIELDS = ['domain', 'docType', 'agency', 'letterNo', 'letterDate', 'title', 'platform', 'productUrl', 'pageClaim', 'specText', 'summary', 'agencyReplyExcerpt'];
-  var REQUIRED = { agency: '主管機關', letterNo: '公文字號', letterDate: '發函日期', title: '商品名稱或路段', productUrl: '原始網址', summary: '客觀事實摘要' };
+  var FIELDS = {
+    new_case: ['domain', 'docType', 'agency', 'letterNo', 'letterDate', 'title', 'platform', 'productUrl', 'pageClaim', 'specText', 'summary', 'agencyReplyExcerpt'],
+    follow_up: ['checkDate', 'result', 'note', 'evidenceUrl'],
+    correction: ['role', 'correctionType', 'statement', 'evidenceUrl']
+  };
+  var REQUIRED = {
+    new_case: { agency: '主管機關', letterNo: '公文字號', letterDate: '發函日期', title: '商品名稱或路段', productUrl: '原始網址', summary: '客觀事實摘要' },
+    follow_up: { checkDate: '查看日期', result: '現在的樣子', note: '你看到什麼' },
+    correction: { correctionType: '要更正什麼', statement: '說明', evidenceUrl: '佐證網址' }
+  };
+  var MIN_FILL_MS = 4000;
+  var params = new URLSearchParams(location.search);
+  var kind = FIELDS[params.get('kind')] ? params.get('kind') : 'new_case';
+  var caseParam = String(params.get('case') || '').trim().toUpperCase();
+  var openedAt = Date.now();
   var cfg = null;
   var form = document.getElementById('f');
   var out = document.getElementById('out');
   var btn = document.getElementById('send');
-
-  function show(kind, html) { out.className = 'msg ' + kind; out.innerHTML = html; out.hidden = false; }
+  var $ = function (id) { return document.getElementById(id); };
+  function show(kindCls, html) { out.className = 'msg ' + kindCls; out.innerHTML = html; out.hidden = false; }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function resetForm() { form.reset(); if (kind !== 'new_case') $('caseRef').value = caseParam; }
+  function today() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+
+  // 依種類顯示對應區塊
+  Array.prototype.forEach.call(document.querySelectorAll('[data-mode]'), function (n) {
+    n.hidden = n.getAttribute('data-mode').split(' ').indexOf(kind) === -1;
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('#tabs a'), function (a) {
+    if (a.getAttribute('data-kind') === kind) a.setAttribute('aria-current', 'page');
+    if (caseParam && a.getAttribute('data-kind') !== 'new_case') a.href += '&case=' + encodeURIComponent(caseParam);
+  });
+  document.title = { new_case: '投稿新案件', follow_up: '回報最新狀況', correction: '商家更正' }[kind] + '｜黃牌接力板';
+  btn.textContent = { new_case: '送出投稿', follow_up: '送出回報', correction: '送出更正' }[kind];
+  if (kind === 'correction') $('contact-hint').textContent = '建議填寫，例如公司客服信箱。審核者會用來確認你是當事人，不會出現在網站上。';
+  $('checkDate').max = today();
+  if (kind !== 'new_case') {
+    $('caseRef').value = caseParam;
+    if (caseParam) {
+      $('back').href = './#case=' + encodeURIComponent(caseParam);
+      $('back').textContent = '← 回案件頁';
+    }
+    // 顯示要回報或更正的是哪一件
+    fetch('public_ledger.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (ledger) {
+      var c = (ledger || []).filter(function (x) { return x && x.id === caseParam; })[0];
+      if (!caseParam) return;
+      if (!c) { $('nocase-note').hidden = false; return; }
+      var box = $('casebox');
+      box.innerHTML = '<div class="id">' + esc(c.id) + '</div><div>' + esc(c.title || '') + '</div><div class="hint">' + esc([c.agency, c.letterNo].filter(Boolean).join('　')) + '</div>';
+      box.hidden = false;
+      $('caseRef').closest('fieldset').hidden = true;
+    }).catch(function () {});
+  }
 
   fetch('site.config.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (c) {
     cfg = c;
     if (!c.supabaseUrl || !c.supabaseAnonKey || !/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(c.supabaseUrl)) {
-      document.getElementById('disabled-note').hidden = false; btn.disabled = true;
+      $('disabled-note').hidden = false; btn.disabled = true;
     }
-  }).catch(function () { document.getElementById('disabled-note').hidden = false; btn.disabled = true; });
+  }).catch(function () { $('disabled-note').hidden = false; btn.disabled = true; });
+
+  function readValue(k) {
+    if (k === 'result' || k === 'correctionType') {
+      var r = form.querySelector('input[name="' + k + '"]:checked');
+      return r ? r.value : '';
+    }
+    if (k === 'evidenceUrl' && kind === 'follow_up') return $('evidenceUrlFollow').value.trim();
+    return $(k).value.trim();
+  }
 
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     out.hidden = true;
-    if (document.getElementById('website').value) { show('good', '已收到。'); return; } // 機器人陷阱
+    // 防機器人：隱藏欄位被填、或打開頁面不到 4 秒就送出，一律假裝成功但不送出
+    if ($('website').value || Date.now() - openedAt < MIN_FILL_MS) { resetForm(); show('good', '已收到。'); return; }
     var payload = {};
-    PUBLIC_FIELDS.forEach(function (k) { payload[k] = document.getElementById(k).value.trim(); });
-    var missing = Object.keys(REQUIRED).filter(function (k) { return !payload[k]; }).map(function (k) { return REQUIRED[k]; });
+    FIELDS[kind].forEach(function (k) { payload[k] = readValue(k); });
+    var req = REQUIRED[kind];
+    var missing = Object.keys(req).filter(function (k) { return !payload[k]; }).map(function (k) { return req[k]; });
+    var caseRef = kind === 'new_case' ? null : $('caseRef').value.trim().toUpperCase();
+    if (caseRef !== null && !/^YC-\d{4}-\d{3,}$/.test(caseRef)) missing.unshift('案件編號（格式像 YC-2026-001）');
     if (missing.length) { show('bad', '還沒填：' + esc(missing.join('、'))); return; }
-    if (!/^https?:\/\//i.test(payload.productUrl)) { show('bad', '原始網址必須以 https:// 或 http:// 開頭。'); return; }
-    if (!document.getElementById('c1').checked || !document.getElementById('c2').checked) { show('bad', '請勾選最下面兩個確認項目。'); return; }
-
-    var allText = PUBLIC_FIELDS.map(function (k) { return payload[k]; }).join('\n');
+    var urlKey = kind === 'new_case' ? 'productUrl' : 'evidenceUrl';
+    if (payload[urlKey] && !/^https?:\/\//i.test(payload[urlKey])) { show('bad', '網址必須以 https:// 或 http:// 開頭。'); return; }
+    if (kind === 'follow_up' && payload.checkDate > today()) { show('bad', '查看日期不能是未來。'); return; }
+    if (kind === 'correction' && payload.statement.length < 10) { show('bad', '說明請至少寫 10 個字。'); return; }
+    var checks = kind === 'correction' ? ['c1', 'c3'] : ['c1', 'c2'];
+    if (!checks.every(function (id) { return $(id).checked; })) { show('bad', '請勾選最下面的確認項目。'); return; }
+    var allText = FIELDS[kind].map(function (k) { return payload[k]; }).join('\n');
     var pii = window.OpenBoardPii.detectPii(allText);
     if (pii.length) {
       show('bad', '公開欄位裡看起來有個資：' + esc(pii.map(function (p) { return p.type; }).join('、')) + '。請刪掉或改成「某某」後再送出。聯絡方式請寫在「只給審核者看」的欄位。');
       return;
     }
-
+    var label = btn.textContent;
     btn.disabled = true; btn.textContent = '送出中…';
     fetch(cfg.supabaseUrl + '/rest/v1/yc_submissions', {
       method: 'POST',
@@ -174,14 +304,21 @@ footer { margin-top: 40px; font-size: 13px; color: var(--muted); }
         'Authorization': 'Bearer ' + cfg.supabaseAnonKey,
         'Prefer': 'return=minimal'
       },
-      body: JSON.stringify({ kind: 'new_case', payload: payload, contact: document.getElementById('contact').value.trim() || null })
+      body: JSON.stringify({ kind: kind, case_ref: caseRef, payload: payload, contact: $('contact').value.trim() || null })
     }).then(function (r) {
-      if (!r.ok) throw new Error('HTTP ' + r.status);
-      form.reset();
-      show('good', '<strong>已收到投稿，謝謝。</strong>審核通過後會出現在網站上。');
+      if (r.ok) return null;
+      return r.text().then(function (t) {
+        if (/rate_limited/.test(t)) throw new Error('RATE');
+        if (/invalid_submission/.test(t)) { var m = /invalid_submission: ([^"]+)/.exec(t); throw new Error('欄位檢查沒有通過' + (m ? '：' + m[1] : '')); }
+        throw new Error('HTTP ' + r.status);
+      });
+    }).then(function () {
+      resetForm();
+      show('good', { new_case: '<strong>已收到投稿，謝謝。</strong>審核通過後會出現在網站上。', follow_up: '<strong>已收到回報，謝謝。</strong>審核通過後會加到案件時間軸。', correction: '<strong>已收到更正。</strong>審核者可能會用你留的聯絡方式確認身分，通過後會以「商家澄清」加到案件時間軸。' }[kind]);
     }).catch(function (err) {
-      show('bad', '送出失敗（' + esc(err.message) + '）。請稍後再試，內容還在表單裡。');
-    }).finally(function () { btn.disabled = false; btn.textContent = '送出投稿'; });
+      if (err.message === 'RATE') show('bad', '送出太頻繁了，請過一小時再試。內容還在表單裡。');
+      else show('bad', '送出失敗（' + esc(err.message) + '）。請稍後再試，內容還在表單裡。');
+    }).finally(function () { btn.disabled = false; btn.textContent = label; });
   });
 })();
 </script>

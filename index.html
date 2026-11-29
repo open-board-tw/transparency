@@ -253,7 +253,7 @@ footer a { color: var(--muted); }
       <p>姓名、電話、Email、身分證字號、車牌、住址與承辦人姓名一律不刊登。投稿時系統會先擋一次，審核時再人工檢查一次。投稿者的聯絡方式只給審核者看，不會公開。</p>
 
       <h2>商家怎麼更正</h2>
-      <p>商家或當事人如果已經改善，或對內容有不同說明，可以提出更正。我們會把說明以「商家澄清」標示加到時間軸上，原本的紀錄不會刪除。每一次修改都留有修訂紀錄。</p>
+      <p>商家或當事人如果已經改善、發現內容寫錯，或想補充說明，可以從案件頁的「商家更正」按鈕提出，不需要帳號。我們會把說明以「商家澄清」標示加到時間軸上，原本的紀錄不會刪除；如果確實寫錯，會直接修正，每一次修改都留有修訂紀錄。</p>
 
       <h2>誰在經營</h2>
       <p>由 open-board-tw 民間志願者整理，不接受會影響內容裁量的贊助，不代表任何主管機關立場。程式碼以 MIT 授權公開，公開資料以 CC0 釋出，任何人都可以下載、查證與轉用。</p>
@@ -282,7 +282,6 @@ footer a { color: var(--muted); }
 
 <script>
 'use strict';
-var REPO_URL = 'https://github.com/open-board-tw/transparency';
 var PAGE_SIZE = 20;
 var VOLUME_THRESHOLD = 10;
 var STALE_DAYS = 30;
@@ -656,9 +655,9 @@ if (typeof document !== 'undefined') (function () {
       el('a', { href: './tools.html' + caseHref(c.id) }, ['單案簡報與查證包', el('span', { text: '含 SHA-256，在工具頁' })])
     ])]);
     view.appendChild(el('div', { cls: 'actions' }, [
-      el('a', { cls: 'btn', href: './tools.html' + caseHref(c.id), text: '我也去看了，回報最新狀況' }),
+      el('a', { cls: 'btn', href: './submit.html?kind=follow_up&case=' + encodeURIComponent(c.id), text: '我也去看了，回報最新狀況' }),
       dlMenu,
-      el('a', { cls: 'btn ghost', href: REPO_URL + '/issues/new?template=merchant-correction.yml', target: '_blank', rel: 'noopener noreferrer', text: '商家更正' })
+      el('a', { cls: 'btn ghost', href: './submit.html?kind=correction&case=' + encodeURIComponent(c.id), text: '商家更正' })
     ]));
     view.appendChild(toast);
   }

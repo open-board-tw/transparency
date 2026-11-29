@@ -15,7 +15,7 @@
     "bench": "node scripts/benchmark_scale.js",
     "preflight": "node scripts/preflight_deploy.js",
     "normalize": "node scripts/normalize_ledger.js public_ledger.json",
-    "audit:html": "node scripts/audit_html_security.js index.html && node scripts/audit_html_security.js tools.html",
+    "audit:html": "node scripts/audit_html_security.js index.html && node scripts/audit_html_security.js tools.html && node scripts/audit_html_security.js submit.html",
     "modular:verify": "node scripts/modularize.js --verify-roundtrip",
     "metrics": "node scripts/repo_metrics.js",
     "health": "node scripts/generate_health_report.js",

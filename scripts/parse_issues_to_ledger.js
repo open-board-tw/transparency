@@ -38,6 +38,10 @@ const LABEL_TO_KEY = {
   '對應案件編號': 'caseId',
   '佐證連結（已修正商品頁／官方公告／Wayback 快照）': 'evidenceUrl',
   '客觀更正或澄清說明（去個資化）': 'clarificationText',
+  '更正類型': 'correctionType',
+  '查看日期（YYYY-MM-DD）': 'checkDate',
+  '查看結果': 'checkResult',
+  '查看到的情況（去個資化）': 'checkNote',
   '個資與中立性確認': 'privacyCheck'
 };
 
@@ -375,6 +379,50 @@ function mergeIssuesIntoLedger(existingLedger, issues) {
 
   for (const issue of sortedIssues) {
     const labelNames = (issue.labels || []).map((l) => (typeof l === 'string' ? l : l.name || '').toLowerCase());
+    // 線上投稿的「回報最新狀況」：加一筆民眾查看到時間軸，更新最近查看日與狀態
+    if (labelNames.includes('follow_up')) {
+      const f = parseIssueFormBody(issue.body);
+      const targetId = String(f.caseId || '').trim();
+      const result = String(f.checkResult || '').trim();
+      const checkDate = String(f.checkDate || '').trim();
+      const note = String(f.checkNote || '').trim();
+      const evUrl = f.evidenceUrl && f.evidenceUrl !== '_No response_' ? normalizeUrl(f.evidenceUrl) : '';
+      const typeMap = { persists: 'check_persists', modified: 'check_modified', delisted: 'check_delisted', unreproducible: 'check_unreproducible' };
+      const piiHits = detectPii([targetId, note].join('\n'));
+      const targetIdx = ledger.findIndex((x) => x.id === targetId);
+      const todayIso = new Date().toISOString().slice(0, 10);
+      const dateOk = /^\d{4}-\d{2}-\d{2}$/.test(checkDate) && !Number.isNaN(Date.parse(checkDate)) && checkDate <= todayIso;
+      if (targetIdx === -1 || !typeMap[result] || !dateOk || !note || piiHits.length > 0) {
+        stats.rejected.push({
+          issueNumber: issue.number,
+          title: issue.title || '',
+          reasons: [piiHits.length > 0 ? '查看回報疑似含未遮罩個資' : '查看回報缺少有效案件編號、查看日期、結果或說明']
+        });
+        continue;
+      }
+      const src = issue.sourceLabel || `Issue #${issue.number}`;
+      const tlNote = evUrl ? `${note}（佐證：${evUrl}）` : note;
+      const prev = ledger[targetIdx];
+      const already = (prev.timeline || []).some((t) => t.type === typeMap[result] && t.date === checkDate && t.note === tlNote);
+      if (already) {
+        stats.skipped.push({ issueNumber: issue.number, id: prev.id, reason: '查看回報已收錄' });
+        continue;
+      }
+      const ev = { date: checkDate, actor: `民眾接力（${src}）`, type: typeMap[result], epistemic: '使用者實測觀察', note: tlNote };
+      if (evUrl) ev.archiveUrl = evUrl;
+      prev.timeline = [...(prev.timeline || []), ev];
+      if (!prev.lastCheckedDate || checkDate >= prev.lastCheckedDate) {
+        const sameDayOther = (prev.timeline || []).some((t) => t.date === checkDate && /^check_/.test(t.type) && t.type !== typeMap[result]);
+        prev.verifyStatus = sameDayOther ? 'contested' : ({ persists: 'persists', modified: 'modified', delisted: 'delisted', unreproducible: 'delisted' })[result];
+        prev.lastCheckedDate = checkDate;
+        prev.lastCheckedBy = `民眾接力（${src}）`;
+      }
+      const when = String(issue.updatedAt || issue.createdAt || new Date().toISOString()).slice(0, 10);
+      prev.revisions = [...(prev.revisions || []), { at: when, actor: 'github-actions[bot]', action: `收錄民眾查看回報（${src}）` }];
+      stats.updated.push({ issueNumber: issue.number, id: prev.id, title: prev.title });
+      continue;
+    }
+
     if (labelNames.includes('correction')) {
       const f = parseIssueFormBody(issue.body);
       const targetId = String(f.caseId || '').trim();
@@ -391,15 +439,18 @@ function mergeIssuesIntoLedger(existingLedger, issues) {
         continue;
       }
       const when = String(issue.updatedAt || issue.createdAt || new Date().toISOString()).slice(0, 10);
-      const tlNote = `${note}（佐證：${evUrl}）`;
+      const CORRECTION_PREFIX = { improved: '商家表示已改善：', factual_error: '當事人指出內容有誤：', response: '當事人說明：' };
+      const prefix = CORRECTION_PREFIX[String(f.correctionType || '').trim()] || '';
+      const src = issue.sourceLabel || `Issue #${issue.number}`;
+      const tlNote = `${prefix}${note}（佐證：${evUrl}）`;
       const prev = ledger[targetIdx];
       const already = (prev.timeline || []).some((t) => t.type === 'correction' && t.note === tlNote);
       if (already) {
         stats.skipped.push({ issueNumber: issue.number, id: prev.id, reason: '更正聲明已收錄' });
         continue;
       }
-      prev.timeline = [...(prev.timeline || []), { date: when, actor: `商家／當事人（Issue #${issue.number}）`, type: 'correction', epistemic: '商家／當事人澄清', note: tlNote }];
-      prev.revisions = [...(prev.revisions || []), { at: when, actor: 'github-actions[bot]', action: `收錄商家／當事人更正澄清（Issue #${issue.number}）` }];
+      prev.timeline = [...(prev.timeline || []), { date: when, actor: `商家／當事人（${src}）`, type: 'correction', epistemic: '商家／當事人澄清', note: tlNote }];
+      prev.revisions = [...(prev.revisions || []), { at: when, actor: 'github-actions[bot]', action: `收錄商家／當事人更正澄清（${src}）` }];
       stats.updated.push({ issueNumber: issue.number, id: prev.id, title: prev.title });
       continue;
     }

@@ -7,6 +7,6 @@
   "caseIdPrefix": "YC",
   "lang": "zh-Hant-TW",
   "license": "MIT (code) / CC0 1.0 (public metadata)",
-  "supabaseUrl": "",
-  "supabaseAnonKey": ""
+  "supabaseUrl": "https://ahtzzlzsvjeqisztupbg.supabase.co",
+  "supabaseAnonKey": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFodHp6bHpzdmplcWlzenR1cGJnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NDA1MjQsImV4cCI6MjExMTUxNjUyNH0.UgiUqyFxFvp5v9mRCwo-G6f9W8atMZFWE-hqxz6BQIg"
 }
