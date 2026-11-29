@@ -286,6 +286,9 @@ function validateAndBuildCandidate(issue) {
   const platform = String(fields.platform || '').trim() || (domain === 'consumer' ? '待補充平台' : '待補充路段／地點');
   const docType = String(fields.docType || '').trim() || '行政勸導（無明定改正期限）';
 
+  // v26：線上投稿（Supabase 收件匣）沿用同一套驗證，以 sourceLabel／submissionRef 區分來源，避免與 GitHub Issue 編號撞號
+  const srcLabel = issue.sourceLabel || `GitHub Issue #${issue.number}`;
+  const isSubmission = Boolean(issue.submissionRef);
   const record = {
     id: '',
     domain,
@@ -306,11 +309,11 @@ function validateAndBuildCandidate(issue) {
     reportDate: createdDate,
     letterDate,
     replyDate: '',
-    submittedBy: `GitHub Issue #${issue.number}`,
+    submittedBy: srcLabel,
     submittedAt: createdDate,
     verifyStatus: 'unchecked',
     lastCheckedDate: updatedDate,
-    lastCheckedBy: `GitHub Issue #${issue.number}`,
+    lastCheckedBy: srcLabel,
     agencyReplyExcerpt: String(fields.agencyReplyExcerpt || '').trim(),
     officialEnforcement: {
       status: enforcementStatus,
@@ -321,13 +324,14 @@ function validateAndBuildCandidate(issue) {
     },
     screenshots: [],
     crossPlatformLinks: [],
-    sourceIssueNumber: issue.number,
-    sourceIssueUrl: issue.url || '',
+    sourceIssueNumber: isSubmission ? null : issue.number,
+    sourceIssueUrl: isSubmission ? '' : (issue.url || ''),
+    ...(isSubmission ? { sourceSubmissionRef: issue.submissionRef } : {}),
     revisions: [
       {
         at: updatedDate,
         actor: 'github-actions[bot]',
-        action: `由 GitHub Issue #${issue.number} 自動審核同步匯入`
+        action: isSubmission ? `由${srcLabel}（審核通過）匯入` : `由 GitHub Issue #${issue.number} 自動審核同步匯入`
       }
     ],
     timeline: [
@@ -340,7 +344,7 @@ function validateAndBuildCandidate(issue) {
       },
       {
         date: createdDate,
-        actor: `GitHub Issue #${issue.number}`,
+        actor: srcLabel,
         type: 'report',
         epistemic: '使用者實測觀察',
         note: summary
@@ -417,6 +421,7 @@ function mergeIssuesIntoLedger(existingLedger, issues) {
     const existingIdx = ledger.findIndex(
       (item) =>
         (item.sourceIssueNumber && item.sourceIssueNumber === cand.sourceIssueNumber) ||
+        (item.sourceSubmissionRef && item.sourceSubmissionRef === cand.sourceSubmissionRef) ||
         (normLetter && normalizeLetterNo(item.letterNo) === normLetter)
     );
 

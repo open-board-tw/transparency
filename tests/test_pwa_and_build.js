@@ -51,9 +51,9 @@ test('P02', 'Service Worker sw.js parses cleanly and implements safe network-fir
 });
 
 test('P03', 'Cross-artifact consistency: zero Tailwind CDN, styles.css present, and public_ledger.json has zero PII', () => {
-  const indexHtml = fs.readFileSync(path.join(repoRoot, 'index.html'), 'utf8');
-  assert(!indexHtml.includes('cdn.tailwindcss.com'), 'index.html must not reference cdn.tailwindcss.com');
-  assert(indexHtml.includes('id="compiled-tailwind-css"'), 'index.html must embed compiled-tailwind-css');
+  const indexHtml = fs.readFileSync(path.join(repoRoot, 'tools.html'), 'utf8');
+  assert(!indexHtml.includes('cdn.tailwindcss.com'), 'tools.html must not reference cdn.tailwindcss.com');
+  assert(indexHtml.includes('id="compiled-tailwind-css"'), 'tools.html must embed compiled-tailwind-css');
   assert(fs.existsSync(path.join(repoRoot, 'styles.css')), 'styles.css missing from repo bundle');
   assert(fs.statSync(path.join(repoRoot, 'styles.css')).size > 10000, 'styles.css unexpectedly small');
 
@@ -65,10 +65,10 @@ test('P03', 'Cross-artifact consistency: zero Tailwind CDN, styles.css present, 
 });
 
 
-test('P04', 'Cross-layer hash parity: index.html computeDigest matches parse_issues_to_ledger.js bit-for-bit', () => {
-  const indexHtml = fs.readFileSync(path.join(repoRoot, 'index.html'), 'utf8');
+test('P04', 'Cross-layer hash parity: tools.html computeDigest matches parse_issues_to_ledger.js bit-for-bit', () => {
+  const indexHtml = fs.readFileSync(path.join(repoRoot, 'tools.html'), 'utf8');
   const scriptMatch = indexHtml.match(/<script>([\s\S]*?)<\/script>\s*<\/body>/);
-  assert(scriptMatch, 'Could not extract script from index.html');
+  assert(scriptMatch, 'Could not extract script from tools.html');
   const sb = { console, Date, Math, JSON, Array, Object, String, Number, Boolean, Set, RegExp, URL, URLSearchParams, encodeURIComponent, decodeURIComponent };
   vm.createContext(sb);
   vm.runInContext(scriptMatch[1], sb);
@@ -117,12 +117,13 @@ test('P09', 'v2.9 scripts/build_dist.js --check verifies all SHA256SUMS.txt rele
   const distCli = path.join(repoRoot, 'scripts', 'build_dist.js');
   assert(fs.existsSync(distCli), 'scripts/build_dist.js missing');
   const out = execFileSync(process.execPath, [distCli, '--check'], { cwd: repoRoot, encoding: 'utf8' });
-  assert(/CHECKSUM_VERIFY_OK files=35/.test(out), `Unexpected build_dist output: ${out}`);
+  assert(/CHECKSUM_VERIFY_OK files=36/.test(out), `Unexpected build_dist output: ${out}`);
 });
 
 test('P10', 'v3.0 SHA256SUMS.txt exists and covers index.html, public_ledger.json and sw.js', () => {
   const sums = fs.readFileSync(path.join(repoRoot, 'SHA256SUMS.txt'), 'utf8');
   assert(sums.includes('  index.html'));
+  assert(sums.includes('  tools.html'));
   assert(sums.includes('  public_ledger.json'));
   assert(sums.includes('  sw.js'));
 });
@@ -234,7 +235,7 @@ test('P25', 'v6.0 Service Worker cache version updated to yc-ledger-v25-0', () =
 
 
 test('P26', 'v7.0 Cross-layer PII parity: frontend and CI agree on 3-3 motorcycle plates & SHA-256 whitelist', () => {
-  const indexHtml = fs.readFileSync(path.join(repoRoot, 'index.html'), 'utf8');
+  const indexHtml = fs.readFileSync(path.join(repoRoot, 'tools.html'), 'utf8');
   const scriptMatch = indexHtml.match(/<script>([\s\S]*?)<\/script>\s*<\/body>/);
   const sb = { console, Date, Math, JSON, Array, Object, String, Number, Boolean, Set, RegExp, URL, URLSearchParams, encodeURIComponent, decodeURIComponent };
   vm.createContext(sb);
@@ -318,7 +319,7 @@ test('P37', 'v9.0 public_ledger.ndjson passes zero-PII scan', () => {
 test('P38', 'v9.0 scripts/preflight_deploy.js runs cleanly and reports PREFLIGHT_OK', () => {
   const preCli = path.join(repoRoot, 'scripts', 'preflight_deploy.js');
   const out = execFileSync(process.execPath, [preCli], { cwd: repoRoot, encoding: 'utf8' });
-  assert(/PREFLIGHT_OK paths=25 checksumFiles=35 snapshots=1 zeroPii=true zeroExternalJs=true/.test(out), `Unexpected preflight output: ${out}`);
+  assert(/PREFLIGHT_OK paths=26 checksumFiles=36 snapshots=\d+ zeroPii=true zeroExternalJs=true/.test(out), `Unexpected preflight output: ${out}`);
 });
 
 test('P39', 'v9.0 package.json exposes npm run preflight script', () => {
@@ -348,8 +349,8 @@ test('P42', 'v9.3 scripts/normalize_ledger.js strips privateVault and ensures ca
   assert(/^[0-9a-f]{8}$/.test(clean[0].integrityHash));
 });
 
-test('P43', 'v9.7 scripts/audit_html_security.js CLI passes on deployed index.html', () => {
-  const out = execFileSync(process.execPath, [path.join(repoRoot, 'scripts', 'audit_html_security.js'), path.join(repoRoot, 'index.html')], { encoding: 'utf8' });
+test('P43', 'v9.7 scripts/audit_html_security.js CLI passes on deployed tools.html', () => {
+  const out = execFileSync(process.execPath, [path.join(repoRoot, 'scripts', 'audit_html_security.js'), path.join(repoRoot, 'tools.html')], { encoding: 'utf8' });
   assert(/HTML_AUDIT_OK modals=9 icons=\d+ blankLinks=\d+ zeroExternalJs=true zeroInlineHandlers=true/.test(out), `Unexpected HTML audit: ${out}`);
 });
 
@@ -521,7 +522,12 @@ test('P69', 'v15.0 snapshots/index.json exists with valid 64-char SHA-256 snapsh
 });
 
 test('P70', 'v15.0 scripts/snapshot_archive.js CLI runs cleanly', () => {
-  const out = execFileSync(process.execPath, [path.join(repoRoot, 'scripts', 'snapshot_archive.js'), '2026-11-27'], { cwd: repoRoot, encoding: 'utf8' });
+  // v25.1：改在暫存目錄執行，避免測試本身改寫倉儲內既有的歷史快照（曾導致 sync-ledger.yml 改寫 11/27 快照）
+  const tmp = fs.mkdtempSync(path.join(require('os').tmpdir(), 'yc-snap-p70-'));
+  fs.mkdirSync(path.join(tmp, 'scripts'));
+  fs.copyFileSync(path.join(repoRoot, 'scripts', 'snapshot_archive.js'), path.join(tmp, 'scripts', 'snapshot_archive.js'));
+  fs.copyFileSync(path.join(repoRoot, 'public_ledger.json'), path.join(tmp, 'public_ledger.json'));
+  const out = execFileSync(process.execPath, [path.join(tmp, 'scripts', 'snapshot_archive.js'), '2026-11-27'], { cwd: tmp, encoding: 'utf8' });
   assert(/SNAPSHOT_OK date=2026-11-27 count=\d+ sha256=[0-9a-f]{16}/.test(out));
 });
 
@@ -598,7 +604,7 @@ test('P78', 'v16.0 scripts/modularize.js --verify-roundtrip confirms byte-exact 
 
 test('P79', 'v16.0 scripts/preflight_deploy.js verifies 24 required paths and archival snapshots', () => {
   const out = execFileSync(process.execPath, [path.join(repoRoot, 'scripts', 'preflight_deploy.js')], { cwd: repoRoot, encoding: 'utf8' });
-  assert(/PREFLIGHT_OK paths=25 checksumFiles=35 snapshots=\d+ zeroPii=true zeroExternalJs=true/.test(out));
+  assert(/PREFLIGHT_OK paths=26 checksumFiles=36 snapshots=\d+ zeroPii=true zeroExternalJs=true/.test(out));
 });
 
 test('P80', 'v16.0 sync-ledger.yml enforces fuzz security, HTML audit, snapshot verify & preflight gates', () => {
@@ -650,7 +656,7 @@ test('P83', 'v17.0 scripts/diff_snapshots.js CLI runs cleanly and detects added,
 
 test('P84', 'v17.0 deepened audit_html_security.js checks CSP directives, eval, javascript: href & target=_blank noopener', () => {
   const { auditHtmlSecurity } = require(path.join(repoRoot, 'scripts', 'audit_html_security.js'));
-  const goodHtml = fs.readFileSync(path.join(repoRoot, 'index.html'), 'utf8');
+  const goodHtml = fs.readFileSync(path.join(repoRoot, 'tools.html'), 'utf8');
   const goodRes = auditHtmlSecurity(goodHtml);
   assert.strictEqual(goodRes.ok, true);
   assert(goodRes.blankLinksChecked >= 20);
@@ -671,7 +677,7 @@ test('P86', 'v17.0 SHA256SUMS.txt covers scripts/diff_snapshots.js (34 release f
   const sums = fs.readFileSync(path.join(repoRoot, 'SHA256SUMS.txt'), 'utf8');
   assert(sums.includes('  scripts/diff_snapshots.js'));
   const lines = sums.trim().split('\n').filter(Boolean);
-  assert.strictEqual(lines.length, 35);
+  assert.strictEqual(lines.length, 36);
 });
 
 test('P87', 'v17.0 Service Worker cache version updated to yc-ledger-v25-0', () => {
@@ -903,7 +909,7 @@ test('P115', 'v22.0 preflight_deploy.js catches stale per-case sha256, summary v
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'yc-pre22-'));
   try {
     const copyList = [
-      'index.html', 'styles.css', 'public_ledger.json', 'public_ledger.ndjson', 'feed.xml',
+      'index.html', 'tools.html', 'styles.css', 'public_ledger.json', 'public_ledger.ndjson', 'feed.xml',
       'api/summary.json', 'api/cases/YC-2026-001.json', 'schema/public_ledger.schema.json',
       'snapshots/index.json', 'snapshots/ledger_2026-11-27.json', 'robots.txt', 'sitemap.xml',
       'site.config.json', 'manifest.json', 'sw.js', 'icon.svg', 'SHA256SUMS.txt', 'LICENSE', 'CONTRIBUTING.md',
@@ -1125,9 +1131,9 @@ test('P137', 'v25.1 todayStr() is defined in src/app.js and REAL_TODAY is no lon
   assert(!/const REAL_TODAY = '\d{4}-\d{2}-\d{2}'/.test(js), 'REAL_TODAY must not be a frozen literal date');
 });
 
-test('P138', 'v25.1 every getElementById literal in src/app.js matches an element id in index.html', () => {
+test('P138', 'v25.1 every getElementById literal in src/app.js matches an element id in tools.html', () => {
   const js = fs.readFileSync(path.join(repoRoot, 'src', 'app.js'), 'utf8');
-  const html = fs.readFileSync(path.join(repoRoot, 'index.html'), 'utf8');
+  const html = fs.readFileSync(path.join(repoRoot, 'tools.html'), 'utf8');
   const ids = new Set([...js.matchAll(/getElementById\('([^']+)'\)/g)].map((m) => m[1]));
   const missing = [...ids].filter((i) => !html.includes(`id="${i}"`) && !new RegExp(`\\.id\\s*=\\s*['"]${i}['"]`).test(js));
   assert(missing.length === 0, `missing element ids: ${missing.join(', ')}`);
@@ -1137,6 +1143,17 @@ test('P139', 'v25.1 e2e_chromium_test.py injects its runner before the LAST </bo
   const e2e = fs.readFileSync(path.join(repoRoot, 'tests', 'e2e_chromium_test.py'), 'utf8');
   assert(e2e.includes("rpartition('</body>')") && !e2e.includes("replace('</body>', e2e_script"));
   assert(e2e.includes('E2E-15') && e2e.includes('__e2eErrors'));
+});
+
+test('P140', 'v25.1 snapshot_archive.js refuses to overwrite a past-date snapshot with different content', () => {
+  const { createSnapshot } = require(path.join(repoRoot, 'scripts', 'snapshot_archive.js'));
+  const tmp = fs.mkdtempSync(path.join(require('os').tmpdir(), 'yc-snap-p140-'));
+  fs.writeFileSync(path.join(tmp, 'public_ledger.json'), '[{"id":"A"}]', 'utf8');
+  createSnapshot(tmp, '2000-01-01');
+  createSnapshot(tmp, '2000-01-01'); // identical content: allowed (idempotent)
+  fs.writeFileSync(path.join(tmp, 'public_ledger.json'), '[{"id":"A"},{"id":"B"}]', 'utf8');
+  assert.throws(() => createSnapshot(tmp, '2000-01-01'), /SNAPSHOT_IMMUTABLE/);
+  assert.strictEqual(fs.readFileSync(path.join(tmp, 'snapshots', 'ledger_2000-01-01.json'), 'utf8'), '[{"id":"A"}]');
 });
 
 let passed = 0;

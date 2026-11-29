@@ -58,7 +58,7 @@ jobs:
           node tests/test_pwa_and_build.js
           node tests/test_fuzz_security.js
           node scripts/verify_ledger_integrity.js public_ledger.json
-          node scripts/audit_html_security.js index.html
+          node scripts/audit_html_security.js index.html && node scripts/audit_html_security.js tools.html
           node scripts/snapshot_archive.js --verify
           node scripts/preflight_deploy.js
 

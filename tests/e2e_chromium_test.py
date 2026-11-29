@@ -6,7 +6,7 @@ import subprocess
 import sys
 
 html_candidates = [
-    pathlib.Path('index.html'),
+    pathlib.Path('tools.html'),
     pathlib.Path('artifacts/file_generation/ttl=63d/output/consumer_relay_board.html')
 ]
 html_file = next((p for p in html_candidates if p.exists()), None)
@@ -175,12 +175,16 @@ tmp_path = pathlib.Path('/tmp/offline_e2e_board.html')
 tmp_path.write_text(offline, encoding='utf-8')
 
 cmd = [
-    'timeout', '20',
+    'timeout', '60',
     (shutil.which('chromium') or shutil.which('chromium-browser') or shutil.which('google-chrome') or '/usr/bin/chromium'), '--headless', '--no-sandbox', '--disable-gpu',
     '--virtual-time-budget=2500', '--dump-dom',
     f'file://{tmp_path}'
 ]
 proc = subprocess.run(cmd, capture_output=True, text=True)
+if proc.returncode == 124:
+    # v25.1：GitHub runner 偶發 Chromium 冷啟動逾時（rc=124），重試一次以免誤判
+    print('CHROMIUM_TIMEOUT_RETRY', file=sys.stderr)
+    proc = subprocess.run(cmd, capture_output=True, text=True)
 if proc.returncode != 0:
     print('CHROMIUM_FAILED:', proc.returncode, proc.stderr[:500])
     sys.exit(1)

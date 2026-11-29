@@ -12,11 +12,11 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 
-const repoRoot = fs.existsSync(path.join(__dirname, '..', 'index.html'))
+const repoRoot = fs.existsSync(path.join(__dirname, '..', 'tools.html'))
   ? path.join(__dirname, '..')
   : process.cwd();
 
-const html = fs.readFileSync(path.join(repoRoot, 'index.html'), 'utf8');
+const html = fs.readFileSync(path.join(repoRoot, 'tools.html'), 'utf8');
 const scriptMatch = html.match(/<script>([\s\S]*?)<\/script>\s*<\/body>/);
 const sb = {
   console, Date, Math, JSON, Array, Object, String, Number, Boolean, Set, RegExp, Uint8Array, Uint16Array,

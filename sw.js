@@ -4,6 +4,7 @@ const CACHE_NAME = 'yc-ledger-v25-0';
 const STATIC_ASSETS = [
   './',
   './index.html',
+  './tools.html',
   './styles.css',
   './manifest.json',
   './icon.svg'

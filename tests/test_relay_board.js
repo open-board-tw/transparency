@@ -3,7 +3,7 @@ const vm = require('vm');
 const assert = require('assert');
 const { webcrypto } = require('crypto');
 
-const htmlPath = 'index.html';
+const htmlPath = 'tools.html';
 const html = fs.readFileSync(htmlPath, 'utf8');
 const scriptMatch = html.match(/<script>([\s\S]*?)<\/script>\s*<\/body>/);
 assert(scriptMatch, 'Could not extract main <script> block from HTML');
@@ -803,7 +803,7 @@ async function runAsyncTest(name, fn) {
   });
 
   runTest('T91: v7.0 部署版 index.html 包含嚴格 Content-Security-Policy 標頭防禦外部腳本注入', () => {
-    if (htmlPath === 'index.html') {
+    if (htmlPath === 'tools.html') {
       assert(html.includes('http-equiv="Content-Security-Policy"'));
       assert(html.includes("object-src 'none'"));
       assert(html.includes("base-uri 'self'"));

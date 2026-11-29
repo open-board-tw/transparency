@@ -24,6 +24,11 @@ function createSnapshot(rootDir, dateOverride) {
 
   const snapName = `ledger_${dateStr}.json`;
   const snapPath = path.join(snapDir, snapName);
+  // v25.1：過去日期的快照不可改寫（歷史不可抹除）。只有「今天」的快照可在同日多次同步時更新。
+  const todayUtc = new Date().toISOString().slice(0, 10);
+  if (fs.existsSync(snapPath) && dateStr < todayUtc && fs.readFileSync(snapPath, 'utf8') !== raw) {
+    throw new Error(`SNAPSHOT_IMMUTABLE: snapshots/${snapName} already exists for a past date and differs from current ledger; refusing to overwrite history`);
+  }
   fs.writeFileSync(snapPath, raw, 'utf8');
 
   const indexPath = path.join(snapDir, 'index.json');

@@ -17,6 +17,7 @@ const { verifySnapshots } = require(path.join(__dirname, 'snapshot_archive.js'))
 
 const REQUIRED_PATHS = [
   'index.html',
+  'tools.html',
   'styles.css',
   'public_ledger.json',
   'public_ledger.ndjson',
@@ -51,14 +52,16 @@ function runPreflight(rootDir) {
     }
   }
 
-  const indexHtml = fs.existsSync(path.join(rootDir, 'index.html'))
-    ? fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8')
-    : '';
-  if (/<script[^>]+src=["']https?:\/\//i.test(indexHtml)) {
-    errors.push('index.html contains external <script> tag');
-  }
-  if (!indexHtml.includes('http-equiv="Content-Security-Policy"')) {
-    errors.push('index.html missing Content-Security-Policy meta tag');
+  for (const page of ['index.html', 'tools.html']) {
+    const pageHtml = fs.existsSync(path.join(rootDir, page))
+      ? fs.readFileSync(path.join(rootDir, page), 'utf8')
+      : '';
+    if (/<script[^>]+src=["']https?:\/\//i.test(pageHtml)) {
+      errors.push(`${page} contains external <script> tag`);
+    }
+    if (!pageHtml.includes('http-equiv="Content-Security-Policy"')) {
+      errors.push(`${page} missing Content-Security-Policy meta tag`);
+    }
   }
 
   // Zero-PII scan across every generated public data artifact

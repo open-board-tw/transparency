@@ -2,16 +2,16 @@
 <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="zh-Hant-TW">
   <title>黃牌接力板｜公民監督與行政勸導公開檔案庫</title>
   <subtitle>民間獨立公開檔案庫，僅收錄去個資行政勸導、陳情公文與眾包實測，不代表主管機關違法認定。</subtitle>
-  <id>https://veryjasper.github.io/transparency/feed.xml</id>
-  <link href="https://veryjasper.github.io/transparency/feed.xml" rel="self" type="application/atom+xml" />
-  <link href="https://veryjasper.github.io/transparency/" rel="alternate" type="text/html" />
+  <id>https://open-board-tw.github.io/transparency/feed.xml</id>
+  <link href="https://open-board-tw.github.io/transparency/feed.xml" rel="self" type="application/atom+xml" />
+  <link href="https://open-board-tw.github.io/transparency/" rel="alternate" type="text/html" />
   <updated>2026-11-25T00:00:00Z</updated>
   <entry>
     <id>urn:yellow-card-ledger:YC-2026-001</id>
     <title>[consumer] UdiLife 生活大師 百研加長乳膠防滑家事手套/洗碗手套/多用途手套-1雙入（公競字第1150016256號）</title>
     <category term="consumer" />
-    <link href="https://veryjasper.github.io/transparency/#case=YC-2026-001" rel="alternate" type="text/html" />
-    <link href="https://veryjasper.github.io/transparency/api/cases/YC-2026-001.json" rel="alternate" type="application/json" />
+    <link href="https://open-board-tw.github.io/transparency/#case=YC-2026-001" rel="alternate" type="text/html" />
+    <link href="https://open-board-tw.github.io/transparency/api/cases/YC-2026-001.json" rel="alternate" type="application/json" />
     <updated>2026-11-25T00:00:00Z</updated>
     <summary type="text">公平交易委員會 公競字第1150016256號｜目前僅止於行政勸導／陳情紀錄（非主管機關違法裁罰認定）｜商品名稱提及「乳膠」，但同一銷售頁面第 4 張縮圖及規格說明出現「PVC聚氯乙烯」之不同材質描述，第一屏未顯示 PVC。</summary>
   </entry>
