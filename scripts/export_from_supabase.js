@@ -115,11 +115,16 @@ function requireEnv() {
   return { url, key };
 }
 
+// 新版 sb_secret_ 金鑰不是 JWT，只能放 apikey 標頭；舊版 service_role JWT 兩個標頭都放
+function authHeaders(key) {
+  return /^eyJ/.test(key) ? { apikey: key, Authorization: `Bearer ${key}` } : { apikey: key };
+}
+
 async function rest(pathAndQuery, init = {}) {
   const { url, key } = requireEnv();
   const res = await fetch(`${url}/rest/v1/${pathAndQuery}`, {
     ...init,
-    headers: { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json', ...(init.headers || {}) }
+    headers: { ...authHeaders(key), 'Content-Type': 'application/json', ...(init.headers || {}) }
   });
   if (!res.ok) throw new Error(`Supabase ${init.method || 'GET'} ${pathAndQuery.split('?')[0]} 失敗：HTTP ${res.status}`);
   return res.status === 204 ? null : res.json();
@@ -179,4 +184,4 @@ if (require.main === module) {
   main().catch((err) => { console.error(`EXPORT_FAILED: ${err.message}`); process.exit(1); });
 }
 
-module.exports = { submissionToIssue, refsInLedger, KEY_TO_LABEL };
+module.exports = { submissionToIssue, refsInLedger, authHeaders, KEY_TO_LABEL };
