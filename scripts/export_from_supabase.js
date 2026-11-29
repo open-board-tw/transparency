@@ -122,11 +122,18 @@ function authHeaders(key) {
 
 async function rest(pathAndQuery, init = {}) {
   const { url, key } = requireEnv();
-  const res = await fetch(`${url}/rest/v1/${pathAndQuery}`, {
+  const call = (auth) => fetch(`${url}/rest/v1/${pathAndQuery}`, {
     ...init,
-    headers: { ...authHeaders(key), 'Content-Type': 'application/json', ...(init.headers || {}) }
+    headers: { ...auth, 'Content-Type': 'application/json', ...(init.headers || {}) }
   });
-  if (!res.ok) throw new Error(`Supabase ${init.method || 'GET'} ${pathAndQuery.split('?')[0]} 失敗：HTTP ${res.status}`);
+  let res = await call(authHeaders(key));
+  // 新版金鑰若被拒，改用兩個標頭再試一次（不同時期的 Supabase 閘道行為不同）
+  if (res.status === 401 && !/^eyJ/.test(key)) res = await call({ apikey: key, Authorization: `Bearer ${key}` });
+  if (!res.ok) {
+    // 只印 Supabase 回的錯誤訊息，不印金鑰
+    const detail = String(await res.text().catch(() => '')).replace(/sb_secret_\w+|eyJ[\w.-]+/g, '[redacted]').slice(0, 300);
+    throw new Error(`Supabase ${init.method || 'GET'} ${pathAndQuery.split('?')[0]} 失敗：HTTP ${res.status} ${detail}`);
+  }
   return res.status === 204 ? null : res.json();
 }
 
