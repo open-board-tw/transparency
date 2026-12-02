@@ -43,7 +43,7 @@
 ## 啟用前由負責人處理
 
 1. 檢視 `supabase/tucheng_setup.sql`，確認共用 reviewers 表和 `public.is_reviewer()` 已存在，再由資料庫擁有者自行貼到 Supabase SQL Editor 執行。執行後 47 個候選里都是停用，網站還不收件。
-2. 在 `reviewers` 加入主要與代班審核者後，貼上 `supabase/tucheng_activate_pilot.sql` 開放永富里，並確認只有永富里為 `active=true`。要停收時把同一行改成 `false` 再執行。
+2. 照 [`TUCHENG_LAUNCH_CHECKLIST.md`](TUCHENG_LAUNCH_CHECKLIST.md) 貼上 `supabase/tucheng_activate_pilot.sql` 開放永富里，並確認只有永富里為 `active=true`。要停收時把同一行改成 `false` 再執行。
 3. 確認 GitHub Actions 已有 `SUPABASE_URL` 與 `SUPABASE_SERVICE_ROLE_KEY` Secrets。金鑰只留在 GitHub Secrets，不貼到網站或對話。
 4. 在 Actions 手動執行或等每週排程；排程為每週一台灣時間 02:00。確認匯出 PR 只修改 `tucheng/data/public.json`，再由人審閱合併。
 

@@ -63,22 +63,37 @@
   }
 
   function renderVillageButtons() {
+    // 手機上地圖的單一里只有指尖大小，所以開放中的里放在最前面、做成大按鈕；
+    // 尚未開放的里收進摺疊區，不必捲過幾十個灰色按鈕才找到可以選的里。
     const list = $('#village-list');
     list.replaceChildren();
     const activeById = new Map(state.areas.map((area) => [area.village_id, area]));
     const features = window.tuchengVillageFeatures || [];
-    for (const feature of features) {
+    const makeButton = (feature, active) => {
       const id = feature.properties.village_id;
-      const active = activeById.get(id);
       const button = document.createElement('button');
       button.type = 'button';
-      button.className = 'village-button';
-      button.textContent = feature.properties.village;
+      button.className = active ? 'village-button is-open' : 'village-button';
+      button.textContent = active ? `回報${feature.properties.village}` : feature.properties.village;
       button.dataset.areaId = id;
       button.disabled = !active;
       button.setAttribute('aria-pressed', String(state.selected === id));
-      button.addEventListener('click', () => selectArea(id));
-      list.append(button);
+      if (active) button.addEventListener('click', () => selectArea(id));
+      return button;
+    };
+    const open = features.filter((feature) => activeById.has(feature.properties.village_id));
+    const closed = features.filter((feature) => !activeById.has(feature.properties.village_id));
+    for (const feature of open) list.append(makeButton(feature, true));
+    if (closed.length) {
+      const details = document.createElement('details');
+      details.className = 'village-closed';
+      const summary = document.createElement('summary');
+      summary.textContent = `尚未開放的里（${closed.length}）`;
+      const wrap = document.createElement('div');
+      wrap.className = 'village-list';
+      for (const feature of closed) wrap.append(makeButton(feature, false));
+      details.append(summary, wrap);
+      list.append(details);
     }
   }
 
@@ -257,6 +272,7 @@
         notReportedOption.disabled = true;
         $('#track-code').textContent = code;
         $('#track-result').hidden = false;
+        $('#track-result').scrollIntoView({ behavior: 'smooth', block: 'center' });
         setStatus('#report-status', '回報已收到。請保存追蹤碼；這組碼不會再次顯示。');
       } catch (error) {
         setStatus('#report-status', error.message || '送出失敗，請稍後再試。');
