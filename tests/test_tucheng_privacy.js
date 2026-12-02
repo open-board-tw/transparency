@@ -223,6 +223,9 @@ test('8. SQL static contract check: pgcrypto extensions search_path, reviewer vi
   assert.ok(!/'TC-00\d\d', '[^']+', \d+, true\)/.test(sql), 'tucheng_setup.sql must create every village inactive; activation is a separate step');
   const activate = fs.readFileSync(path.join(__dirname, '..', 'supabase', 'tucheng_activate_pilot.sql'), 'utf8');
   assert.ok(activate.includes("set active = true where village_id = 'TC-0038'"));
+  assert.ok(sql.includes('create or replace function public.tc_purge_pilot_rows(p_pilot_end date)'));
+  assert.ok(sql.includes('v_today < p_pilot_end + 90'), 'Purge must wait 90 days after the pilot ends');
+  assert.ok(sql.includes('revoke all on function public.tc_purge_pilot_rows(date) from public, anon, authenticated, service_role;'));
   assert.ok(sql.includes('having count(*) >= 5 and count(distinct r.seen_date) >= 3'));
   assert.ok(sql.includes('::date - 30'));
   assert.strictEqual((sql.match(/'TC-00\d\d'/g) || []).length, 47, 'All 47 Tucheng villages must be preserved');

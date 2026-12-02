@@ -151,5 +151,21 @@ await expectOk('T38 重跑 tucheng_setup.sql 不會關掉已啟用的里、不�
     (select value from public.tc_private_config) p, (select count(*)::int from public.tc_reports) n`);
 }, (r) => r.rows[0].a === true && r.rows[0].p === pepperBefore && r.rows[0].n === 17);
 
+// ── 保存政策：停收 90 天後刪除個別資料 ──
+const purge = (d) => `select * from public.tc_purge_pilot_rows(${d})`;
+await expectDenied('T39 訪客不能呼叫刪除函式', () => as('anon', '', purge(`${taipeiToday} - 100`)));
+await expectDenied('T40 審核者不能呼叫刪除函式', () => as('authenticated', REVIEWER, purge(`${taipeiToday} - 100`)));
+await expectDenied('T41 匯出用 service_role 也不能呼叫刪除函式', () => as('service_role', '', purge(`${taipeiToday} - 100`)));
+await expectDenied('T42 還有里在收件時拒絕刪除', () => db.query(purge(`${taipeiToday} - 100`)), /仍有里在收件/);
+await db.exec(`update public.tc_villages set active = false`);
+await expectDenied('T43 停收未滿 90 天拒絕刪除', () => db.query(purge(`${taipeiToday} - 89`)), /還沒滿 90 天/);
+await expectDenied('T44 未來日期拒絕刪除', () => db.query(purge(`${taipeiToday} + 1`)), /未來日期/);
+await expectDenied('T45 刪除用 SQL 檔沒改日期時什麼都不刪', () => db.query(readFileSync(join(root, 'tucheng_purge_after_pilot.sql'), 'utf8').split('\n').filter((l) => l.startsWith('select')).join('\n')), /未來日期/);
+await expectOk('T46 停收滿 90 天後刪除回報、回訪、稽核紀錄', () => db.query(purge(`${taipeiToday} - 90`)), (r) =>
+  r.rows[0].deleted_reports === 17 && r.rows[0].deleted_followups === 1 && r.rows[0].deleted_audit_rows === 2);
+await expectOk('T47 刪除後只剩里主檔，個別資料歸零', () => db.query(`select (select count(*)::int from public.tc_reports) r, (select count(*)::int from public.tc_followups) f,
+  (select count(*)::int from public.tc_review_audit_log) a, (select count(*)::int from public.tc_villages) v`), (r) =>
+  r.rows[0].r === 0 && r.rows[0].f === 0 && r.rows[0].a === 0 && r.rows[0].v === 47);
+
 console.log(`\nTUCHENG RLS SUMMARY: ${passed} / ${passed + failed} passed`);
 if (failed) process.exit(1);

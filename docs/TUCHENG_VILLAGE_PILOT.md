@@ -29,8 +29,8 @@
 
 - SQL 草稿已加入伺服器 pepper 加鹽的每日來源指紋、審核欄位最小權限、狀態稽核紀錄、回訪錯誤訊息一致化、僅核准回報可回訪，以及發布前隱私預檢。細節及限制見 [`TUCHENG_PRIVACY_REVIEW.md`](TUCHENG_PRIVACY_REVIEW.md)。
 - 這些是程式與文件層面的控制，尚未套用或在託管 Supabase 驗證。尤其需確認共用 `reviewers`／`public.is_reviewer()`、`security_invoker` 支援、可信來源標頭及平台限流。
-- 失敗回訪 RPC 嘗試沒有持久計數或限流；目前草稿只限制每日成功回訪數。資料保存期限及備份保留也尚未核定或設置。兩者都列為開放投稿前待辦。
-- 以 PGlite 模擬 Supabase 角色實跑 `supabase/tests/tucheng_rls.test.mjs`（38 項：訪客只能新增、讀不到回報；審核者看不到來源指紋與追蹤雜湊；月彙總只給 service_role；重跑安裝檔不會關掉已啟用的里），加上 `tests/test_tucheng_privacy.js` 9 項及既有測試全數通過。尚未在託管 Supabase 實跑。
+- 失敗回訪 RPC 嘗試沒有持久計數或限流；目前草稿只限制每日成功回訪數。資料保存政策已核定：停收 90 天後以 `supabase/tucheng_purge_after_pilot.sql` 刪除個別資料，只留已公開月總數。
+- 以 PGlite 模擬 Supabase 角色實跑 `supabase/tests/tucheng_rls.test.mjs`（47 項：訪客只能新增、讀不到回報；審核者看不到來源指紋與追蹤雜湊；月彙總只給 service_role；重跑安裝檔不會關掉已啟用的里），加上 `tests/test_tucheng_privacy.js` 9 項及既有測試全數通過。尚未在託管 Supabase 實跑。
 
 ## 後續研究與資料準備
 
@@ -43,7 +43,7 @@
 ## 啟用前由負責人處理
 
 1. 檢視 `supabase/tucheng_setup.sql`，確認共用 reviewers 表和 `public.is_reviewer()` 已存在，再由資料庫擁有者自行貼到 Supabase SQL Editor 執行。執行後 47 個候選里都是停用，網站還不收件。
-2. 核定資料保存政策、在 `reviewers` 加入主要與代班審核者後，貼上 `supabase/tucheng_activate_pilot.sql` 開放永富里，並確認只有永富里為 `active=true`。要停收時把同一行改成 `false` 再執行。
+2. 在 `reviewers` 加入主要與代班審核者後，貼上 `supabase/tucheng_activate_pilot.sql` 開放永富里，並確認只有永富里為 `active=true`。要停收時把同一行改成 `false` 再執行。
 3. 確認 GitHub Actions 已有 `SUPABASE_URL` 與 `SUPABASE_SERVICE_ROLE_KEY` Secrets。金鑰只留在 GitHub Secrets，不貼到網站或對話。
 4. 在 Actions 手動執行或等每週排程；排程為每週一台灣時間 02:00。確認匯出 PR 只修改 `tucheng/data/public.json`，再由人審閱合併。
 

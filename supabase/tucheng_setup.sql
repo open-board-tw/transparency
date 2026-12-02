@@ -352,3 +352,35 @@ group by r.village_id, date_trunc('month', r.seen_date::timestamp)::date
 having count(*) >= 5 and count(distinct r.seen_date) >= 3;
 revoke all on public.tc_monthly_public from public, anon, authenticated;
 grant select on public.tc_monthly_public to service_role;
+
+-- 11. 資料保存政策（負責人 2026-12-02 核定）：試辦結束（停收）後 90 天，刪除個別回報、回訪與審核稽核紀錄，
+--     只留下已公開在 tucheng/data/public.json 的里級月總數。由資料庫擁有者在 SQL Editor 執行
+--     supabase/tucheng_purge_after_pilot.sql；網站訪客、審核者與匯出用金鑰都不能呼叫。
+create or replace function public.tc_purge_pilot_rows(p_pilot_end date)
+returns table (deleted_followups bigint, deleted_audit_rows bigint, deleted_reports bigint)
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_today date := (now() at time zone 'Asia/Taipei')::date;
+begin
+  if p_pilot_end is null or p_pilot_end > v_today then
+    raise exception 'purge_refused: 試辦結束日不能是空白或未來日期' using errcode = '22023';
+  end if;
+  if v_today < p_pilot_end + 90 then
+    raise exception 'purge_refused: 還沒滿 90 天，最早可在 % 執行', p_pilot_end + 90 using errcode = '22023';
+  end if;
+  if exists (select 1 from public.tc_villages where active) then
+    raise exception 'purge_refused: 仍有里在收件，請先停收（active = false）' using errcode = '22023';
+  end if;
+  delete from public.tc_followups;
+  get diagnostics deleted_followups = row_count;
+  delete from public.tc_review_audit_log;
+  get diagnostics deleted_audit_rows = row_count;
+  delete from public.tc_reports;
+  get diagnostics deleted_reports = row_count;
+  return next;
+end;
+$$;
+revoke all on function public.tc_purge_pilot_rows(date) from public, anon, authenticated, service_role;

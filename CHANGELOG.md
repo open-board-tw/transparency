@@ -4,7 +4,8 @@
 - **新增里級試辦頁**：以永富里 `TC-0038` 為單里候選，新增土城 47 里靜態底圖、回報／回訪表單和公開摘要頁；目前仍未連線啟用投稿服務。
 - **月總量公開草稿**：固定月份、至少 5 筆且跨 3 個日期、月底後 30 天；只公開里、月份與居民回報總數。Supabase SQL、GitHub Actions 及空白 schemaVersion 2 公開檔仍待人工檢視和啟用。
 - **隱私及交接文件**：增加欄位最小權限、審核稽核、匯出預檢草稿、官方資料缺口、未送出的資訊申請草稿、八週執行方案及完整交接包索引。
-- **權限測試**：以 PGlite 模擬 Supabase 角色實跑 `supabase/tests/tucheng_rls.test.mjs`（38 項：訪客只能新增、讀不到回報；審核者看不到來源指紋與追蹤雜湊；月彙總只給 service_role；重跑安裝檔不會關掉已啟用的里），加上 `tests/test_tucheng_privacy.js` 9 項及既有測試全數通過。尚未在託管 Supabase 實跑。安裝 SQL 預設 47 里全部停用，永富里改由 `supabase/tucheng_activate_pilot.sql` 另外開放。匯出改用與黃牌相同的新版 `sb_secret_` 金鑰標頭處理。
+- **資料保存政策**：停收 90 天後由資料庫擁有者執行 `supabase/tucheng_purge_after_pilot.sql`，刪除個別回報、回訪與稽核紀錄，只留已公開月總數；函式會拒絕未停收或未滿 90 天的刪除。
+- **權限測試**：以 PGlite 模擬 Supabase 角色實跑 `supabase/tests/tucheng_rls.test.mjs`（47 項：訪客只能新增、讀不到回報；審核者看不到來源指紋與追蹤雜湊；月彙總只給 service_role；重跑安裝檔不會關掉已啟用的里），加上 `tests/test_tucheng_privacy.js` 9 項及既有測試全數通過。尚未在託管 Supabase 實跑。安裝 SQL 預設 47 里全部停用，永富里改由 `supabase/tucheng_activate_pilot.sql` 另外開放。匯出改用與黃牌相同的新版 `sb_secret_` 金鑰標頭處理。
 
 ## 免帳號回報與商家更正（2026-11-29）
 - **投稿頁分三種**：投稿新案件、回報最新狀況、商家更正（`submit.html?kind=follow_up|correction&case=編號`），都不需要帳號。案件頁的兩個按鈕改連這裡，不再要求 GitHub 帳號。
