@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": null,
+  "period": "calendar-month",
+  "minimumReports": 5,
+  "minimumDistinctDates": 3,
+  "publicationDelayDays": 30,
+  "archivePolicy": "append-only-with-reviewed-corrections",
+  "suppressedPeriods": [],
+  "records": []
+}

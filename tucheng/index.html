@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://ahtzzlzsvjeqisztupbg.supabase.co; object-src 'none'; base-uri 'self'; form-action 'none';">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="theme-color" content="#f6f6f3">
+  <title>土城通報後追蹤｜黃牌接力板</title>
+  <meta name="description" content="以里為單位，匿名回報土城通報後的處理情況。這不是報案或交通違規檢舉管道。">
+  <link rel="icon" href="../icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./tucheng.css">
+  <script src="./tucheng.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">跳到主要內容</a>
+  <header class="site">
+    <div class="wrap header-row">
+      <a class="brand" href="../"><span class="brand-card" aria-hidden="true"></span>黃牌接力板</a>
+      <nav aria-label="主選單">
+        <a href="../">案件</a>
+        <a href="./" aria-current="page">土城追蹤</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="wrap">
+    <section class="intro" aria-labelledby="page-title">
+      <p class="eyebrow">土城通報後追蹤板・里級試辦</p>
+      <h1 id="page-title">通報之後，現場有改善嗎？</h1>
+      <p>匿名記錄居民看到的通報與後續情況。公開內容以整個里彙整，不呈現門牌、座標或個別回報。</p>
+    </section>
+
+    <section class="urgent" aria-labelledby="urgent-title">
+      <div class="urgent-mark" aria-hidden="true">110</div>
+      <div>
+        <h2 id="urgent-title">需要警方到場，先打 110</h2>
+        <p>本頁不是報案或交通違規檢舉入口，也不會派員處理。需要警方即時到場或有人身安全疑慮，請直接撥 110。正式交通違規檢舉請使用<a href="https://tvrs.ntpd.gov.tw/" target="_blank" rel="noopener noreferrer">新北市政府警察局交通違規檢舉系統</a>。</p>
+      </div>
+    </section>
+
+    <section class="panel map-panel" aria-labelledby="map-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">第一步</p>
+          <h2 id="map-title">選擇發生的里</h2>
+        </div>
+        <p id="map-status" class="status-text" aria-live="polite">載入里界資料中……</p>
+      </div>
+      <p class="small-note">圖面只用來選里；送出的資料只有里代碼，不會傳送點擊座標。</p>
+      <div class="map-frame">
+        <svg id="village-map" viewBox="0 0 800 650" role="group" aria-label="土城區行政里界圖"></svg>
+      </div>
+      <div id="village-list" class="village-list" aria-label="里名清單"></div>
+      <p id="map-help" class="small-note">可用滑鼠點選地圖，或使用下方里名按鈕。</p>
+    </section>
+
+    <section id="report-section" class="panel form-panel" aria-labelledby="report-title" hidden>
+      <p class="eyebrow">第二步・約 30 秒</p>
+      <h2 id="report-title">回報你看到的情況</h2>
+      <p id="selected-village" class="selected-village"></p>
+      <p class="privacy-note"><strong>請勿填入個人或可辨識資訊。</strong>表單沒有照片、車牌、門牌、精確位置或自由文字欄位；回報不需要姓名或電話。</p>
+      <form id="report-form">
+        <label class="field">問題類型
+          <select name="issue" required>
+            <option value="">請選擇</option>
+            <option value="red_line">紅線停車</option>
+            <option value="home_object">住家物品佔用道路</option>
+            <option value="space_hogging">長期佔用停車空間</option>
+            <option value="other_obstruction">其他道路障礙</option>
+          </select>
+        </label>
+        <label class="field">哪一天看到
+          <input name="seen_date" type="date" required>
+          <span class="hint">只收今天或過去 14 天內的情況。</span>
+        </label>
+        <label class="field">大約時段
+          <select name="time_slot" required>
+            <option value="">請選擇</option>
+            <option value="morning">早上</option>
+            <option value="afternoon">下午</option>
+            <option value="evening">晚上</option>
+            <option value="late_night">深夜</option>
+          </select>
+        </label>
+        <fieldset class="field">
+          <legend>當時有沒有人打 110？</legend>
+          <label class="choice"><input type="radio" name="reported_110" value="yes" required> 有，我打了</label>
+          <label class="choice"><input type="radio" name="reported_110" value="no" required> 沒有</label>
+          <label class="choice"><input type="radio" name="reported_110" value="someone_else" required> 有，別人打了</label>
+        </fieldset>
+        <label class="field">警方處理情況
+          <select name="police_outcome" id="police-outcome" required>
+            <option value="">請選擇</option>
+            <option value="ticket">開單</option>
+            <option value="towed">拖吊</option>
+            <option value="moved_on">到場後離開／勸離</option>
+            <option value="came_no_action">有到場，未見處理</option>
+            <option value="did_not_come">沒有到場</option>
+            <option value="unknown">不清楚</option>
+            <option value="not_reported">未報案</option>
+          </select>
+          <span class="hint">「未見處理」是回報者觀察，不代表警方違法認定。</span>
+        </label>
+        <label class="trap" aria-hidden="true">網站
+          <input name="website" tabindex="-1" autocomplete="off">
+        </label>
+        <label class="consent"><input name="privacy_ack" type="checkbox" required> 我確認沒有輸入個人資料或可辨識個人的細節。</label>
+        <button class="button primary" type="submit">送出匿名回報</button>
+        <p id="report-status" class="form-status" role="status" aria-live="polite"></p>
+      </form>
+      <div id="track-result" class="track-result" hidden>
+        <h3>請保存這組追蹤碼</h3>
+        <p>追蹤碼只顯示在這裡，網站不會替你保存。回報後第 5 到 60 天，可用它回報後續情況。</p>
+        <div class="track-row"><code id="track-code"></code><button id="copy-track" class="button" type="button">複製</button></div>
+        <p id="copy-status" class="form-status" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section class="panel follow-panel" aria-labelledby="follow-title">
+      <p class="eyebrow">回訪</p>
+      <h2 id="follow-title">回報後來有沒有改善？</h2>
+      <p>回報後第 5 到 60 天可用追蹤碼補一次狀況；追蹤碼不需要綁定身分。</p>
+      <form id="follow-form">
+        <label class="field">追蹤碼
+          <input name="track_code" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" required maxlength="80" placeholder="貼上送出回報後取得的追蹤碼">
+        </label>
+        <label class="field">目前狀況
+          <select name="state" required>
+            <option value="">請選擇</option>
+            <option value="still_there">還在</option>
+            <option value="sometimes">偶爾還會出現</option>
+            <option value="gone">目前沒看到了</option>
+          </select>
+        </label>
+        <button class="button" type="submit">送出一次回訪</button>
+        <p id="follow-status" class="form-status" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <section class="panel public-panel" aria-labelledby="public-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">固定月報・資料期結束至少 30 天後</p>
+          <h2 id="public-title">公開回報摘要</h2>
+        </div>
+        <p id="public-updated" class="status-text"></p>
+      </div>
+      <p class="small-note">只公開里級月份總量；至少 5 筆且分布在至少 3 個日期才列入，月份結束至少 30 天後才有資格公開。每個里每月只發布一次，不列日期、類型、時段或個別處理結果。這是居民回報摘要，不是違規認定或里別排名。</p>
+      <div id="public-records" class="record-list" aria-live="polite"><p class="empty">目前沒有符合公開門檻的資料。</p></div>
+    </section>
+
+    <details class="method panel">
+      <summary>資料與方法</summary>
+      <p>里界與行政里名稱取自新北市政府民政局公開資料；里級戶數來自 115 年 10 月官方統計。戶數僅用於選擇里級公開單位，不代表回報樣本數。</p>
+      <p>資料查詢日期：2026-12-01。<a href="https://data.ntpc.gov.tw/datasets/8bbd1aca-752c-4df0-b515-1cfd88b36274" target="_blank" rel="noopener noreferrer">新北市里界圖資</a>、<a href="https://data.ntpc.gov.tw/datasets/5333CCA8-F9A7-446F-9B9A-92FEDE2FE04E" target="_blank" rel="noopener noreferrer">新北市各里人數排行榜</a>、<a href="https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=K0040012" target="_blank" rel="noopener noreferrer">道路交通管理處罰條例</a>、新北市警察局<a href="https://www.police.ntpc.gov.tw/cp-3-6678-1.html" target="_blank" rel="noopener noreferrer">緊急報案 110 資訊</a>。</p>
+    </details>
+  </main>
+
+  <footer class="wrap footer">
+    <a href="../">回黃牌接力板</a>
+    <span>民間整理的居民回報；不是政府服務，也不取代正式報案或檢舉。</span>
+  </footer>
+</body>
+</html>
