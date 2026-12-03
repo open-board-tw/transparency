@@ -1,0 +1,68 @@
+name: Check parking pilot monthly public summaries
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 18 * * 0"
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: export-parking
+  cancel-in-progress: false
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Skip until Supabase secrets are configured
+        id: guard
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_SERVICE_ROLE_KEY" ]; then
+            echo "Supabase secrets not set; nothing to export."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Export eligible monthly totals only
+        if: steps.guard.outputs.ready == 'true'
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: node scripts/export_parking.js
+      - name: Check privacy rules and previous archive
+        if: steps.guard.outputs.ready == 'true'
+        run: |
+          git show HEAD:parking/data/public.json > "$RUNNER_TEMP/parking-public-prev.json"
+          node scripts/preflight_parking_privacy.js --public parking/data/public.json --prev "$RUNNER_TEMP/parking-public-prev.json" --frontend-dir parking
+      - name: Open or update review PR
+        if: steps.guard.outputs.ready == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if git diff --quiet -- parking/data/public.json; then
+            echo "No change in eligible public summaries."
+            exit 0
+          fi
+          BRANCH="bot/export-parking-public"
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$BRANCH"
+          git add parking/data/public.json
+          git commit -m "chore(parking): add monthly public summary"
+          git push -f origin "$BRANCH"
+          EXISTING_PR=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number // empty')
+          if [ -n "$EXISTING_PR" ]; then
+            gh pr edit "$EXISTING_PR" --body "Adds newly eligible fixed-month village totals. Published village-month rows are append-only; reviewed corrections and suppressions use a separate manual PR."
+          else
+            gh pr create --base main --head "$BRANCH" --title "chore(parking): 更新月度里級公開摘要" --body "Adds newly eligible fixed-month village totals. Published village-month rows are append-only; reviewed corrections and suppressions use a separate manual PR."
+          fi
