@@ -8,18 +8,18 @@ const STATIC_ASSETS = [
   './styles.css',
   './manifest.json',
   './icon.svg',
-  './tucheng/',
-  './tucheng/tucheng.css',
-  './tucheng/tucheng.js',
-  './tucheng/data/villages.geojson',
-  './tucheng/data/public.json'
+  './parking/',
+  './parking/parking.css',
+  './parking/parking.js',
+  './parking/data/villages.geojson',
+  './parking/data/public.json'
 ];
 
 function isLiveDataRequest(pathname) {
   return (
     pathname.endsWith('/public_ledger.json') ||
     pathname.endsWith('/public_ledger.ndjson') ||
-    pathname.endsWith('/tucheng/data/public.json') ||
+    pathname.endsWith('/parking/data/public.json') ||
     pathname.endsWith('/api/summary.json') ||
     pathname.includes('/api/cases/') ||
     pathname.endsWith('/snapshots/index.json') ||

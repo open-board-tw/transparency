@@ -33,7 +33,7 @@ const SCHEMA_V2 = Object.freeze({
   ])
 });
 
-const VILLAGE_RE = /^TC-\d{4}$/;
+const VILLAGE_RE = /^\d{11}$/;
 const MONTH_RE = /^\d{4}-(0[1-9]|1[0-2])-01$/;
 const DATE_RE = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
 const NEGATION_PREFIX_RE = /(?:不代表|不是|並非|亦非|非屬|不作為|不做|不得將|不以|非|或)(?:[^，。；\n]{0,10})$/;
@@ -53,7 +53,7 @@ function taipeiTodayIso() {
 }
 
 /**
- * Matches tc_monthly_public SQL predicate:
+ * Matches pk_monthly_public SQL predicate:
  *   month < date_trunc('month', (asOfDate - 30 days))::date
  */
 function isMonthEligibleForRelease(monthStr, asOfDateStr = taipeiTodayIso(), delayDays = SCHEMA_V2.publicationDelayDays) {
@@ -278,7 +278,7 @@ function parseArgs(argv) {
 
 function main() {
   const args = parseArgs(process.argv);
-  const publicPath = args.public || path.join('tucheng', 'data', 'public.json');
+  const publicPath = args.public || path.join('parking', 'data', 'public.json');
   const prevPath = args.prev || null;
   const frontendDir = args['frontend-dir'] || null;
   const asOfDate = args['as-of'] || taipeiTodayIso();
@@ -296,7 +296,7 @@ function main() {
   }
 
   if (frontendDir) {
-    for (const fname of ['index.html', 'tucheng.js']) {
+    for (const fname of ['index.html', 'parking.js']) {
       const fp = path.join(frontendDir, fname);
       if (fs.existsSync(fp)) {
         const content = fs.readFileSync(fp, 'utf8');
@@ -306,11 +306,11 @@ function main() {
   }
 
   if (allErrors.length > 0) {
-    process.stderr.write('[TUCHENG PRIVACY PREFLIGHT FAILED]\n');
+    process.stderr.write('[PARKING PRIVACY PREFLIGHT FAILED]\n');
     for (const err of allErrors) process.stderr.write(`  - ${err}\n`);
     process.exit(1);
   }
-  process.stdout.write(`[TUCHENG PRIVACY PREFLIGHT OK] ${publicPath}\n`);
+  process.stdout.write(`[PARKING PRIVACY PREFLIGHT OK] ${publicPath}\n`);
 }
 
 if (require.main === module) {

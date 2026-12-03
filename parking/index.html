@@ -6,11 +6,11 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://ahtzzlzsvjeqisztupbg.supabase.co; object-src 'none'; base-uri 'self'; form-action 'none';">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="theme-color" content="#f6f6f3">
-  <title>土城通報後追蹤｜黃牌接力板</title>
-  <meta name="description" content="以里為單位，匿名回報土城通報後的處理情況。這不是報案或交通違規檢舉管道。">
+  <title>違停通報後追蹤｜黃牌接力板</title>
+  <meta name="description" content="臺北市大安區、文山區試辦：以里為單位，匿名回報違停通報後的處理情況。這不是報案或交通違規檢舉管道。">
   <link rel="icon" href="../icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./tucheng.css">
-  <script src="./tucheng.js" defer></script>
+  <link rel="stylesheet" href="./parking.css">
+  <script src="./parking.js" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">跳到主要內容</a>
@@ -19,14 +19,14 @@
       <a class="brand" href="../"><span class="brand-card" aria-hidden="true"></span>黃牌接力板</a>
       <nav aria-label="主選單">
         <a href="../">案件</a>
-        <a href="./" aria-current="page">土城追蹤</a>
+        <a href="./" aria-current="page">違停追蹤</a>
       </nav>
     </div>
   </header>
 
   <main id="main" class="wrap">
     <section class="intro" aria-labelledby="page-title">
-      <p class="eyebrow">土城通報後追蹤板・里級試辦</p>
+      <p class="eyebrow">違停通報後追蹤板・臺北市大安區、文山區試辦</p>
       <h1 id="page-title">通報之後，現場有改善嗎？</h1>
       <p>匿名記錄居民看到的通報與後續情況。公開內容以整個里彙整，不呈現門牌、座標或個別回報。</p>
     </section>
@@ -35,7 +35,7 @@
       <div class="urgent-mark" aria-hidden="true">110</div>
       <div>
         <h2 id="urgent-title">需要警方到場，先打 110</h2>
-        <p>本頁不是報案或交通違規檢舉入口，也不會派員處理。需要警方即時到場或有人身安全疑慮，請直接撥 110。正式交通違規檢舉請使用<a href="https://tvrs.ntpd.gov.tw/" target="_blank" rel="noopener noreferrer">新北市政府警察局交通違規檢舉系統</a>。</p>
+        <p>本頁不是報案或交通違規檢舉入口，也不會派員處理。需要警方即時到場或有人身安全疑慮，請直接撥 110。正式交通違規檢舉請使用<a href="https://prsweb.tcpd.gov.tw/" target="_blank" rel="noopener noreferrer">臺北市政府警察局交通違規檢舉系統</a>。</p>
       </div>
     </section>
 
@@ -50,9 +50,9 @@
       <p class="small-note">圖面只用來選里；送出的資料只有里代碼，不會傳送點擊座標。</p>
       <div id="village-list" class="village-list" aria-label="里名清單"></div>
       <div class="map-frame">
-        <svg id="village-map" viewBox="0 0 800 650" role="group" aria-label="土城區行政里界圖"></svg>
+        <svg id="village-map" viewBox="0 0 800 650" role="group" aria-label="大安區、文山區行政里界圖"></svg>
       </div>
-      <p id="map-help" class="small-note">黃色是開放中的里，也可以直接點地圖。</p>
+      <p id="map-help" class="small-note">黃色是開放中的里；地圖只是輔助，用上面的選單比較快。</p>
     </section>
 
     <section id="report-section" class="panel form-panel" aria-labelledby="report-title" hidden>
@@ -152,8 +152,8 @@
 
     <details class="method panel">
       <summary>資料與方法</summary>
-      <p>里界與行政里名稱取自新北市政府民政局公開資料；里級戶數來自 115 年 10 月官方統計。戶數僅用於選擇里級公開單位，不代表回報樣本數。</p>
-      <p>資料查詢日期：2026-12-01。<a href="https://data.ntpc.gov.tw/datasets/8bbd1aca-752c-4df0-b515-1cfd88b36274" target="_blank" rel="noopener noreferrer">新北市里界圖資</a>、<a href="https://data.ntpc.gov.tw/datasets/5333CCA8-F9A7-446F-9B9A-92FEDE2FE04E" target="_blank" rel="noopener noreferrer">新北市各里人數排行榜</a>、<a href="https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=K0040012" target="_blank" rel="noopener noreferrer">道路交通管理處罰條例</a>、新北市警察局<a href="https://www.police.ntpc.gov.tw/cp-3-6678-1.html" target="_blank" rel="noopener noreferrer">緊急報案 110 資訊</a>。</p>
+      <p>里界取自內政部村里界圖；里名與戶數取自內政部戶政司 115 年 10 月村里戶數統計。戶數只用來確認每個公開單位夠大，不代表回報樣本數。</p>
+      <p>資料查詢日期：2026-12-03。<a href="https://data.gov.tw/dataset/7438" target="_blank" rel="noopener noreferrer">內政部村里界圖</a>、<a href="https://www.ris.gov.tw/" target="_blank" rel="noopener noreferrer">內政部戶政司人口統計資料</a>、<a href="https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=K0040012" target="_blank" rel="noopener noreferrer">道路交通管理處罰條例</a>、<a href="https://police.gov.taipei/" target="_blank" rel="noopener noreferrer">臺北市政府警察局</a>。</p>
     </details>
   </main>
 

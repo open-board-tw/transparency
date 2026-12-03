@@ -7,7 +7,7 @@ const {
   validateRecordStrict,
   validateSuppressionStrict,
   validatePublicJsonV2
-} = require('./preflight_tucheng_privacy');
+} = require('./preflight_parking_privacy');
 
 const supabaseUrl = process.env.SUPABASE_URL;
 const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -87,7 +87,7 @@ async function fetchMonthlyRows(fromFile) {
   if (base.protocol !== 'https:' || !base.hostname.endsWith('.supabase.co')) {
     throw new Error('SUPABASE_URL must be an HTTPS Supabase project URL.');
   }
-  const endpoint = new URL('/rest/v1/tc_monthly_public', base);
+  const endpoint = new URL('/rest/v1/pk_monthly_public', base);
   endpoint.search = new URLSearchParams({ select: 'village_id,month,reports', order: 'month.asc,village_id.asc' });
   // 新版 sb_secret_ 金鑰不是 JWT，只能放 apikey 標頭；舊版 service_role JWT 兩個標頭都放（與 export_from_supabase.js 一致）
   const isJwt = /^eyJ/.test(serviceKey);
@@ -114,7 +114,7 @@ async function main() {
     }
   }
 
-  const defaultDest = path.join(__dirname, '..', 'tucheng', 'data', 'public.json');
+  const defaultDest = path.join(__dirname, '..', 'parking', 'data', 'public.json');
   const prevPath = args.prev || defaultDest;
   const outPath = args.out || defaultDest;
   const previous = readPrevious(prevPath);

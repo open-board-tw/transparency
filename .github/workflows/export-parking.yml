@@ -1,4 +1,4 @@
-name: Check Tucheng monthly public summaries
+name: Check parking pilot monthly public summaries
 
 on:
   workflow_dispatch:
@@ -10,7 +10,7 @@ permissions:
   pull-requests: write
 
 concurrency:
-  group: export-tucheng
+  group: export-parking
   cancel-in-progress: false
 
 jobs:
@@ -38,31 +38,31 @@ jobs:
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-        run: node scripts/export_tucheng.js
+        run: node scripts/export_parking.js
       - name: Check privacy rules and previous archive
         if: steps.guard.outputs.ready == 'true'
         run: |
-          git show HEAD:tucheng/data/public.json > "$RUNNER_TEMP/tucheng-public-prev.json"
-          node scripts/preflight_tucheng_privacy.js --public tucheng/data/public.json --prev "$RUNNER_TEMP/tucheng-public-prev.json" --frontend-dir tucheng
+          git show HEAD:parking/data/public.json > "$RUNNER_TEMP/parking-public-prev.json"
+          node scripts/preflight_parking_privacy.js --public parking/data/public.json --prev "$RUNNER_TEMP/parking-public-prev.json" --frontend-dir parking
       - name: Open or update review PR
         if: steps.guard.outputs.ready == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if git diff --quiet -- tucheng/data/public.json; then
+          if git diff --quiet -- parking/data/public.json; then
             echo "No change in eligible public summaries."
             exit 0
           fi
-          BRANCH="bot/export-tucheng-public"
+          BRANCH="bot/export-parking-public"
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git checkout -B "$BRANCH"
-          git add tucheng/data/public.json
-          git commit -m "chore(tucheng): add monthly public summary"
+          git add parking/data/public.json
+          git commit -m "chore(parking): add monthly public summary"
           git push -f origin "$BRANCH"
           EXISTING_PR=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number // empty')
           if [ -n "$EXISTING_PR" ]; then
             gh pr edit "$EXISTING_PR" --body "Adds newly eligible fixed-month village totals. Published village-month rows are append-only; reviewed corrections and suppressions use a separate manual PR."
           else
-            gh pr create --base main --head "$BRANCH" --title "chore(tucheng): 更新月度里級公開摘要" --body "Adds newly eligible fixed-month village totals. Published village-month rows are append-only; reviewed corrections and suppressions use a separate manual PR."
+            gh pr create --base main --head "$BRANCH" --title "chore(parking): 更新月度里級公開摘要" --body "Adds newly eligible fixed-month village totals. Published village-month rows are append-only; reviewed corrections and suppressions use a separate manual PR."
           fi

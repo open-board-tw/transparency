@@ -1,14 +1,14 @@
-# 土城永富里試辦：每週預審流程
+# 大安文山違停試辦：每週預審流程
 
 分工：Claude 每週一讀待審回報並寫建議，**不核准、不拒絕、不改資料**；負責人看完建議，自己在 Supabase 執行核准／拒絕，並合併公開 PR。
 
-排程在開放收件當天才設定（見 `TUCHENG_LAUNCH_CHECKLIST.md` 第 7 步），每週一台灣時間 09:00 跑。每週一 02:00 匯出工作流程已先跑完，所以同一次預審可以順便看公開 PR。
+排程在開放收件當天才設定（見 `PARKING_LAUNCH_CHECKLIST.md` 第 7 步），每週一台灣時間 09:00 跑。每週一 02:00 匯出工作流程已先跑完，所以同一次預審可以順便看公開 PR。
 
 ## 流程
 
 1. **讀佇列（唯讀）。** 透過 Supabase 連接器，對專案 `ahtzzlzsvjeqisztupbg` 只執行下面兩段 `select`，不執行其他任何 SQL。
 2. **逐筆寫建議。** 依下方規則，每筆標「建議核准」或「請你判斷」，並附一句理由。Claude 不會建議直接拒絕：拒絕一定要負責人自己判斷。
-3. **看公開 PR。** 如果有 `bot/export-tucheng-public` 開的 PR，確認只改了 `tucheng/data/public.json`、新增的列只有 `village_id`、`month`、`reports` 三個欄位、每列至少 5 筆，然後寫「可以合併」或寫出問題。
+3. **看公開 PR。** 如果有 `bot/export-parking-public` 開的 PR，確認只改了 `parking/data/public.json`、新增的列只有 `village_id`、`month`、`reports` 三個欄位、每列至少 5 筆，然後寫「可以合併」或寫出問題。
 4. **回報。** 在專案對話貼一則訊息：待審幾筆、每筆建議、可以直接貼上的核准 SQL、公開 PR 的狀態。沒有待審也沒有 PR 時，只寫一行「本週沒有待審回報」。
 
 ### 讀佇列用的 SQL
@@ -17,13 +17,13 @@
 -- A. 待審回報（只取審核佇列欄位；不讀 client_fp、track_hash、pepper、稽核紀錄）
 select ref_no, created_at at time zone 'Asia/Taipei' as 送出時間, village_id, issue, seen_date,
        time_slot, reported_110, police_outcome
-  from public.tc_reports_review_queue
+  from public.pk_reports_review_queue
  where status = 'pending'
  order by ref_no;
 
 -- B. 本週概況：每天送出量與各狀態筆數
 select (created_at at time zone 'Asia/Taipei')::date as 日期, status, count(*)
-  from public.tc_reports_review_queue
+  from public.pk_reports_review_queue
  where created_at > now() - interval '8 days'
  group by 1, 2
  order by 1, 2;
@@ -48,7 +48,7 @@ select (created_at at time zone 'Asia/Taipei')::date as 日期, status, count(*)
 建議核准的部分，Claude 會寫成一段 SQL，負責人看過後自己貼到 SQL Editor 執行：
 
 ```sql
-update public.tc_reports_review_queue
+update public.pk_reports_review_queue
    set status = 'approved'
  where status = 'pending' and ref_no in (12, 13, 15);
 ```
@@ -56,7 +56,7 @@ update public.tc_reports_review_queue
 負責人決定拒絕的，自己執行（`review_note` 只寫分類理由，不寫個資）：
 
 ```sql
-update public.tc_reports_review_queue
+update public.pk_reports_review_queue
    set status = 'rejected', review_note = '疑似重複送出'
  where status = 'pending' and ref_no in (14);
 ```
@@ -66,14 +66,14 @@ update public.tc_reports_review_queue
 開放收件當天，Claude 用這段建立每週排程（模型 Haiku）：
 
 ```text
-你是「土城永富里試辦」的每週預審助手，只能讀、不能寫。
+你是「大安文山違停試辦」的每週預審助手，只能讀、不能寫。
 
-1. 用 Supabase 連接器，對專案 ahtzzlzsvjeqisztupbg 依序執行 docs/TUCHENG_WEEKLY_PRECHECK.md 裡的 SQL A 和 B。
+1. 用 Supabase 連接器，對專案 ahtzzlzsvjeqisztupbg 依序執行 docs/PARKING_WEEKLY_PRECHECK.md 裡的 SQL A 和 B。
    只能執行這兩段 select。不要執行 update、insert、delete 或任何其他 SQL；不要讀 client_fp、track_hash、
-   tc_private_config、tc_review_audit_log、tc_reports 底表。
+   pk_private_config、pk_review_audit_log、pk_reports 底表。
 2. 依文件「建議規則」逐筆標「建議核准」或「請你判斷」，各附一句理由。不要建議直接拒絕。
-3. 用 gh api 查 open-board-tw/transparency 有沒有 head 為 bot/export-tucheng-public 的開啟中 PR。
-   有的話讀它的檔案差異，確認只改 tucheng/data/public.json、新增列只有 village_id、month、reports、每列 reports ≥ 5。
+3. 用 gh api 查 open-board-tw/transparency 有沒有 head 為 bot/export-parking-public 的開啟中 PR。
+   有的話讀它的檔案差異，確認只改 parking/data/public.json、新增列只有 village_id、month、reports、每列 reports ≥ 5。
    不要留言、不要核准、不要合併。
 4. 在專案對話貼一則中文訊息：
    - 開頭一行：待審 N 筆，建議核准 X 筆、請你判斷 Y 筆；公開 PR 狀態。

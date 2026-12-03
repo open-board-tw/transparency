@@ -3,7 +3,7 @@
 
   const $ = (selector) => document.querySelector(selector);
   const svgNS = 'http://www.w3.org/2000/svg';
-  const idPattern = /^TC-\d{4}$/;
+  const idPattern = /^\d{11}$/;
   const state = { areas: [], selected: null, supabaseUrl: '', anonKey: '', publicRows: new Map() };
   function setStatus(selector, message) {
     const node = $(selector);
@@ -49,12 +49,12 @@
       path.setAttribute('class', `village-shape${active ? ' is-active' : ''}`);
       path.dataset.areaId = id;
       const title = document.createElementNS(svgNS, 'title');
-      title.textContent = active ? `${active.village}：選擇此里` : `${feature.properties.village}：尚未啟用`;
+      title.textContent = active ? `${active.town}${active.village}：選擇此里` : `${feature.properties.town || ''}${feature.properties.village}：尚未開放`;
       path.append(title);
       if (active) {
         path.setAttribute('role', 'button');
         path.setAttribute('tabindex', '0');
-        path.setAttribute('aria-label', `選擇${active.village}`);
+        path.setAttribute('aria-label', `選擇${active.town}${active.village}`);
       } else {
         path.setAttribute('aria-disabled', 'true');
       }
@@ -63,48 +63,50 @@
   }
 
   function renderVillageButtons() {
-    // 手機上地圖的單一里只有指尖大小，所以開放中的里放在最前面、做成大按鈕；
-    // 尚未開放的里收進摺疊區，不必捲過幾十個灰色按鈕才找到可以選的里。
+    // 開放的里可能有上百個：用依行政區分組的下拉選單，手機上會叫出系統原生的選擇器，比點地圖或一長排按鈕好用。
     const list = $('#village-list');
     list.replaceChildren();
-    const activeById = new Map(state.areas.map((area) => [area.village_id, area]));
-    const features = window.tuchengVillageFeatures || [];
-    const makeButton = (feature, active) => {
-      const id = feature.properties.village_id;
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = active ? 'village-button is-open' : 'village-button';
-      button.textContent = active ? `回報${feature.properties.village}` : feature.properties.village;
-      button.dataset.areaId = id;
-      button.disabled = !active;
-      button.setAttribute('aria-pressed', String(state.selected === id));
-      if (active) button.addEventListener('click', () => selectArea(id));
-      return button;
-    };
-    const open = features.filter((feature) => activeById.has(feature.properties.village_id));
-    const closed = features.filter((feature) => !activeById.has(feature.properties.village_id));
-    for (const feature of open) list.append(makeButton(feature, true));
-    if (closed.length) {
-      const details = document.createElement('details');
-      details.className = 'village-closed';
-      const summary = document.createElement('summary');
-      summary.textContent = `尚未開放的里（${closed.length}）`;
-      const wrap = document.createElement('div');
-      wrap.className = 'village-list';
-      for (const feature of closed) wrap.append(makeButton(feature, false));
-      details.append(summary, wrap);
-      list.append(details);
+    if (!state.areas.length) return;
+    const label = document.createElement('label');
+    label.className = 'field';
+    label.textContent = '發生在哪個里';
+    const select = document.createElement('select');
+    select.id = 'village-select';
+    const placeholder = document.createElement('option');
+    placeholder.value = '';
+    placeholder.textContent = '請選擇';
+    select.append(placeholder);
+    const towns = new Map();
+    for (const area of state.areas) {
+      if (!towns.has(area.town)) towns.set(area.town, []);
+      towns.get(area.town).push(area);
     }
+    for (const [town, areas] of [...towns.entries()].sort((x, y) => x[0].localeCompare(y[0], 'zh-Hant'))) {
+      const group = document.createElement('optgroup');
+      group.label = town;
+      for (const area of areas.sort((x, y) => x.village.localeCompare(y.village, 'zh-Hant'))) {
+        const option = document.createElement('option');
+        option.value = area.village_id;
+        option.textContent = area.village;
+        option.selected = state.selected === area.village_id;
+        group.append(option);
+      }
+      select.append(group);
+    }
+    select.addEventListener('change', () => { if (select.value) selectArea(select.value); });
+    label.append(select);
+    list.append(label);
   }
 
   function selectArea(id) {
     const area = state.areas.find((item) => item.village_id === id);
     if (!area) return;
     state.selected = id;
-    $('#selected-village').textContent = `已選擇：${area.village}`;
+    $('#selected-village').textContent = `已選擇：${area.town}${area.village}`;
+    const select = $('#village-select');
+    if (select && select.value !== id) select.value = id;
     $('#report-section').hidden = false;
     $('#village-map').querySelectorAll('.village-shape').forEach((path) => path.classList.toggle('is-selected', path.dataset.areaId === id));
-    $('#village-list').querySelectorAll('.village-button').forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.areaId === id)));
     $('#report-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
@@ -123,7 +125,7 @@
       holder.append(empty);
       return;
     }
-    const names = new Map((window.tuchengVillageFeatures || []).map((feature) => [feature.properties.village_id, feature.properties.village]));
+    const names = new Map((window.parkingVillageFeatures || []).map((feature) => [feature.properties.village_id, `${feature.properties.town || ''}${feature.properties.village}`]));
     const rows = [...state.publicRows.values()].sort((a, b) =>
       b.month.localeCompare(a.month) || (names.get(a.village_id) || '').localeCompare(names.get(b.village_id) || '', 'zh-Hant'));
     for (const row of rows) {
@@ -131,7 +133,7 @@
       article.className = 'record';
       const heading = document.createElement('h3');
       const [year, month] = row.month.split('-');
-      heading.textContent = `${names.get(row.village_id) || '土城區'}・${year} 年 ${Number(month)} 月`;
+      heading.textContent = `${names.get(row.village_id) || '未知的里'}・${year} 年 ${Number(month)} 月`;
       const count = document.createElement('p');
       count.textContent = `居民回報 ${row.reports} 筆`;
       article.append(heading, count);
@@ -150,12 +152,12 @@
   }
 
   async function loadActiveAreas() {
-    const url = new URL('/rest/v1/tc_villages', state.supabaseUrl);
-    url.search = new URLSearchParams({ select: 'village_id,village,active', active: 'eq.true', order: 'village.asc' });
+    const url = new URL('/rest/v1/pk_villages', state.supabaseUrl);
+    url.search = new URLSearchParams({ select: 'village_id,town,village,active', active: 'eq.true', order: 'village_id.asc' });
     const response = await fetch(url, { headers: { apikey: state.anonKey, Authorization: `Bearer ${state.anonKey}` } });
     if (!response.ok) throw new Error('里級試辦資料尚未啟用');
     const rows = await response.json();
-    state.areas = rows.filter((row) => idPattern.test(row.village_id || '') && row.active === true && typeof row.village === 'string');
+    state.areas = rows.filter((row) => idPattern.test(row.village_id || '') && row.active === true && typeof row.village === 'string' && typeof row.town === 'string');
   }
 
   async function loadPublicData() {
@@ -175,9 +177,9 @@
     if (!response.ok) throw new Error('里界檔無法讀取');
     const geojson = await response.json();
     if (geojson.type !== 'FeatureCollection' || !Array.isArray(geojson.features)) throw new Error('里界檔格式不正確');
-    window.tuchengVillageFeatures = geojson.features.filter((feature) =>
+    window.parkingVillageFeatures = geojson.features.filter((feature) =>
       idPattern.test(feature.properties?.village_id || '') && typeof feature.properties?.village === 'string');
-    drawMap({ ...geojson, features: window.tuchengVillageFeatures });
+    drawMap({ ...geojson, features: window.parkingVillageFeatures });
     renderVillageButtons();
   }
 
@@ -253,7 +255,7 @@
       try {
         const code = makeTrackCode();
         const trackHash = await sha256Hex(code);
-        await postgrest('/rest/v1/tc_reports', {
+        await postgrest('/rest/v1/pk_reports', {
           method: 'POST',
           headers: { Prefer: 'return=minimal' },
           body: JSON.stringify({
@@ -300,7 +302,7 @@
       button.disabled = true;
       setStatus('#follow-status', '正在送出回訪……');
       try {
-        await postgrest('/rest/v1/rpc/tc_submit_followup', {
+        await postgrest('/rest/v1/rpc/pk_submit_followup', {
           method: 'POST',
           body: JSON.stringify({ p_track_code: code, p_state: values.get('state') })
         });
@@ -339,11 +341,11 @@
     try {
       await Promise.all([loadSiteConfig(), loadPublicData()]);
       await loadActiveAreas();
-      drawMap({ type: 'FeatureCollection', features: window.tuchengVillageFeatures });
+      drawMap({ type: 'FeatureCollection', features: window.parkingVillageFeatures });
       renderVillageButtons();
       renderPublicRows();
       if (state.areas.length) {
-        setStatus('#map-status', `目前開放 ${state.areas.length} 個里；點選地圖或里名開始回報。`);
+        setStatus('#map-status', `目前開放 ${state.areas.length} 個里；從選單或地圖選里開始回報。`);
         connectForms();
       } else {
         setStatus('#map-status', '試辦里尚未啟用，目前不能送出回報。');

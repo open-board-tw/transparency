@@ -1,7 +1,7 @@
-# 永富里試辦：八週執行手冊
+# 大安文山違停試辦：八週執行手冊
 
 版本日期：2026-12-02（台灣時間）  
-範圍：土城區永富里 `TC-0038`。W1 只在所有啟動條件完備並正式開放投稿後開始計算；尚未啟用時不要先起算週數。
+範圍：臺北市大安區、文山區（96 里）。W1 只在所有啟動條件完備並正式開放投稿後開始計算；尚未啟用時不要先起算週數。
 
 ## 負責分工
 
@@ -16,10 +16,10 @@
 
 ## 啟動閘門（W0）
 
-依 [`TUCHENG_VILLAGE_PILOT.md`](TUCHENG_VILLAGE_PILOT.md) 和 [`TUCHENG_PRIVACY_REVIEW.md`](TUCHENG_PRIVACY_REVIEW.md) 完成以下事項：
+依 [`PARKING_PILOT.md`](PARKING_PILOT.md) 和 [`PARKING_PRIVACY_REVIEW.md`](PARKING_PRIVACY_REVIEW.md) 完成以下事項：
 
-1. 專案負責人確認永富里單里範圍、固定月份總量公開規則和更正／撤回程序。
-2. 保存政策已核定（2026-12-02）：停收 90 天後執行 `supabase/tucheng_purge_after_pilot.sql`，刪除個別回報、回訪與稽核紀錄，只留已公開月總數。啟用前在行事曆記下預定刪除日。
+1. 專案負責人確認開放範圍、固定月份總量公開規則和更正／撤回程序。
+2. 保存政策已核定（2026-12-02）：停收 90 天後執行 `supabase/parking_purge_after_pilot.sql`，刪除個別回報、回訪與稽核紀錄，只留已公開月總數。啟用前在行事曆記下預定刪除日。
 3. 資料庫管理者先備份現況，再確認共用 `reviewers` 與 `public.is_reviewer()` 前置條件、既有 Supabase schema、`pgcrypto` 與 `security_invoker` 相容性；檢視 SQL 後才由管理者執行。
 4. 以匿名帳號確認只能新增且不能讀取；以審核帳號確認可看指定審核欄位、不能看到 `track_hash`／`client_fp`；確認回訪只可用於核准回報。
 5. 確認 Supabase 專案的每日備份或替代備份和復原方式已設定；在 GitHub Actions 設定 `SUPABASE_URL`、`SUPABASE_SERVICE_ROLE_KEY` secrets，確認權限允許工作流程建立審核 PR。

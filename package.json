@@ -9,15 +9,15 @@
   },
   "dependencies": {},
   "scripts": {
-    "test": "node tests/test_relay_board.js && node tests/test_sync_pipeline.js && node tests/test_pwa_and_build.js && node tests/test_fuzz_security.js && node tests/test_submission_pipeline.js && node tests/test_reader.js && node tests/test_tucheng_privacy.js",
+    "test": "node tests/test_relay_board.js && node tests/test_sync_pipeline.js && node tests/test_pwa_and_build.js && node tests/test_fuzz_security.js && node tests/test_submission_pipeline.js && node tests/test_reader.js && node tests/test_parking_privacy.js",
     "verify": "node scripts/verify_ledger_integrity.js public_ledger.json && node scripts/snapshot_archive.js --verify && node scripts/build_dist.js --check",
     "build:all": "node scripts/generate_feed.js && node scripts/generate_api_index.js && node scripts/generate_seo_files.js && node scripts/export_ndjson.js && node scripts/build_dist.js",
     "bench": "node scripts/benchmark_scale.js",
     "preflight": "node scripts/preflight_deploy.js",
-    "test:tucheng": "node tests/test_tucheng_privacy.js",
-    "preflight:tucheng": "node scripts/preflight_tucheng_privacy.js --public tucheng/data/public.json --frontend-dir tucheng",
+    "test:parking": "node tests/test_parking_privacy.js",
+    "preflight:parking": "node scripts/preflight_parking_privacy.js --public parking/data/public.json --frontend-dir parking",
     "normalize": "node scripts/normalize_ledger.js public_ledger.json",
-    "audit:html": "node scripts/audit_html_security.js index.html && node scripts/audit_html_security.js tools.html && node scripts/audit_html_security.js submit.html && node scripts/audit_html_security.js tucheng/index.html",
+    "audit:html": "node scripts/audit_html_security.js index.html && node scripts/audit_html_security.js tools.html && node scripts/audit_html_security.js submit.html && node scripts/audit_html_security.js parking/index.html",
     "modular:verify": "node scripts/modularize.js --verify-roundtrip",
     "metrics": "node scripts/repo_metrics.js",
     "health": "node scripts/generate_health_report.js",
@@ -28,6 +28,6 @@
     "snapshot:verify": "node scripts/snapshot_archive.js --verify",
     "snapshot:diff": "node scripts/diff_snapshots.js",
     "snapshot:guard": "node scripts/diff_snapshots.js --fail-on-disappearance",
-    "test:rls": "npm i --no-save @electric-sql/pglite@0.2.17 && node supabase/tests/rls.test.mjs && node supabase/tests/tucheng_rls.test.mjs"
+    "test:rls": "npm i --no-save @electric-sql/pglite@0.2.17 && node supabase/tests/rls.test.mjs && node supabase/tests/parking_rls.test.mjs"
   }
 }
