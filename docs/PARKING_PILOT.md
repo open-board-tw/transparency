@@ -53,10 +53,10 @@
 
 照 [`PARKING_LAUNCH_CHECKLIST.md`](PARKING_LAUNCH_CHECKLIST.md) 的 7 步。每週審核見 [`PARKING_WEEKLY_PRECHECK.md`](PARKING_WEEKLY_PRECHECK.md) 與 [`PARKING_REVIEW_GUIDE.md`](PARKING_REVIEW_GUIDE.md)；八週觀察見 [`PARKING_EIGHT_WEEK_EVALUATION.md`](PARKING_EIGHT_WEEK_EVALUATION.md)、[`PARKING_EIGHT_WEEK_EXECUTION.md`](PARKING_EIGHT_WEEK_EXECUTION.md)。
 
-## 交接給議員（待負責人決定）
+## 交接給議員
 
-第六選區（大安、文山）議員苗博雅 2026-11-28 以選區第一高票連任，新任期 12/25 起。交接前要先想清楚、但現在不用決定的事：
+第六選區（大安、文山）議員苗博雅 2026-11-28 以選區第一高票連任，新任期 12/25 起。負責人 2026-12-03 決定試辦成果交給苗博雅一人接手。
 
-- **交什麼**：程式碼本身是公開倉儲，誰都能用。真正要交的是 Supabase 專案、審核工作、對外說明的身分。
-- **中立性**：交給單一議員後，居民可能把它看成該議員的服務。永富里階段的建議是同一份成果寄給 2–3 位不同黨籍議員；交接方式由負責人決定。
-- **時機**：月總數要等月底後 30 天才公開；八週試辦期間可能只有一兩個月份的資料。交接時可以附上八週觀察報告，而不是只有公開數字。
+- **交什麼**：程式碼本身是公開倉儲，誰都能用。真正要交的是 Supabase 專案、每週審核工作、對外說明的身分。
+- **時機**：月總數要等月底後 30 天才公開；八週試辦期間可能只有一兩個月份的資料。交接時附上八週觀察報告，而不是只有公開數字。
+- **交接前要補**：臺北市自己的違停受理、拖吊與 1999 分派流程。
