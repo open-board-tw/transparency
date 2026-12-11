@@ -6,7 +6,8 @@ const {
   SCHEMA_V2,
   validateRecordStrict,
   validateSuppressionStrict,
-  validatePublicJsonV2
+  validatePublicJsonV2,
+  loadAreaIndex
 } = require('./preflight_parking_privacy');
 
 const supabaseUrl = process.env.SUPABASE_URL;
@@ -40,17 +41,17 @@ function taipeiTodayIso() {
 }
 
 function recordKey(row) {
-  return `${row.village_id}:${row.month}`;
+  return `${row.area_id}:${row.month}`;
 }
 
 function sortRecords(records) {
-  return records.sort((a, b) => a.month.localeCompare(b.month) || a.village_id.localeCompare(b.village_id));
+  return records.sort((a, b) => a.month.localeCompare(b.month) || a.area_id.localeCompare(b.area_id));
 }
 
 function readPrevious(destination) {
   if (!fs.existsSync(destination)) {
     return {
-      schemaVersion: 2,
+      schemaVersion: SCHEMA_V2.schemaVersion,
       generatedAt: null,
       period: SCHEMA_V2.period,
       minimumReports,
@@ -62,8 +63,8 @@ function readPrevious(destination) {
     };
   }
   const parsed = JSON.parse(fs.readFileSync(destination, 'utf8').replace(/^\uFEFF/, ''));
-  if (parsed.schemaVersion !== 2 || !Array.isArray(parsed.records) || !Array.isArray(parsed.suppressedPeriods)) {
-    throw new Error('Existing public.json must use monthly schema version 2; refusing to replace the archive.');
+  if (parsed.schemaVersion !== SCHEMA_V2.schemaVersion || !Array.isArray(parsed.records) || !Array.isArray(parsed.suppressedPeriods)) {
+    throw new Error(`Existing public.json must use monthly schema version ${SCHEMA_V2.schemaVersion}; refusing to replace the archive.`);
   }
   for (const row of parsed.records) {
     if (validateRecordStrict(row).length > 0) {
@@ -88,7 +89,7 @@ async function fetchMonthlyRows(fromFile) {
     throw new Error('SUPABASE_URL must be an HTTPS Supabase project URL.');
   }
   const endpoint = new URL('/rest/v1/pk_monthly_public', base);
-  endpoint.search = new URLSearchParams({ select: 'village_id,month,reports', order: 'month.asc,village_id.asc' });
+  endpoint.search = new URLSearchParams({ select: 'area_id,month,reports', order: 'month.asc,area_id.asc' });
   // 新版 sb_secret_ 金鑰不是 JWT，只能放 apikey 標頭；舊版 service_role JWT 兩個標頭都放（與 export_from_supabase.js 一致）
   const isJwt = /^eyJ/.test(serviceKey);
   const call = (headers) => fetch(endpoint, { headers });
@@ -104,11 +105,12 @@ async function fetchMonthlyRows(fromFile) {
 async function main() {
   const args = parseArgs(process.argv);
   const asOfDate = args['as-of'] || taipeiTodayIso();
+  const areaIndex = loadAreaIndex(args.areas || undefined);
   const rows = await fetchMonthlyRows(args['from-file'] || null);
   if (!Array.isArray(rows)) throw new Error('The monthly public view response was not a list.');
 
   for (let i = 0; i < rows.length; i++) {
-    const errs = validateRecordStrict(rows[i], { label: `view[${i}]`, asOfDate });
+    const errs = validateRecordStrict(rows[i], { label: `view[${i}]`, asOfDate, areaIndex });
     if (errs.length > 0) {
       throw new Error(`The monthly public view violated privacy policy: ${errs.join('; ')}`);
     }
@@ -129,8 +131,8 @@ async function main() {
   for (const row of previous.records) {
     const key = recordKey(row);
     if (suppressed.has(key)) continue;
-    if (archive.has(key)) throw new Error('Existing public.json contains a duplicate village-month; refusing to replace the archive.');
-    archive.set(key, { village_id: row.village_id, month: row.month, reports: row.reports });
+    if (archive.has(key)) throw new Error('Existing public.json contains a duplicate area-month; refusing to replace the archive.');
+    archive.set(key, { area_id: row.area_id, month: row.month, reports: row.reports });
   }
 
   let added = 0;
@@ -138,20 +140,20 @@ async function main() {
     const key = recordKey(row);
     if (suppressed.has(key)) continue;
     if (archive.has(key)) continue;
-    archive.set(key, { village_id: row.village_id, month: row.month, reports: row.reports });
+    archive.set(key, { area_id: row.area_id, month: row.month, reports: row.reports });
     added += 1;
   }
 
   const records = sortRecords([...archive.values()]);
   const removed = previous.records.filter((row) => !archive.has(recordKey(row))).length;
-  const suppressedPeriods = sortRecords(previous.suppressedPeriods.map((row) => ({ village_id: row.village_id, month: row.month })));
+  const suppressedPeriods = sortRecords(previous.suppressedPeriods.map((row) => ({ area_id: row.area_id, month: row.month })));
   if (suppressedPeriods.some((row) => archive.has(recordKey(row)))) {
     throw new Error('A suppressed month is still present in the publication archive.');
   }
   const sameRecords = JSON.stringify(previous.records) === JSON.stringify(records) &&
     JSON.stringify(previous.suppressedPeriods) === JSON.stringify(suppressedPeriods);
   const output = {
-    schemaVersion: 2,
+    schemaVersion: SCHEMA_V2.schemaVersion,
     generatedAt: sameRecords ? previous.generatedAt : new Date().toISOString(),
     period: SCHEMA_V2.period,
     minimumReports,
@@ -162,7 +164,7 @@ async function main() {
     records
   };
 
-  const gate = validatePublicJsonV2(output, { asOfDate, previousPublicJson: previous });
+  const gate = validatePublicJsonV2(output, { asOfDate, previousPublicJson: previous, areaIndex });
   if (!gate.ok) {
     throw new Error(`Export aborted by privacy preflight: ${gate.errors.join('; ')}`);
   }

@@ -1,5 +1,5 @@
-// 違停里級試辦（大安、文山）權限測試：在 PGlite（WebAssembly 版 PostgreSQL）裡模擬 Supabase 角色，
-// 先套用黃牌收件匣 migrations（共用 reviewers／is_reviewer），再套用 supabase/parking_setup.sql，
+// 違停全台村里試辦權限測試：在 PGlite（WebAssembly 版 PostgreSQL）裡模擬 Supabase 角色，
+// 先套用黃牌收件匣 migrations（共用 reviewers／is_reviewer），再套用 supabase/parking_setup.sql 與 parking_villages_seed.sql，
 // 逐條驗證「訪客只能新增回報與回訪、讀不到任何回報；審核者看不到來源指紋與追蹤雜湊；月彙總只給 service_role」。
 // 執行：npm i --no-save @electric-sql/pglite@0.2.17 && node supabase/tests/parking_rls.test.mjs
 import { PGlite } from '@electric-sql/pglite';
@@ -45,6 +45,8 @@ await db.exec(`
     $$ select sha256(convert_to(data, 'UTF8')) $$;
 `);
 await db.exec(setupSql.replace(extLine, ''));
+const seedSql = readFileSync(join(root, 'parking_villages_seed.sql'), 'utf8');
+await db.exec(seedSql);
 await db.exec(`grant all on all tables in schema public to service_role;`);
 await db.exec(`insert into public.reviewers (user_id, display_name) values ('${REVIEWER}', '測試審核者');`);
 
@@ -83,11 +85,11 @@ const report = (hash, extra = {}) => {
 };
 
 // ── 尚未啟用 ──
-await expectOk('T01 安裝後 96 里都停用（要另外執行啟用 SQL）', () => db.query(`select count(*)::int n, count(*) filter (where active)::int a from public.pk_villages`), (r) => r.rows[0].n === 96 && r.rows[0].a === 0);
+await expectOk('T01 安裝後全台 7,781 個村里都停用（要另外執行啟用 SQL）', () => db.query(`select count(*)::int n, count(*) filter (where active)::int a, count(distinct county)::int c, count(*) filter (where households < 30)::int tiny from public.pk_villages`), (r) => r.rows[0].n === 7781 && r.rows[0].a === 0 && r.rows[0].c === 22 && r.rows[0].tiny === 4);
 await expectDenied('T02 未啟用時訪客不能送出回報', () => as('anon', '', report(sha(code(1)))), /尚未開放/);
 
 await db.exec(readFileSync(join(root, 'parking_activate_pilot.sql'), 'utf8'));
-await expectOk('T03 啟用後大安 53 里、文山 43 里開放', () => as('anon', '', `select town, count(*)::int n from public.pk_villages where active group by town order by town`), (r) => r.rows.length === 2 && r.rows[0].n === 53 && r.rows[1].n === 43);
+await expectOk('T03 啟用後全台 22 縣市 7,781 個村里開放（訪客可依鄉鎮市區查）', () => as('anon', '', `select count(distinct county)::int c, count(*)::int n, count(*) filter (where village_id like '63000030%')::int daan from public.pk_villages where active`), (r) => r.rows[0].c === 22 && r.rows[0].n === 7781 && r.rows[0].daan === 53);
 await expectDenied('T04 訪客讀不到里戶數欄位', () => as('anon', '', `select households from public.pk_villages`));
 
 // ── 訪客回報 ──
@@ -132,24 +134,46 @@ await expectOk('T35 審核者看得到回訪狀態（不含指紋）', () => as(
 await expectDenied('T36 審核者讀不到回訪指紋', () => as('authenticated', REVIEWER, `select client_fp from public.pk_followups`));
 
 // ── 月彙總門檻（以資料庫擁有者塞入舊月份的已核准資料）──
-const seed = (month, dates, n) => {
+const seed = (month, dates, n, village = '63000030040') => {
   const rows = [];
-  for (let i = 0; i < n; i++) rows.push(`('63000030040','red_line','${month}-${String(dates[i % dates.length]).padStart(2, '0')}','evening','no','not_reported','${sha(month + i)}','approved')`);
+  for (let i = 0; i < n; i++) rows.push(`('${village}','red_line','${month}-${String(dates[i % dates.length]).padStart(2, '0')}','evening','no','not_reported','${sha(village + month + i)}','approved')`);
   return `insert into public.pk_reports (village_id, issue, seen_date, time_slot, reported_110, police_outcome, track_hash, status) values ${rows.join(',')}`;
 };
 await db.exec(seed('2025-01', [3, 9, 17], 5));   // 5 筆、3 天 → 公開
 await db.exec(seed('2025-02', [3, 9, 17], 4));   // 4 筆 → 不公開
 await db.exec(seed('2025-03', [3, 9], 6));       // 6 筆但只有 2 天 → 不公開
 await expectOk('T37 只有 ≥5 筆且 ≥3 天的月份進入彙總，且只輸出三個欄位', () => as('service_role', '', `select * from public.pk_monthly_public order by month`), (r) =>
-  r.rows.length === 1 && r.rows[0].reports === 5 && Object.keys(r.rows[0]).sort().join() === 'month,reports,village_id');
+  r.rows.length === 1 && r.rows[0].reports === 5 && Object.keys(r.rows[0]).sort().join() === 'area_id,month,reports' && r.rows[0].area_id === '63000030040');
+
+// ── 未滿 300 戶村里併入鄉鎮市區小村里合計（負責人 2026-12-11 決定）──
+// 連江縣南竿鄉有 6 個未滿 300 戶的村：珠螺村 52 戶、四維村 58 戶 → 只能以 '09007010' 合計出現
+await db.exec(seed('2025-01', [4, 11], 3, '09007010008'));
+await db.exec(seed('2025-01', [20], 2, '09007010009'));
+// 宜蘭縣礁溪鄉只有二結村 195 戶未滿 300 戶 → 合計等於單一村，不公開
+await db.exec(seed('2025-01', [5, 12, 19], 6, '10002050018'));
+const monthly = () => as('service_role', '', `select area_id, month::text, reports from public.pk_monthly_public order by area_id`);
+await expectOk('T48 小村里的回報只以 8 碼鄉鎮市區合計出現（合計 5 筆、3 天）', monthly, (r) =>
+  r.rows.some((x) => x.area_id === '09007010' && x.reports === 5) && !r.rows.some((x) => x.area_id.startsWith('09007010') && x.area_id.length === 11));
+await expectOk('T49 只有 1 個小村里的鄉鎮市區（礁溪鄉）不公開，也不以村代碼出現', monthly, (r) =>
+  !r.rows.some((x) => x.area_id.startsWith('10002050')));
+await db.exec(`update public.pk_villages set active = false where village_id like '09007010%' and households < 300 and village_id <> '09007010008'`);
+await expectOk('T50 停收到只剩 1 個小村里時，該鄉鎮市區合計不再輸出', monthly, (r) => !r.rows.some((x) => x.area_id.startsWith('09007010')));
+await db.exec(`update public.pk_villages set active = true`);
+await expectOk('T51 月彙總每列都是 11 碼（≥300 戶）或 8 碼小村里合計，兩者不重疊', () => as('service_role', '', `
+  select m.area_id from public.pk_monthly_public m
+  where not (
+    (length(m.area_id) = 11 and exists (select 1 from public.pk_villages v where v.village_id = m.area_id and v.households >= 300))
+    or (length(m.area_id) = 8 and not exists (select 1 from public.pk_villages v where v.village_id = m.area_id))
+  )`), (r) => r.rows.length === 0);
 
 // ── 重跑安裝檔 ──
 const pepperBefore = (await db.query(`select value from public.pk_private_config`)).rows[0].value;
-await expectOk('T38 重跑 parking_setup.sql 不會關掉已啟用的里、不會換掉 pepper、不會清掉資料', async () => {
+await expectOk('T38 重跑 parking_setup.sql 與村里種子不會關掉已啟用的里、不會換掉 pepper、不會清掉資料', async () => {
   await db.exec(setupSql.replace(extLine, ''));
+  await db.exec(seedSql);
   return db.query(`select (select active from public.pk_villages where village_id = '63000030040') a,
     (select value from public.pk_private_config) p, (select count(*)::int from public.pk_reports) n`);
-}, (r) => r.rows[0].a === true && r.rows[0].p === pepperBefore && r.rows[0].n === 17);
+}, (r) => r.rows[0].a === true && r.rows[0].p === pepperBefore && r.rows[0].n === 28);
 
 // ── 保存政策：停收 90 天後刪除個別資料 ──
 const purge = (d) => `select * from public.pk_purge_pilot_rows(${d})`;
@@ -162,10 +186,10 @@ await expectDenied('T43 停收未滿 90 天拒絕刪除', () => db.query(purge(`
 await expectDenied('T44 未來日期拒絕刪除', () => db.query(purge(`${taipeiToday} + 1`)), /未來日期/);
 await expectDenied('T45 刪除用 SQL 檔沒改日期時什麼都不刪', () => db.query(readFileSync(join(root, 'parking_purge_after_pilot.sql'), 'utf8').split('\n').filter((l) => l.startsWith('select')).join('\n')), /未來日期/);
 await expectOk('T46 停收滿 90 天後刪除回報、回訪、稽核紀錄', () => db.query(purge(`${taipeiToday} - 90`)), (r) =>
-  r.rows[0].deleted_reports === 17 && r.rows[0].deleted_followups === 1 && r.rows[0].deleted_audit_rows === 2);
+  r.rows[0].deleted_reports === 28 && r.rows[0].deleted_followups === 1 && r.rows[0].deleted_audit_rows === 2);
 await expectOk('T47 刪除後只剩里主檔，個別資料歸零', () => db.query(`select (select count(*)::int from public.pk_reports) r, (select count(*)::int from public.pk_followups) f,
   (select count(*)::int from public.pk_review_audit_log) a, (select count(*)::int from public.pk_villages) v`), (r) =>
-  r.rows[0].r === 0 && r.rows[0].f === 0 && r.rows[0].a === 0 && r.rows[0].v === 96);
+  r.rows[0].r === 0 && r.rows[0].f === 0 && r.rows[0].a === 0 && r.rows[0].v === 7781);
 
 console.log(`\nPARKING RLS SUMMARY: ${passed} / ${passed + failed} passed`);
 if (failed) process.exit(1);

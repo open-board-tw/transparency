@@ -11,7 +11,7 @@ const STATIC_ASSETS = [
   './parking/',
   './parking/parking.css',
   './parking/parking.js',
-  './parking/data/villages.geojson',
+  './parking/data/areas.json',
   './parking/data/public.json'
 ];
 

@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const SCHEMA_V2 = Object.freeze({
-  schemaVersion: 2,
+  schemaVersion: 3,
   period: 'calendar-month',
   minimumReports: 5,
   minimumDistinctDates: 3,
@@ -15,8 +15,8 @@ const SCHEMA_V2 = Object.freeze({
     'schemaVersion', 'generatedAt', 'period', 'minimumReports', 'minimumDistinctDates',
     'publicationDelayDays', 'archivePolicy', 'suppressedPeriods', 'records'
   ]),
-  allowedRecordKeys: Object.freeze(['village_id', 'month', 'reports']),
-  allowedSuppressionKeys: Object.freeze(['village_id', 'month']),
+  allowedRecordKeys: Object.freeze(['area_id', 'month', 'reports']),
+  allowedSuppressionKeys: Object.freeze(['area_id', 'month']),
   prohibitedFramingTerms: Object.freeze([
     '違規認定',
     '確認違規',
@@ -33,7 +33,53 @@ const SCHEMA_V2 = Object.freeze({
   ])
 });
 
-const VILLAGE_RE = /^\d{11}$/;
+// area_id：300 戶以上村里用 11 碼村里代碼；未滿 300 戶村里只能以 8 碼鄉鎮市區代碼的「小村里合計」出現
+const AREA_RE = /^\d{8}(?:\d{3})?$/;
+const SMALL_HOUSEHOLDS = 300;
+const DEFAULT_AREAS_PATH = path.join(__dirname, '..', 'parking', 'data', 'areas.json');
+
+/**
+ * 從 parking/data/areas.json 建立公開單位索引（與 pk_monthly_public 的分組規則一致）：
+ *   - 11 碼：存在且戶數 >= 300 的村里
+ *   - 8 碼：該鄉鎮市區有 >= 2 個未滿 300 戶的村里，且合計戶數 >= 300
+ */
+function buildAreaIndex(areas) {
+  if (!areas || !Array.isArray(areas.counties)) throw new Error('areas.json must contain counties');
+  const villages = new Set();
+  const smallGroups = new Set();
+  for (const county of areas.counties) {
+    for (const town of county.towns || []) {
+      let smallCount = 0;
+      let smallHouseholds = 0;
+      for (const [id, , households] of town.villages || []) {
+        if (households >= SMALL_HOUSEHOLDS) {
+          villages.add(id);
+        } else {
+          smallCount += 1;
+          smallHouseholds += households;
+        }
+      }
+      if (smallCount >= 2 && smallHouseholds >= SMALL_HOUSEHOLDS) smallGroups.add(town.id);
+    }
+  }
+  return { villages, smallGroups };
+}
+
+function loadAreaIndex(file = DEFAULT_AREAS_PATH) {
+  return buildAreaIndex(JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, '')));
+}
+
+function validateAreaId(value, label, areaIndex) {
+  if (!AREA_RE.test(value || '')) return [`${label}.area_id is invalid: ${value}`];
+  if (!areaIndex) return [];
+  if (value.length === 11 && !areaIndex.villages.has(value)) {
+    return [`${label}.area_id ${value} is not a published-size village (unknown or under ${SMALL_HOUSEHOLDS} households)`];
+  }
+  if (value.length === 8 && !areaIndex.smallGroups.has(value)) {
+    return [`${label}.area_id ${value} is not a publishable small-village group (needs 2+ villages and ${SMALL_HOUSEHOLDS}+ households)`];
+  }
+  return [];
+}
 const MONTH_RE = /^\d{4}-(0[1-9]|1[0-2])-01$/;
 const DATE_RE = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
 const NEGATION_PREFIX_RE = /(?:不代表|不是|並非|亦非|非屬|不作為|不做|不得將|不以|非|或)(?:[^，。；\n]{0,10})$/;
@@ -78,9 +124,7 @@ function validateRecordStrict(row, options = {}) {
       errors.push(`${label} contains non-whitelisted/breakdown field "${key}"`);
     }
   }
-  if (!VILLAGE_RE.test(row.village_id || '')) {
-    errors.push(`${label}.village_id is invalid: ${row.village_id}`);
-  }
+  errors.push(...validateAreaId(row.area_id, label, options.areaIndex));
   if (!MONTH_RE.test(row.month || '')) {
     errors.push(`${label}.month must be YYYY-MM-01: ${row.month}`);
   } else if (options.asOfDate && !isMonthEligibleForRelease(row.month, options.asOfDate)) {
@@ -102,9 +146,7 @@ function validateSuppressionStrict(row, label = 'suppressedPeriod') {
       errors.push(`${label} contains non-whitelisted field "${key}"`);
     }
   }
-  if (!VILLAGE_RE.test(row.village_id || '')) {
-    errors.push(`${label}.village_id is invalid: ${row.village_id}`);
-  }
+  errors.push(...validateAreaId(row.area_id, label, null));
   if (!MONTH_RE.test(row.month || '')) {
     errors.push(`${label}.month must be YYYY-MM-01: ${row.month}`);
   }
@@ -218,15 +260,15 @@ function validatePublicJsonV2(candidate, options = {}) {
   const suppressedSet = new Set();
   candidate.suppressedPeriods.forEach((row, idx) => {
     errors.push(...validateSuppressionStrict(row, `suppressedPeriods[${idx}]`));
-    const key = `${row && row.village_id}:${row && row.month}`;
+    const key = `${row && row.area_id}:${row && row.month}`;
     if (suppressedSet.has(key)) errors.push(`duplicate suppressedPeriods key: ${key}`);
     suppressedSet.add(key);
   });
 
   const recordMap = new Map();
   candidate.records.forEach((row, idx) => {
-    errors.push(...validateRecordStrict(row, { label: `records[${idx}]`, asOfDate }));
-    const key = `${row && row.village_id}:${row && row.month}`;
+    errors.push(...validateRecordStrict(row, { label: `records[${idx}]`, asOfDate, areaIndex: options.areaIndex || null }));
+    const key = `${row && row.area_id}:${row && row.month}`;
     if (recordMap.has(key)) errors.push(`duplicate records key: ${key}`);
     if (suppressedSet.has(key)) errors.push(`suppressed period "${key}" must not appear in records`);
     recordMap.set(key, row);
@@ -235,7 +277,7 @@ function validatePublicJsonV2(candidate, options = {}) {
   // Consecutive version comparison (prevents unauthorized mutation or silent disappearance)
   if (previous && typeof previous === 'object' && Array.isArray(previous.records)) {
     for (const prevRow of previous.records) {
-      const key = `${prevRow.village_id}:${prevRow.month}`;
+      const key = `${prevRow.area_id}:${prevRow.month}`;
       if (!recordMap.has(key)) {
         if (!suppressedSet.has(key)) {
           errors.push(`consecutive-version violation: archived "${key}" disappeared without being recorded in suppressedPeriods`);
@@ -247,7 +289,7 @@ function validatePublicJsonV2(candidate, options = {}) {
     }
     if (Array.isArray(previous.suppressedPeriods)) {
       for (const prevSup of previous.suppressedPeriods) {
-        const key = `${prevSup.village_id}:${prevSup.month}`;
+        const key = `${prevSup.area_id}:${prevSup.month}`;
         if (!suppressedSet.has(key)) {
           errors.push(`consecutive-version violation: suppressed period "${key}" was dropped from suppressedPeriods`);
         }
@@ -282,6 +324,7 @@ function main() {
   const prevPath = args.prev || null;
   const frontendDir = args['frontend-dir'] || null;
   const asOfDate = args['as-of'] || taipeiTodayIso();
+  const areaIndex = loadAreaIndex(args.areas || DEFAULT_AREAS_PATH);
 
   const allErrors = [];
   if (!fs.existsSync(publicPath)) {
@@ -291,7 +334,7 @@ function main() {
     const previousPublicJson = prevPath && fs.existsSync(prevPath)
       ? JSON.parse(fs.readFileSync(prevPath, 'utf8').replace(/^\uFEFF/, ''))
       : null;
-    const res = validatePublicJsonV2(candidate, { asOfDate, previousPublicJson });
+    const res = validatePublicJsonV2(candidate, { asOfDate, previousPublicJson, areaIndex });
     allErrors.push(...res.errors);
   }
 
@@ -319,6 +362,9 @@ if (require.main === module) {
 
 module.exports = {
   SCHEMA_V2,
+  SMALL_HOUSEHOLDS,
+  buildAreaIndex,
+  loadAreaIndex,
   isMonthEligibleForRelease,
   validateRecordStrict,
   validateSuppressionStrict,

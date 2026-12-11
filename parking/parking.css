@@ -57,7 +57,8 @@ p { margin: 8px 0; }
 @media (hover: hover) { .village-shape.is-active:hover { fill: #f2c200; stroke: #1d1d1b; stroke-width: 2; } }
 .village-shape:focus { outline: none; stroke: var(--focus); stroke-width: 3; }
 .village-list { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 14px; }
-.village-list > .field { flex: 1 1 100%; }
+.village-list > .field { flex: 1 1 180px; }
+.map-frame[hidden] { display: none; }
 .form-panel h2 { margin-bottom: 6px; }
 .selected-village { font-size: 18px; font-weight: 700; }
 .privacy-note { margin: 14px 0 18px; padding: 12px 14px; border-left: 4px solid var(--yellow); background: var(--note); font-size: 14px; }
@@ -97,3 +98,4 @@ fieldset.field { border: 0; padding: 0; }
   .footer { display: grid; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; } }
+.map-frame #map-help { margin: 0; padding: 8px 12px 12px; }

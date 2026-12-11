@@ -7,7 +7,7 @@
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="theme-color" content="#f6f6f3">
   <title>違停通報後追蹤｜黃牌接力板</title>
-  <meta name="description" content="臺北市大安區、文山區試辦：以里為單位，匿名回報違停通報後的處理情況。這不是報案或交通違規檢舉管道。">
+  <meta name="description" content="全台村里試辦：以村里為單位，匿名回報違停通報後的處理情況。這不是報案或交通違規檢舉管道。">
   <link rel="icon" href="../icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./parking.css">
   <script src="./parking.js" defer></script>
@@ -26,16 +26,17 @@
 
   <main id="main" class="wrap">
     <section class="intro" aria-labelledby="page-title">
-      <p class="eyebrow">違停通報後追蹤板・臺北市大安區、文山區試辦</p>
+      <p class="eyebrow">違停通報後追蹤板・全台村里試辦</p>
       <h1 id="page-title">通報之後，現場有改善嗎？</h1>
-      <p>匿名記錄居民看到的通報與後續情況。公開內容以整個里彙整，不呈現門牌、座標或個別回報。</p>
+      <p>匿名記錄居民看到的通報與後續情況。公開內容以整個村里彙整（未滿 300 戶的村里併入同鄉鎮市區合計），不呈現門牌、座標或個別回報。</p>
     </section>
 
     <section class="urgent" aria-labelledby="urgent-title">
       <div class="urgent-mark" aria-hidden="true">110</div>
       <div>
         <h2 id="urgent-title">需要警方到場，先打 110</h2>
-        <p>本頁不是報案或交通違規檢舉入口，也不會派員處理。需要警方即時到場或有人身安全疑慮，請直接撥 110。正式交通違規檢舉請使用<a href="https://prsweb.tcpd.gov.tw/" target="_blank" rel="noopener noreferrer">臺北市政府警察局交通違規檢舉系統</a>。</p>
+        <p>本頁不是報案或交通違規檢舉入口，也不會派員處理。需要警方即時到場或有人身安全疑慮，請直接撥 110。</p>
+        <p id="police-link">正式交通違規檢舉請使用各縣市警察局的檢舉系統；選了縣市後這裡會顯示連結。</p>
       </div>
     </section>
 
@@ -43,22 +44,23 @@
       <div class="section-heading">
         <div>
           <p class="eyebrow">第一步</p>
-          <h2 id="map-title">選擇發生的里</h2>
+          <h2 id="map-title">選擇發生的村里</h2>
         </div>
-        <p id="map-status" class="status-text" aria-live="polite">載入里界資料中……</p>
+        <p id="map-status" class="status-text" aria-live="polite">載入村里資料中……</p>
       </div>
-      <p class="small-note">圖面只用來選里；送出的資料只有里代碼，不會傳送點擊座標。</p>
-      <div id="village-list" class="village-list" aria-label="里名清單"></div>
-      <div class="map-frame">
-        <svg id="village-map" viewBox="0 0 800 650" role="group" aria-label="大安區、文山區行政里界圖"></svg>
+      <p class="small-note">地圖只用來選村里；送出的資料只有村里代碼，不會傳送點擊座標。</p>
+      <div id="village-list" class="village-list" aria-label="選擇縣市、鄉鎮市區與村里"></div>
+      <div id="map-frame" class="map-frame" hidden>
+        <svg id="village-map" viewBox="0 0 800 650" role="group" aria-label="村里界圖"></svg>
+        <p id="map-help" class="small-note">黃色是開放中的村里；地圖只是輔助，用上面的選單比較快。</p>
       </div>
-      <p id="map-help" class="small-note">黃色是開放中的里；地圖只是輔助，用上面的選單比較快。</p>
     </section>
 
     <section id="report-section" class="panel form-panel" aria-labelledby="report-title" hidden>
       <p class="eyebrow">第二步・約 30 秒</p>
       <h2 id="report-title">回報你看到的情況</h2>
       <p id="selected-village" class="selected-village"></p>
+      <p id="small-village-note" class="small-note" aria-live="polite"></p>
       <p class="privacy-note"><strong>請勿填入個人或可辨識資訊。</strong>表單沒有照片、車牌、門牌、精確位置或自由文字欄位；回報不需要姓名或電話。</p>
       <form id="report-form">
         <label class="field">問題類型
@@ -146,14 +148,14 @@
         </div>
         <p id="public-updated" class="status-text"></p>
       </div>
-      <p class="small-note">只公開里級月份總量；至少 5 筆且分布在至少 3 個日期才列入，月份結束至少 30 天後才有資格公開。每個里每月只發布一次，不列日期、類型、時段或個別處理結果。這是居民回報摘要，不是違規認定或里別排名。</p>
+      <p class="small-note">只公開村里級月份總量；未滿 300 戶的村里不單獨列出，只併入同鄉鎮市區其他小村里的合計（至少 2 個村里、合計 300 戶以上才公開）。至少 5 筆且分布在至少 3 個日期才列入，月份結束至少 30 天後才有資格公開。每個單位每月只發布一次，不列日期、類型、時段或個別處理結果。選了縣市後只顯示該縣市。這是居民回報摘要，不是違規認定或里別排名。</p>
       <div id="public-records" class="record-list" aria-live="polite"><p class="empty">目前沒有符合公開門檻的資料。</p></div>
     </section>
 
     <details class="method panel">
       <summary>資料與方法</summary>
-      <p>里界取自內政部村里界圖；里名與戶數取自內政部戶政司 115 年 10 月村里戶數統計。戶數只用來確認每個公開單位夠大，不代表回報樣本數。</p>
-      <p>資料查詢日期：2026-12-03。<a href="https://data.gov.tw/dataset/7438" target="_blank" rel="noopener noreferrer">內政部村里界圖</a>、<a href="https://www.ris.gov.tw/" target="_blank" rel="noopener noreferrer">內政部戶政司人口統計資料</a>、<a href="https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=K0040012" target="_blank" rel="noopener noreferrer">道路交通管理處罰條例</a>、<a href="https://police.gov.taipei/" target="_blank" rel="noopener noreferrer">臺北市政府警察局</a>。</p>
+      <p>村里界取自內政部國土測繪中心村里界（2026 年 8 月版，經開源專案 pdmaptw 簡化，依政府資料開放授權條款使用）；村里名稱與戶數取自內政部戶政司 115 年 10 月村里戶數統計。戶數只用來確認每個公開單位夠大，不代表回報樣本數。</p>
+      <p>各縣市警察局檢舉連結依內政部警政署與花蓮縣警察局公布的連結表逐一確認。資料查詢日期：2026-12-11。<a href="https://data.gov.tw/dataset/7438" target="_blank" rel="noopener noreferrer">內政部村里界圖</a>、<a href="https://www.ris.gov.tw/" target="_blank" rel="noopener noreferrer">內政部戶政司人口統計資料</a>、<a href="https://github.com/plotdb/pdmaptw" target="_blank" rel="noopener noreferrer">pdmaptw</a>、<a href="https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=K0040012" target="_blank" rel="noopener noreferrer">道路交通管理處罰條例</a>。</p>
     </details>
   </main>
 

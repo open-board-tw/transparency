@@ -1,8 +1,10 @@
--- 違停通報後追蹤板：里級試辦（schemaVersion 2）。第一個試辦區：臺北市大安區、文山區（96 里）。
--- 資料表以 pk_ 開頭、里代碼用內政部 11 碼村里代碼，之後其他縣市的里可以直接加進 pk_villages 共用同一套表。
+-- 違停通報後追蹤板：全台村里試辦（schemaVersion 3）。範圍：全台 22 縣市、7,781 個村里（內政部 11 碼村里代碼）。
+-- 資料表以 pk_ 開頭；村里主檔另見 supabase/parking_villages_seed.sql（本檔之後執行）。
 -- 由資料庫擁有者在 Supabase SQL Editor 執行；本檔不會連線或修改資料庫。
 -- 前置條件：共用 reviewers 表與 public.is_reviewer() 已由黃牌收件匣 SQL 建立。
--- 本檔把所有里都建成停用；確定開放範圍後，再另外執行 supabase/parking_activate_pilot.sql。
+-- 所有村里預設停用；確定開放範圍後，再另外執行 supabase/parking_activate_pilot.sql。
+-- 公開規則：戶數 300 戶以上的村里單獨公開月總數；未滿 300 戶的村里照常收件，但只併入「同鄉鎮市區未滿 300 戶村里合計」公開
+--          （負責人 2026-12-11 決定），且合計至少要涵蓋 2 個村里、300 戶，否則不公開。
 -- 不收照片、車牌、門牌、精確座標、姓名、電話或自由文字。
 
 -- 1. 確保 pgcrypto 在託管 Supabase（extensions schema）與本機 PG（public schema）皆可解析
@@ -28,16 +30,19 @@ begin
 end;
 $$;
 
--- 3. 行政里主檔（內政部 11 碼村里代碼；戶數為內政部戶政司 115 年 10 月村里戶數，ODRP014）
---    重跑時只更新名稱與戶數，不覆寫 active。
+-- 3. 行政村里主檔（內政部 11 碼村里代碼；戶數為內政部戶政司 115 年 10 月村里戶數，ODRP014）
+--    資料由 supabase/parking_villages_seed.sql 匯入；重跑時只更新名稱與戶數，不覆寫 active。
+--    全台有 4 個村里不到 30 戶，所以戶數只要求不是負數；小村里的保護由第 10 節的公開規則處理。
 create table if not exists public.pk_villages (
   village_id text primary key check (village_id ~ '^[0-9]{11}$'),
   county text not null,
   town text not null,
   village text not null,
-  households int not null check (households >= 30),
+  households int not null,
   active boolean not null default false
 );
+alter table public.pk_villages drop constraint if exists pk_villages_households_check;
+alter table public.pk_villages add constraint pk_villages_households_check check (households >= 0);
 alter table public.pk_villages enable row level security;
 alter table public.pk_villages force row level security;
 revoke all on public.pk_villages from public, anon, authenticated;
@@ -45,106 +50,6 @@ grant select (village_id, county, town, village, active) on public.pk_villages t
 drop policy if exists pk_villages_read on public.pk_villages;
 create policy pk_villages_read on public.pk_villages
   for select to anon, authenticated using (true);
-
-insert into public.pk_villages (village_id, county, town, village, households, active) values
-  ('63000030001', '臺北市', '大安區', '德安里', 2317, false),
-  ('63000030002', '臺北市', '大安區', '仁慈里', 2063, false),
-  ('63000030003', '臺北市', '大安區', '和安里', 2564, false),
-  ('63000030004', '臺北市', '大安區', '民炤里', 3313, false),
-  ('63000030005', '臺北市', '大安區', '仁愛里', 2178, false),
-  ('63000030006', '臺北市', '大安區', '義村里', 2416, false),
-  ('63000030007', '臺北市', '大安區', '民輝里', 2851, false),
-  ('63000030008', '臺北市', '大安區', '昌隆里', 1279, false),
-  ('63000030009', '臺北市', '大安區', '誠安里', 1882, false),
-  ('63000030010', '臺北市', '大安區', '光武里', 3293, false),
-  ('63000030011', '臺北市', '大安區', '龍坡里', 2333, false),
-  ('63000030012', '臺北市', '大安區', '龍泉里', 2098, false),
-  ('63000030013', '臺北市', '大安區', '古風里', 1771, false),
-  ('63000030014', '臺北市', '大安區', '古莊里', 3426, false),
-  ('63000030015', '臺北市', '大安區', '龍安里', 3703, false),
-  ('63000030016', '臺北市', '大安區', '錦安里', 2417, false),
-  ('63000030017', '臺北市', '大安區', '福住里', 2421, false),
-  ('63000030018', '臺北市', '大安區', '永康里', 1488, false),
-  ('63000030019', '臺北市', '大安區', '光明里', 1522, false),
-  ('63000030020', '臺北市', '大安區', '錦泰里', 1472, false),
-  ('63000030021', '臺北市', '大安區', '錦華里', 2229, false),
-  ('63000030022', '臺北市', '大安區', '龍圖里', 2945, false),
-  ('63000030023', '臺北市', '大安區', '新龍里', 2584, false),
-  ('63000030026', '臺北市', '大安區', '龍陣里', 1403, false),
-  ('63000030027', '臺北市', '大安區', '龍雲里', 1863, false),
-  ('63000030028', '臺北市', '大安區', '龍生里', 2651, false),
-  ('63000030029', '臺北市', '大安區', '住安里', 2309, false),
-  ('63000030030', '臺北市', '大安區', '義安里', 2249, false),
-  ('63000030031', '臺北市', '大安區', '通化里', 2564, false),
-  ('63000030032', '臺北市', '大安區', '通安里', 2334, false),
-  ('63000030033', '臺北市', '大安區', '臨江里', 1825, false),
-  ('63000030034', '臺北市', '大安區', '法治里', 1871, false),
-  ('63000030035', '臺北市', '大安區', '全安里', 1796, false),
-  ('63000030036', '臺北市', '大安區', '群賢里', 2460, false),
-  ('63000030037', '臺北市', '大安區', '群英里', 2973, false),
-  ('63000030038', '臺北市', '大安區', '虎嘯里', 1714, false),
-  ('63000030039', '臺北市', '大安區', '臥龍里', 961, false),
-  ('63000030040', '臺北市', '大安區', '龍淵里', 3443, false),
-  ('63000030041', '臺北市', '大安區', '龍門里', 1563, false),
-  ('63000030043', '臺北市', '大安區', '大學里', 3581, false),
-  ('63000030044', '臺北市', '大安區', '芳和里', 2311, false),
-  ('63000030046', '臺北市', '大安區', '黎元里', 2108, false),
-  ('63000030047', '臺北市', '大安區', '黎孝里', 3049, false),
-  ('63000030048', '臺北市', '大安區', '黎和里', 2261, false),
-  ('63000030049', '臺北市', '大安區', '建安里', 2140, false),
-  ('63000030050', '臺北市', '大安區', '建倫里', 2384, false),
-  ('63000030051', '臺北市', '大安區', '敦安里', 2404, false),
-  ('63000030052', '臺北市', '大安區', '正聲里', 1822, false),
-  ('63000030053', '臺北市', '大安區', '敦煌里', 2385, false),
-  ('63000030054', '臺北市', '大安區', '華聲里', 1741, false),
-  ('63000030055', '臺北市', '大安區', '車層里', 2494, false),
-  ('63000030056', '臺北市', '大安區', '光信里', 2933, false),
-  ('63000030057', '臺北市', '大安區', '學府里', 854, false),
-  ('63000080001', '臺北市', '文山區', '景行里', 3699, false),
-  ('63000080002', '臺北市', '文山區', '景東里', 2988, false),
-  ('63000080003', '臺北市', '文山區', '景美里', 2135, false),
-  ('63000080004', '臺北市', '文山區', '景慶里', 2546, false),
-  ('63000080005', '臺北市', '文山區', '景仁里', 2724, false),
-  ('63000080006', '臺北市', '文山區', '景華里', 2242, false),
-  ('63000080007', '臺北市', '文山區', '萬有里', 2262, false),
-  ('63000080008', '臺北市', '文山區', '萬祥里', 1918, false),
-  ('63000080009', '臺北市', '文山區', '萬隆里', 2913, false),
-  ('63000080010', '臺北市', '文山區', '萬年里', 2245, false),
-  ('63000080011', '臺北市', '文山區', '萬和里', 1701, false),
-  ('63000080012', '臺北市', '文山區', '萬盛里', 2101, false),
-  ('63000080013', '臺北市', '文山區', '興豐里', 2108, false),
-  ('63000080014', '臺北市', '文山區', '興光里', 1834, false),
-  ('63000080015', '臺北市', '文山區', '興家里', 2933, false),
-  ('63000080016', '臺北市', '文山區', '興得里', 2670, false),
-  ('63000080017', '臺北市', '文山區', '興業里', 2112, false),
-  ('63000080018', '臺北市', '文山區', '興安里', 2886, false),
-  ('63000080019', '臺北市', '文山區', '興福里', 2134, false),
-  ('63000080020', '臺北市', '文山區', '興旺里', 3563, false),
-  ('63000080021', '臺北市', '文山區', '興泰里', 1833, false),
-  ('63000080022', '臺北市', '文山區', '興昌里', 2830, false),
-  ('63000080023', '臺北市', '文山區', '試院里', 2963, false),
-  ('63000080024', '臺北市', '文山區', '華興里', 3940, false),
-  ('63000080025', '臺北市', '文山區', '明義里', 2043, false),
-  ('63000080026', '臺北市', '文山區', '明興里', 2827, false),
-  ('63000080027', '臺北市', '文山區', '木柵里', 4305, false),
-  ('63000080028', '臺北市', '文山區', '木新里', 4852, false),
-  ('63000080029', '臺北市', '文山區', '順興里', 2899, false),
-  ('63000080030', '臺北市', '文山區', '樟林里', 3262, false),
-  ('63000080031', '臺北市', '文山區', '樟新里', 2333, false),
-  ('63000080032', '臺北市', '文山區', '樟腳里', 2110, false),
-  ('63000080033', '臺北市', '文山區', '萬芳里', 3281, false),
-  ('63000080034', '臺北市', '文山區', '博嘉里', 2333, false),
-  ('63000080035', '臺北市', '文山區', '萬興里', 3410, false),
-  ('63000080036', '臺北市', '文山區', '指南里', 1866, false),
-  ('63000080037', '臺北市', '文山區', '老泉里', 353, false),
-  ('63000080038', '臺北市', '文山區', '忠順里', 1793, false),
-  ('63000080039', '臺北市', '文山區', '萬美里', 2857, false),
-  ('63000080040', '臺北市', '文山區', '政大里', 3100, false),
-  ('63000080041', '臺北市', '文山區', '樟文里', 2385, false),
-  ('63000080042', '臺北市', '文山區', '興邦里', 2234, false),
-  ('63000080043', '臺北市', '文山區', '樟樹里', 1777, false)
-on conflict (village_id) do update
-  set county = excluded.county, town = excluded.town, village = excluded.village, households = excluded.households;
 
 -- 4. 居民回報收件匣
 create table if not exists public.pk_reports (
@@ -388,25 +293,42 @@ drop trigger if exists pk_stamp_review on public.pk_reports;
 create trigger pk_stamp_review before update on public.pk_reports
   for each row execute function public.pk_stamp_review();
 
--- 10. 保留現行 schemaVersion 2 契約：固定月份彙整，至少 5 筆且跨 3 個日期，結束至少 30 天後候選；僅輸出 (village_id, month, reports)。
+-- 10. 公開月總數（schemaVersion 3）：固定月份彙整，至少 5 筆且跨 3 個日期，月底後至少 30 天才成為候選；
+--     只輸出 (area_id, month, reports)。area_id：300 戶以上的村里用 11 碼村里代碼；
+--     未滿 300 戶的村里一律併入所屬鄉鎮市區的「小村里合計」，area_id 用 8 碼鄉鎮市區代碼，
+--     合計要至少涵蓋 2 個開放中的小村里、合計 300 戶以上才輸出（只有 1 個小村里的鄉鎮市區不公開，避免合計等於單一村里）。
+--     兩種 area 互不重疊，也不輸出鄉鎮市區全區總數，所以無法用相減推回單一小村里。
 drop view if exists public.pk_weekly_public;
 drop view if exists public.pk_monthly_public;
 create view public.pk_monthly_public as
+with small_groups as (
+  select left(v.village_id, 8) as area_id
+  from public.pk_villages v
+  where v.active and v.households < 300
+  group by left(v.village_id, 8)
+  having count(*) >= 2 and sum(v.households) >= 300
+), units as (
+  select v.village_id,
+         case when v.households < 300 then left(v.village_id, 8) else v.village_id end as area_id
+  from public.pk_villages v
+  where v.active
+    and (v.households >= 300 or left(v.village_id, 8) in (select g.area_id from small_groups g))
+)
 select
-  r.village_id,
+  u.area_id,
   date_trunc('month', r.seen_date::timestamp)::date as month,
   count(*)::integer as reports
 from public.pk_reports r
-join public.pk_villages b on b.village_id = r.village_id and b.active
+join units u on u.village_id = r.village_id
 where r.status = 'approved'
   and r.seen_date < date_trunc('month', ((now() at time zone 'Asia/Taipei')::date - 30))::date
-group by r.village_id, date_trunc('month', r.seen_date::timestamp)::date
+group by u.area_id, date_trunc('month', r.seen_date::timestamp)::date
 having count(*) >= 5 and count(distinct r.seen_date) >= 3;
 revoke all on public.pk_monthly_public from public, anon, authenticated;
 grant select on public.pk_monthly_public to service_role;
 
 -- 11. 資料保存政策（負責人 2026-12-02 核定）：試辦結束（停收）後 90 天，刪除個別回報、回訪與審核稽核紀錄，
---     只留下已公開在 parking/data/public.json 的里級月總數。由資料庫擁有者在 SQL Editor 執行
+--     只留下已公開在 parking/data/public.json 的月總數。由資料庫擁有者在 SQL Editor 執行
 --     supabase/parking_purge_after_pilot.sql；網站訪客、審核者與匯出用金鑰都不能呼叫。
 create or replace function public.pk_purge_pilot_rows(p_pilot_end date)
 returns table (deleted_followups bigint, deleted_audit_rows bigint, deleted_reports bigint)
