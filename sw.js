@@ -1,6 +1,6 @@
 // Yellow Card Ledger Service Worker (v25.0)
 // Network-first for live data endpoints; cache-first with background refresh for static shell.
-const CACHE_NAME = 'yc-ledger-v25-0';
+const CACHE_NAME = 'yc-ledger-v25-1';
 const STATIC_ASSETS = [
   './',
   './index.html',

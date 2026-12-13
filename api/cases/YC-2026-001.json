@@ -1,6 +1,6 @@
 {
   "schema": "yc-api-case-v1",
-  "version": "25.0.0",
+  "version": "25.1.0",
   "disclaimer": "本端點僅提供單案去個資公開紀錄，不代表主管機關違法或裁罰認定。",
   "sha256": "c24fb3ea0dc3c7babf62b2487d5fef8e2fbb369c3259e49b9b57c175f07cf8d9",
   "record": {

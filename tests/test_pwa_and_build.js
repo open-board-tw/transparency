@@ -109,7 +109,7 @@ test('P08', 'v2.0 zero external JS scripts in index.html & SW cache version yc-l
   const indexHtml = fs.readFileSync(path.join(repoRoot, 'index.html'), 'utf8');
   assert(!/<script[^>]+src=["']https?:\/\//i.test(indexHtml), 'index.html still has external script tag');
   const swCode = fs.readFileSync(path.join(repoRoot, 'sw.js'), 'utf8');
-  assert(swCode.includes("yc-ledger-v25-0"), 'sw.js cache name must be yc-ledger-v25-0');
+  assert(swCode.includes("yc-ledger-v25-1"), 'sw.js cache name must be yc-ledger-v25-1');
 });
 
 
@@ -161,7 +161,7 @@ test('P15', 'v4.0 SHA256SUMS.txt covers feed.xml & scripts/generate_feed.js and 
   assert(sums.includes('  feed.xml'));
   assert(sums.includes('  scripts/generate_feed.js'));
   const sw = fs.readFileSync(path.join(repoRoot, 'sw.js'), 'utf8');
-  assert(sw.includes('yc-ledger-v25-0'));
+  assert(sw.includes('yc-ledger-v25-1'));
 });
 
 
@@ -230,7 +230,7 @@ test('P24', 'v6.0 SHA256SUMS.txt covers robots.txt, sitemap.xml & scripts/genera
 
 test('P25', 'v6.0 Service Worker cache version updated to yc-ledger-v25-0', () => {
   const sw = fs.readFileSync(path.join(repoRoot, 'sw.js'), 'utf8');
-  assert(sw.includes('yc-ledger-v25-0'));
+  assert(sw.includes('yc-ledger-v25-1'));
 });
 
 
@@ -250,7 +250,7 @@ test('P27', 'v7.0 sw.js applies Network-First to public_ledger.json, api/summary
   const sw = fs.readFileSync(path.join(repoRoot, 'sw.js'), 'utf8');
   assert(sw.includes('api/summary.json'));
   assert(sw.includes('feed.xml'));
-  assert(sw.includes('yc-ledger-v25-0'));
+  assert(sw.includes('yc-ledger-v25-1'));
 });
 
 test('P28', 'v7.0 index.html enforces strict Content-Security-Policy with object-src none', () => {
@@ -261,7 +261,7 @@ test('P28', 'v7.0 index.html enforces strict Content-Security-Policy with object
 
 test('P29', 'v7.0 package.json version updated to 7.0.0', () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(repoRoot, 'package.json'), 'utf8'));
-  assert.strictEqual(pkg.version, '25.0.0');
+  assert.strictEqual(pkg.version, '25.1.0');
 });
 
 
@@ -298,7 +298,7 @@ test('P34', 'v8.0 SHA256SUMS.txt covers DATA_DICTIONARY.md & scripts/benchmark_s
 
 test('P35', 'v8.0 Service Worker cache version updated to yc-ledger-v25-0', () => {
   const sw = fs.readFileSync(path.join(repoRoot, 'sw.js'), 'utf8');
-  assert(sw.includes('yc-ledger-v25-0'));
+  assert(sw.includes('yc-ledger-v25-1'));
 });
 
 
@@ -336,7 +336,7 @@ test('P40', 'v9.0 SHA256SUMS.txt covers public_ledger.ndjson, export_ndjson.js &
 
 test('P41', 'v9.0 Service Worker cache version updated to yc-ledger-v25-0', () => {
   const sw = fs.readFileSync(path.join(repoRoot, 'sw.js'), 'utf8');
-  assert(sw.includes('yc-ledger-v25-0'));
+  assert(sw.includes('yc-ledger-v25-1'));
 });
 
 
@@ -373,7 +373,7 @@ test('P46', 'v10.0 SHA256SUMS.txt covers normalize_ledger.js & audit_html_securi
 
 test('P47', 'v10.0 Service Worker cache version updated to yc-ledger-v25-0', () => {
   const sw = fs.readFileSync(path.join(repoRoot, 'sw.js'), 'utf8');
-  assert(sw.includes('yc-ledger-v25-0'));
+  assert(sw.includes('yc-ledger-v25-1'));
 });
 
 
@@ -389,7 +389,7 @@ test('P49', 'v10.8 scripts/repo_metrics.js reports modularSrc=true and zeroExter
 
 test('P50', 'v11.0 Service Worker cache version updated to yc-ledger-v25-0', () => {
   const sw = fs.readFileSync(path.join(repoRoot, 'sw.js'), 'utf8');
-  assert(sw.includes('yc-ledger-v25-0'));
+  assert(sw.includes('yc-ledger-v25-1'));
 });
 
 
@@ -402,7 +402,7 @@ test('P51', 'v12.0 README.en.md exists for international civic-tech researchers 
 
 test('P52', 'v12.0 HEALTH_REPORT.md exists and reports PASS zero-PII audit & SHA-256 fingerprint', () => {
   const hr = fs.readFileSync(path.join(repoRoot, 'HEALTH_REPORT.md'), 'utf8');
-  assert(hr.includes('v25.0.0'));
+  assert(hr.includes('v25.1.0'));
   assert(hr.includes('PASS'));
   assert(/[0-9a-f]{64}/.test(hr));
 });
@@ -426,7 +426,7 @@ test('P55', 'v12.0 SHA256SUMS.txt covers README.en.md, HEALTH_REPORT.md & genera
 
 test('P56', 'v12.0 Service Worker cache version updated to yc-ledger-v25-0', () => {
   const sw = fs.readFileSync(path.join(repoRoot, 'sw.js'), 'utf8');
-  assert(sw.includes('yc-ledger-v25-0'));
+  assert(sw.includes('yc-ledger-v25-1'));
 });
 
 
@@ -463,12 +463,12 @@ test('P60', 'v13.0 SHA256SUMS.txt covers schema/public_ledger.schema.json & CHAN
 
 test('P61', 'v13.0 Service Worker cache version updated to yc-ledger-v25-0', () => {
   const sw = fs.readFileSync(path.join(repoRoot, 'sw.js'), 'utf8');
-  assert(sw.includes('yc-ledger-v25-0'));
+  assert(sw.includes('yc-ledger-v25-1'));
 });
 
 test('P62', 'v13.0 HEALTH_REPORT.md reflects version 13.0.0 and zero-PII PASS', () => {
   const hr = fs.readFileSync(path.join(repoRoot, 'HEALTH_REPORT.md'), 'utf8');
-  assert(hr.includes('v25.0.0') && hr.includes('PASS'));
+  assert(hr.includes('v25.1.0') && hr.includes('PASS'));
 });
 
 
@@ -503,7 +503,7 @@ test('P66', 'v14.0 SHA256SUMS.txt covers scripts/migrate_ledger.js', () => {
 
 test('P67', 'v14.0 Service Worker cache version updated to yc-ledger-v25-0', () => {
   const sw = fs.readFileSync(path.join(repoRoot, 'sw.js'), 'utf8');
-  assert(sw.includes('yc-ledger-v25-0'));
+  assert(sw.includes('yc-ledger-v25-1'));
 });
 
 test('P68', 'v14.0 CHANGELOG.md records v14.0 release', () => {
@@ -544,7 +544,7 @@ test('P72', 'v15.0 SHA256SUMS.txt covers snapshots/index.json & scripts/snapshot
 
 test('P73', 'v15.0 Service Worker cache version updated to yc-ledger-v25-0', () => {
   const sw = fs.readFileSync(path.join(repoRoot, 'sw.js'), 'utf8');
-  assert(sw.includes('yc-ledger-v25-0'));
+  assert(sw.includes('yc-ledger-v25-1'));
 });
 
 test('P74', 'v15.0 CHANGELOG.md records v15.0 milestone', () => {
@@ -618,14 +618,14 @@ test('P80', 'v16.0 sync-ledger.yml enforces fuzz security, HTML audit, snapshot 
 
 test('P81', 'v16.0 package.json is version 16.0.0 and exposes modular:build & snapshot:verify', () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(repoRoot, 'package.json'), 'utf8'));
-  assert.strictEqual(pkg.version, '25.0.0');
+  assert.strictEqual(pkg.version, '25.1.0');
   assert(pkg.scripts['modular:build']);
   assert(pkg.scripts['snapshot:verify']);
 });
 
 test('P82', 'v16.0 Service Worker cache version updated to yc-ledger-v25-0 and CHANGELOG records v16.0.0', () => {
   const sw = fs.readFileSync(path.join(repoRoot, 'sw.js'), 'utf8');
-  assert(sw.includes('yc-ledger-v25-0'));
+  assert(sw.includes('yc-ledger-v25-1'));
   const cl = fs.readFileSync(path.join(repoRoot, 'CHANGELOG.md'), 'utf8');
   assert(cl.includes('v25.0.0'));
 });
@@ -669,7 +669,7 @@ test('P84', 'v17.0 deepened audit_html_security.js checks CSP directives, eval, 
 
 test('P85', 'v17.0 package.json is version 17.0.0 and exposes snapshot:diff', () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(repoRoot, 'package.json'), 'utf8'));
-  assert.strictEqual(pkg.version, '25.0.0');
+  assert.strictEqual(pkg.version, '25.1.0');
   assert(pkg.scripts['snapshot:diff']);
 });
 
@@ -682,7 +682,7 @@ test('P86', 'v17.0 SHA256SUMS.txt covers scripts/diff_snapshots.js (34 release f
 
 test('P87', 'v17.0 Service Worker cache version updated to yc-ledger-v25-0', () => {
   const sw = fs.readFileSync(path.join(repoRoot, 'sw.js'), 'utf8');
-  assert(sw.includes('yc-ledger-v25-0'));
+  assert(sw.includes('yc-ledger-v25-1'));
 });
 
 test('P88', 'v17.0 CHANGELOG.md records v17.0.0 milestone', () => {
@@ -693,7 +693,7 @@ test('P88', 'v17.0 CHANGELOG.md records v17.0.0 milestone', () => {
 
 test('P89', 'v18.0 api/summary.json reflects dynamic version 18.0.0, all 7 endpoints & caseEndpoints map', () => {
   const summary = JSON.parse(fs.readFileSync(path.join(repoRoot, 'api', 'summary.json'), 'utf8'));
-  assert.strictEqual(summary.version, '25.0.0');
+  assert.strictEqual(summary.version, '25.1.0');
   for (const k of ['ledger', 'ndjson', 'atomFeed', 'schema', 'snapshots', 'healthReport', 'checksums']) {
     assert(summary.endpoints && summary.endpoints[k], `Missing endpoint ${k}`);
   }
@@ -737,7 +737,7 @@ test('P92', 'v18.0 tests/e2e_chromium_test.py includes E2E-09 & E2E-10 and passe
 
 test('P93', 'v18.0 Service Worker cache version updated to yc-ledger-v25-0', () => {
   const sw = fs.readFileSync(path.join(repoRoot, 'sw.js'), 'utf8');
-  assert(sw.includes('yc-ledger-v25-0'));
+  assert(sw.includes('yc-ledger-v25-1'));
 });
 
 test('P94', 'v18.0 CHANGELOG.md records v18.0.0 milestone', () => {
@@ -763,18 +763,18 @@ test('P96', 'v19.0 sw.js applies Network-First to ndjson, snapshots/index.json &
 
 test('P97', 'v19.0 package.json is version 19.0.0 with zero dependencies', () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(repoRoot, 'package.json'), 'utf8'));
-  assert.strictEqual(pkg.version, '25.0.0');
+  assert.strictEqual(pkg.version, '25.1.0');
   assert.strictEqual(Object.keys(pkg.dependencies || {}).length, 0);
 });
 
 test('P98', 'v19.0 Service Worker cache version updated to yc-ledger-v25-0', () => {
   const sw = fs.readFileSync(path.join(repoRoot, 'sw.js'), 'utf8');
-  assert(sw.includes('yc-ledger-v25-0'));
+  assert(sw.includes('yc-ledger-v25-1'));
 });
 
 test('P99', 'v19.0 HEALTH_REPORT.md reflects version 19.0.0 and zero-PII PASS', () => {
   const hr = fs.readFileSync(path.join(repoRoot, 'HEALTH_REPORT.md'), 'utf8');
-  assert(hr.includes('v25.0.0') && hr.includes('PASS'));
+  assert(hr.includes('v25.1.0') && hr.includes('PASS'));
 });
 
 test('P100', 'v19.0 CHANGELOG.md records v19.0.0 milestone', () => {
@@ -805,13 +805,13 @@ test('P103', 'v20.0 Atom feed.xml includes domain <category> and per-case applic
 
 test('P104', 'v20.0 package.json is version 20.0.0 with zero runtime dependencies', () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(repoRoot, 'package.json'), 'utf8'));
-  assert.strictEqual(pkg.version, '25.0.0');
+  assert.strictEqual(pkg.version, '25.1.0');
   assert.strictEqual(Object.keys(pkg.dependencies || {}).length, 0);
 });
 
 test('P105', 'v20.0 Service Worker cache version updated to yc-ledger-v25-0', () => {
   const sw = fs.readFileSync(path.join(repoRoot, 'sw.js'), 'utf8');
-  assert(sw.includes('yc-ledger-v25-0'));
+  assert(sw.includes('yc-ledger-v25-1'));
 });
 
 test('P106', 'v20.0 CHANGELOG.md records v20.0.0 milestone', () => {
@@ -854,13 +854,13 @@ test('P109', 'v21.0 README.md and README.en.md are aligned with v21.0 and comple
 
 test('P110', 'v21.0 package.json is version 21.0.0 with zero runtime dependencies', () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(repoRoot, 'package.json'), 'utf8'));
-  assert.strictEqual(pkg.version, '25.0.0');
+  assert.strictEqual(pkg.version, '25.1.0');
   assert.strictEqual(Object.keys(pkg.dependencies || {}).length, 0);
 });
 
 test('P111', 'v21.0 Service Worker cache version updated to yc-ledger-v25-0', () => {
   const sw = fs.readFileSync(path.join(repoRoot, 'sw.js'), 'utf8');
-  assert(sw.includes('yc-ledger-v25-0'));
+  assert(sw.includes('yc-ledger-v25-1'));
 });
 
 test('P112', 'v21.0 CHANGELOG.md records v21.0.0 milestone', () => {
@@ -947,15 +947,15 @@ test('P115', 'v22.0 preflight_deploy.js catches stale per-case sha256, summary v
 
 test('P116', 'v22.0 package.json is version 22.0.0 with zero runtime dependencies', () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(repoRoot, 'package.json'), 'utf8'));
-  assert.strictEqual(pkg.version, '25.0.0');
+  assert.strictEqual(pkg.version, '25.1.0');
   assert.strictEqual(Object.keys(pkg.dependencies || {}).length, 0);
 });
 
 test('P117', 'v22.0 Service Worker cache version updated to yc-ledger-v25-0 and HEALTH_REPORT reflects v22.0.0', () => {
   const sw = fs.readFileSync(path.join(repoRoot, 'sw.js'), 'utf8');
   const hr = fs.readFileSync(path.join(repoRoot, 'HEALTH_REPORT.md'), 'utf8');
-  assert(sw.includes('yc-ledger-v25-0'));
-  assert(hr.includes('v25.0.0') && hr.includes('PASS'));
+  assert(sw.includes('yc-ledger-v25-1'));
+  assert(hr.includes('v25.1.0') && hr.includes('PASS'));
 });
 
 test('P118', 'v22.0 CHANGELOG.md records v22.0.0 and e2e_chromium_test.py includes E2E-11', () => {
@@ -1015,15 +1015,15 @@ test('P121', 'v23.0 ci-test.yml and release.yml enforce npm run snapshot:guard a
 
 test('P122', 'v23.0 package.json is version 23.0.0 with zero runtime dependencies', () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(repoRoot, 'package.json'), 'utf8'));
-  assert.strictEqual(pkg.version, '25.0.0');
+  assert.strictEqual(pkg.version, '25.1.0');
   assert.strictEqual(Object.keys(pkg.dependencies || {}).length, 0);
 });
 
 test('P123', 'v23.0 Service Worker cache version updated to yc-ledger-v25-0 and HEALTH_REPORT reflects v23.0.0', () => {
   const sw = fs.readFileSync(path.join(repoRoot, 'sw.js'), 'utf8');
   const hr = fs.readFileSync(path.join(repoRoot, 'HEALTH_REPORT.md'), 'utf8');
-  assert(sw.includes('yc-ledger-v25-0'));
-  assert(hr.includes('v25.0.0') && hr.includes('PASS'));
+  assert(sw.includes('yc-ledger-v25-1'));
+  assert(hr.includes('v25.1.0') && hr.includes('PASS'));
 });
 
 test('P124', 'v23.0 CHANGELOG.md records v23.0.0 and e2e_chromium_test.py includes E2E-12', () => {
@@ -1050,15 +1050,15 @@ test('P126', 'v24.0 generate_seo_files.js sanitizeSiteBase strips CRLF injection
 
 test('P127', 'v24.0 package.json is version 24.0.0 with zero runtime dependencies', () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(repoRoot, 'package.json'), 'utf8'));
-  assert.strictEqual(pkg.version, '25.0.0');
+  assert.strictEqual(pkg.version, '25.1.0');
   assert.strictEqual(Object.keys(pkg.dependencies || {}).length, 0);
 });
 
 test('P128', 'v24.0 Service Worker cache version updated to yc-ledger-v25-0 and HEALTH_REPORT reflects v24.0.0', () => {
   const sw = fs.readFileSync(path.join(repoRoot, 'sw.js'), 'utf8');
   const hr = fs.readFileSync(path.join(repoRoot, 'HEALTH_REPORT.md'), 'utf8');
-  assert(sw.includes('yc-ledger-v25-0'));
-  assert(hr.includes('v25.0.0') && hr.includes('PASS'));
+  assert(sw.includes('yc-ledger-v25-1'));
+  assert(hr.includes('v25.1.0') && hr.includes('PASS'));
 });
 
 test('P129', 'v24.0 CHANGELOG.md records v24.0.0 and README files reflect v24.0', () => {
@@ -1107,15 +1107,15 @@ test('P133', 'v25.0 generate_feed.js sanitizeFeedBase neutralizes CRLF & non-htt
 
 test('P134', 'v25.0 package.json is version 25.0.0 with zero runtime dependencies', () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(repoRoot, 'package.json'), 'utf8'));
-  assert.strictEqual(pkg.version, '25.0.0');
+  assert.strictEqual(pkg.version, '25.1.0');
   assert.strictEqual(Object.keys(pkg.dependencies || {}).length, 0);
 });
 
 test('P135', 'v25.0 Service Worker cache version updated to yc-ledger-v25-0 and HEALTH_REPORT reflects v25.0.0', () => {
   const sw = fs.readFileSync(path.join(repoRoot, 'sw.js'), 'utf8');
   const hr = fs.readFileSync(path.join(repoRoot, 'HEALTH_REPORT.md'), 'utf8');
-  assert(sw.includes('yc-ledger-v25-0'));
-  assert(hr.includes('v25.0.0') && hr.includes('PASS'));
+  assert(sw.includes('yc-ledger-v25-1'));
+  assert(hr.includes('v25.1.0') && hr.includes('PASS'));
 });
 
 test('P136', 'v25.0 CHANGELOG.md records v25.0.0, e2e_chromium_test.py includes E2E-14 & ci-test.yml reflects 14 checks', () => {

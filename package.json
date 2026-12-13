@@ -1,6 +1,6 @@
 {
   "name": "yellow-card-civic-relay-ledger",
-  "version": "25.0.0",
+  "version": "25.1.0",
   "private": true,
   "description": "黃牌接力板｜台灣民間獨立公民監督與行政勸導公開檔案庫（零後端、零外部 JS）",
   "license": "MIT",

@@ -1,5 +1,11 @@
 # 版本演進紀錄（CHANGELOG）
 
+## v25.1.0（2026-12-12）
+- **版本與快取同步升級（25.0.0 → 25.1.0）**：`package.json`、`api/summary.json` 與 `api/cases/YC-2026-001.json` 版本號同步升至 `25.1.0`；`sw.js` 快取名稱（`CACHE_NAME`）更新為 `yc-ledger-v25-1`，並同步更新 `tests/test_pwa_and_build.js` 相關版本斷言與 `HEALTH_REPORT.md`。
+- **違停追蹤板回訪表單**：WO-1030 原本要做的修正（抽出 `connectFollowForm()`、未設定資料庫時提前提示）已由 PR #8 的 v4.1 提交併入 `parking/parking.js`，本版不再改動該檔。
+- **雜湊清單**：同步重算 `SHA256SUMS.txt`。
+- **文件**：`docs/PARKING_PILOT.md` 補上臺北市違停受理與拖吊流程查證結果（WO-1032）。
+
 ## 違停通報後追蹤板：擴大為全台村里（未啟用，2026-12-11）
 - **範圍**：全台 22 縣市、368 個鄉鎮市區、7,781 個村里（負責人 2026-12-11 決定）。村里主檔改由 `supabase/parking_villages_seed.sql` 匯入，全部預設停用；`parking_activate_pilot.sql` 改為全台開放。戶數只要求不是負數（全台有 4 個村里不到 30 戶）。
 - **未滿 300 戶的村里**：照常收件，公開時只併入同鄉鎮市區的「小村里合計」（8 碼代碼），且至少 2 個村里、合計 300 戶以上才公開；不輸出鄉鎮市區全區總數，無法相減推回單一村里。公開檔改為 schemaVersion 3，欄位 `village_id` 改名 `area_id`，匯出前檢查以 `parking/data/areas.json` 核對代碼。
