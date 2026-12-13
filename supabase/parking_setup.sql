@@ -1,10 +1,12 @@
--- 違停通報後追蹤板：全台村里試辦（schemaVersion 3）。範圍：全台 22 縣市、7,781 個村里（內政部 11 碼村里代碼）。
+-- 違停通報後追蹤板：全台 22 縣市・7,781 村里全面開放（schemaVersion 3 + v4 持續追蹤與鄰居共振動態）。範圍：全台 22 縣市、7,781 個村里（內政部 11 碼村里代碼）。
 -- 資料表以 pk_ 開頭；村里主檔另見 supabase/parking_villages_seed.sql（本檔之後執行）。
 -- 由資料庫擁有者在 Supabase SQL Editor 執行；本檔不會連線或修改資料庫。
 -- 前置條件：共用 reviewers 表與 public.is_reviewer() 已由黃牌收件匣 SQL 建立。
--- 所有村里預設停用；確定開放範圍後，再另外執行 supabase/parking_activate_pilot.sql。
+-- 全台 7,781 個村里預設全面啟用（active = true），無需試辦先行；若特定村里因維護須暫停收件，可由管理者手動設為 active = false。
 -- 公開規則：戶數 300 戶以上的村里單獨公開月總數；未滿 300 戶的村里照常收件，但只併入「同鄉鎮市區未滿 300 戶村里合計」公開
 --          （負責人 2026-12-11 決定），且合計至少要涵蓋 2 個村里、300 戶，否則不公開。
+--          村里近期動態燈號（pk_village_pulse）僅輸出粗粒度區間（emerging/active/persistent），不輸出精確筆數或日期，
+--          且強制至少 2 個不同來源與跨 2 個日期才亮燈，避免單一事件或差值反推。
 -- 不收照片、車牌、門牌、精確座標、姓名、電話或自由文字。
 
 -- 1. 確保 pgcrypto 在託管 Supabase（extensions schema）與本機 PG（public schema）皆可解析
@@ -39,7 +41,7 @@ create table if not exists public.pk_villages (
   town text not null,
   village text not null,
   households int not null,
-  active boolean not null default false
+  active boolean not null default true
 );
 alter table public.pk_villages drop constraint if exists pk_villages_households_check;
 alter table public.pk_villages add constraint pk_villages_households_check check (households >= 0);
@@ -119,25 +121,30 @@ alter table public.pk_review_audit_log force row level security;
 revoke all on public.pk_review_audit_log from public, anon, authenticated;
 grant select on public.pk_review_audit_log to service_role;
 
--- 6. 回訪紀錄表與審核檢視
+-- 6. 持續追蹤回訪紀錄表與審核檢視（v4：每案支援第 5–90 天最多 4 輪追蹤，每輪間隔至少 7 天）
 create table if not exists public.pk_followups (
   id bigint generated always as identity primary key,
   created_at timestamptz not null default now(),
-  report_id uuid not null unique references public.pk_reports (id),
+  report_id uuid not null references public.pk_reports (id),
+  round_no int not null default 1 check (round_no between 1 and 4),
   state text not null check (state in ('still_there', 'sometimes', 'gone')),
-  client_fp text
+  client_fp text,
+  unique (report_id, round_no)
 );
+alter table public.pk_followups drop constraint if exists pk_followups_report_id_key;
+alter table public.pk_followups add column if not exists round_no int not null default 1;
+create index if not exists pk_followups_report_created_idx on public.pk_followups (report_id, created_at desc);
 alter table public.pk_followups enable row level security;
 alter table public.pk_followups force row level security;
 revoke all on public.pk_followups from public, anon, authenticated;
-grant select (id, created_at, report_id, state) on public.pk_followups to authenticated;
+grant select (id, created_at, report_id, round_no, state) on public.pk_followups to authenticated;
 drop policy if exists pk_followup_reviewer_read on public.pk_followups;
 create policy pk_followup_reviewer_read on public.pk_followups
   for select to authenticated using (public.is_reviewer());
 
 create or replace view public.pk_followups_review
 with (security_invoker = true) as
-select id, created_at, report_id, state
+select id, created_at, report_id, round_no, state
 from public.pk_followups;
 revoke all on public.pk_followups_review from public, anon, authenticated;
 grant select on public.pk_followups_review to authenticated;
@@ -169,9 +176,9 @@ end;
 $$;
 revoke all on function public.pk_compute_client_fp(text, date) from public, anon, authenticated;
 
--- 8. 匿名回訪函式：加交易級 advisory lock、僅限 approved、單一化錯誤訊息
+-- 8. 匿名持續追蹤回訪函式：支援第 5–90 天最多 4 輪（每輪間隔 >= 7 天）、加交易級 advisory lock、僅限 approved
 create or replace function public.pk_submit_followup(p_track_code text, p_state text)
-returns void
+returns jsonb
 language plpgsql
 security definer
 set search_path = public, extensions
@@ -181,6 +188,9 @@ declare
   v_fp text;
   v_today date := (now() at time zone 'Asia/Taipei')::date;
   v_count int;
+  v_prev_count int;
+  v_last_at timestamptz;
+  v_next_round int;
 begin
   if coalesce(p_track_code, '') !~ '^[A-Za-z0-9_-]{43}$' then
     raise exception 'invalid_submission: 無法受理此回訪，請確認資料與回訪期限' using errcode = '22023';
@@ -206,20 +216,235 @@ begin
       and status = 'approved';
   if not found
      or now() < v_report.created_at + interval '5 days'
-     or now() > v_report.created_at + interval '60 days'
-     or exists (select 1 from public.pk_followups f where f.report_id = v_report.id)
+     or now() > v_report.created_at + interval '90 days'
   then
     raise exception 'invalid_submission: 無法受理此回訪，請確認資料與回訪期限' using errcode = '22023';
   end if;
 
-  insert into public.pk_followups (report_id, state, client_fp)
-  values (v_report.id, p_state, v_fp);
+  perform pg_advisory_xact_lock(hashtext('pk-followup-report:' || v_report.id::text));
+  select count(*), max(created_at) into v_prev_count, v_last_at
+    from public.pk_followups
+    where report_id = v_report.id;
+
+  if v_prev_count >= 4 then
+    raise exception 'invalid_submission: 此案件已完成 4 次追蹤回訪' using errcode = '22023';
+  end if;
+  if v_last_at is not null and now() < v_last_at + interval '7 days' then
+    raise exception 'invalid_submission: 距離上次追蹤未滿 7 天，請稍後再回訪' using errcode = '22023';
+  end if;
+
+  v_next_round := v_prev_count + 1;
+  insert into public.pk_followups (report_id, round_no, state, client_fp)
+  values (v_report.id, v_next_round, p_state, v_fp);
+
+  return jsonb_build_object(
+    'round_no', v_next_round,
+    'max_rounds', 4,
+    'state', p_state
+  );
 exception when unique_violation then
   raise exception 'invalid_submission: 無法受理此回訪，請確認資料與回訪期限' using errcode = '22023';
 end;
 $$;
 revoke all on function public.pk_submit_followup(text, text) from public;
 grant execute on function public.pk_submit_followup(text, text) to anon, authenticated;
+
+-- 8b. 村里近期動態燈號（pk_village_pulse）：讓鄰居彼此知道「最近有這件事在發生」，同時守住零個資與防反推紅線
+--     規則：
+--       1) 僅涵蓋 300 戶以上村里，或同鄉鎮市區 >=2 個未滿 300 戶且合計 >=300 戶之小村里合計。
+--       2) 僅計算近 30 天（seen_date >= today - 30）已審核（approved）案件，且必須 >=2 個不同來源指紋並跨 >=2 個日期才亮燈。
+--       3) 絕不輸出精確筆數，只輸出粗粒度燈號：emerging（2-4 筆）、active（5-9 筆）、persistent（10+ 筆）。
+--       4) top_issue 僅在 >=5 筆且單一類型過半時顯示；followup_trend 僅在近 90 天累積 >=3 筆回訪時顯示。
+create or replace function public.pk_village_pulse(p_town_id text)
+returns table (
+  area_id text,
+  pulse_tier text,
+  top_issue text,
+  followup_trend text
+)
+language plpgsql
+security definer
+set search_path = public, extensions
+as $$
+declare
+  v_today date := (now() at time zone 'Asia/Taipei')::date;
+begin
+  if coalesce(p_town_id, '') !~ '^[0-9]{8}$' then
+    return;
+  end if;
+
+  return query
+  with small_groups as (
+    select left(v.village_id, 8) as grp_area_id
+    from public.pk_villages v
+    where v.active and v.households < 300 and left(v.village_id, 8) = p_town_id
+    group by left(v.village_id, 8)
+    having count(*) >= 2 and sum(v.households) >= 300
+  ), units as (
+    select v.village_id,
+           case when v.households < 300 then left(v.village_id, 8) else v.village_id end as unit_area_id
+    from public.pk_villages v
+    where v.active
+      and left(v.village_id, 8) = p_town_id
+      and (v.households >= 300 or left(v.village_id, 8) in (select g.grp_area_id from small_groups g))
+  ), recent_reports as (
+    select
+      u.unit_area_id,
+      r.id,
+      r.issue,
+      r.seen_date,
+      coalesce(r.client_fp, r.id::text) as src_key
+    from public.pk_reports r
+    join units u on u.village_id = r.village_id
+    where r.status = 'approved'
+      and r.seen_date >= v_today - 30
+  ), agg as (
+    select
+      rr.unit_area_id,
+      count(*)::int as cnt,
+      count(distinct rr.seen_date)::int as distinct_dates,
+      count(distinct rr.src_key)::int as distinct_sources,
+      count(*) filter (where rr.issue = 'red_line')::int as c_red,
+      count(*) filter (where rr.issue = 'home_object')::int as c_home,
+      count(*) filter (where rr.issue = 'space_hogging')::int as c_space,
+      count(*) filter (where rr.issue = 'other_obstruction')::int as c_other
+    from recent_reports rr
+    group by rr.unit_area_id
+    having count(*) >= 2 and count(distinct rr.seen_date) >= 2 and count(distinct rr.src_key) >= 2
+  ), latest_fu as (
+    select distinct on (f.report_id)
+      u.unit_area_id,
+      f.state
+    from public.pk_followups f
+    join public.pk_reports r on r.id = f.report_id
+    join units u on u.village_id = r.village_id
+    where r.status = 'approved'
+      and f.created_at >= now() - interval '90 days'
+    order by f.report_id, f.round_no desc, f.created_at desc
+  ), fu_agg as (
+    select
+      lf.unit_area_id,
+      count(*)::int as fu_cnt,
+      count(*) filter (where lf.state = 'still_there')::int as fu_still,
+      count(*) filter (where lf.state = 'gone')::int as fu_gone
+    from latest_fu lf
+    group by lf.unit_area_id
+  )
+  select
+    a.unit_area_id as area_id,
+    case
+      when a.cnt >= 10 then 'persistent'
+      when a.cnt >= 5 then 'active'
+      else 'emerging'
+    end as pulse_tier,
+    case
+      when a.cnt < 5 then null
+      when a.c_red * 2 >= a.cnt then 'red_line'
+      when a.c_home * 2 >= a.cnt then 'home_object'
+      when a.c_space * 2 >= a.cnt then 'space_hogging'
+      when a.c_other * 2 >= a.cnt then 'other_obstruction'
+      else null
+    end as top_issue,
+    case
+      when coalesce(fa.fu_cnt, 0) < 3 then 'collecting'
+      when fa.fu_still * 2 >= fa.fu_cnt then 'mostly_still_there'
+      when fa.fu_gone * 2 >= fa.fu_cnt then 'mostly_gone'
+      else 'mixed'
+    end as followup_trend
+  from agg a
+  left join fu_agg fa on fa.unit_area_id = a.unit_area_id
+  order by a.unit_area_id;
+end;
+$$;
+revoke all on function public.pk_village_pulse(text) from public;
+grant execute on function public.pk_village_pulse(text) to anon, authenticated;
+
+-- 8c. 個人匿名案件追蹤查詢（pk_check_case_status）：憑 43 碼追蹤碼即時查審核狀態、多輪回訪進度與同村里鄰居共振動態
+create or replace function public.pk_check_case_status(p_track_code text)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public, extensions
+as $$
+declare
+  v_report public.pk_reports%rowtype;
+  v_village public.pk_villages%rowtype;
+  v_fp text;
+  v_today date := (now() at time zone 'Asia/Taipei')::date;
+  v_fu_count int := 0;
+  v_last_fu_state text := null;
+  v_last_fu_at timestamptz := null;
+  v_eligible text := 'pending_review';
+  v_wait_days int := 0;
+  v_pulse_tier text := 'quiet';
+  v_followup_trend text := 'collecting';
+  v_area_id text;
+begin
+  if coalesce(p_track_code, '') !~ '^[A-Za-z0-9_-]{43}$' then
+    raise exception 'invalid_submission: 追蹤碼格式不正確' using errcode = '22023';
+  end if;
+
+  v_fp := public.pk_compute_client_fp('pk-status-check', v_today);
+  if v_fp is not null then
+    perform pg_advisory_xact_lock(hashtext('pk-status:' || v_fp));
+  end if;
+
+  select * into v_report from public.pk_reports
+    where track_hash = encode(sha256(convert_to(p_track_code, 'UTF8')), 'hex');
+  if not found then
+    raise exception 'invalid_submission: 查無此追蹤碼，請確認是否貼上完整 43 碼' using errcode = '22023';
+  end if;
+
+  select * into v_village from public.pk_villages where village_id = v_report.village_id;
+  v_area_id := case when v_village.households < 300 then left(v_village.village_id, 8) else v_village.village_id end;
+
+  select count(*),
+         (array_agg(f.state order by f.round_no desc, f.created_at desc))[1],
+         max(f.created_at)
+    into v_fu_count, v_last_fu_state, v_last_fu_at
+    from public.pk_followups f
+    where f.report_id = v_report.id;
+
+  if v_report.status = 'pending' then
+    v_eligible := 'pending_review';
+  elsif v_report.status = 'rejected' then
+    v_eligible := 'closed';
+  elsif v_fu_count >= 4 or now() > v_report.created_at + interval '90 days' then
+    v_eligible := 'closed';
+  elsif now() < v_report.created_at + interval '5 days' then
+    v_eligible := 'wait_initial';
+    v_wait_days := greatest(1, ceil(extract(epoch from ((v_report.created_at + interval '5 days') - now())) / 86400.0)::int);
+  elsif v_last_fu_at is not null and now() < v_last_fu_at + interval '7 days' then
+    v_eligible := 'wait_cooldown';
+    v_wait_days := greatest(1, ceil(extract(epoch from ((v_last_fu_at + interval '7 days') - now())) / 86400.0)::int);
+  else
+    v_eligible := 'ready';
+  end if;
+
+  select p.pulse_tier, p.followup_trend
+    into v_pulse_tier, v_followup_trend
+    from public.pk_village_pulse(left(v_village.village_id, 8)) p
+    where p.area_id = v_area_id
+    limit 1;
+
+  return jsonb_build_object(
+    'case_status', v_report.status,
+    'village_id', v_report.village_id,
+    'area_id', v_area_id,
+    'issue', v_report.issue,
+    'seen_month', to_char(v_report.seen_date, 'YYYY-MM'),
+    'followup_count', v_fu_count,
+    'max_followups', 4,
+    'last_followup_state', v_last_fu_state,
+    'next_followup_eligible', v_eligible,
+    'days_until_next_followup', v_wait_days,
+    'area_pulse_tier', coalesce(v_pulse_tier, 'quiet'),
+    'area_followup_trend', coalesce(v_followup_trend, 'collecting')
+  );
+end;
+$$;
+revoke all on function public.pk_check_case_status(text) from public;
+grant execute on function public.pk_check_case_status(text) to anon, authenticated;
 
 -- 9. 匿名投稿伺服器端檢查與頻率限制（含交易級 advisory lock 防同來源併發繞過）
 create or replace function public.pk_guard_insert()
@@ -237,7 +462,7 @@ begin
     return new;
   end if;
   if not exists (select 1 from public.pk_villages b where b.village_id = new.village_id and b.active) then
-    raise exception 'invalid_submission: 這個里尚未開放試辦' using errcode = '22023';
+    raise exception 'invalid_submission: 這個里目前暫停收件' using errcode = '22023';
   end if;
   if new.seen_date > v_today or new.seen_date < v_today - 14 then
     raise exception 'invalid_submission: 只收 14 天內看到的情況' using errcode = '22023';

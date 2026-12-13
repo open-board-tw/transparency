@@ -1,4 +1,4 @@
-// 違停全台村里試辦權限測試：在 PGlite（WebAssembly 版 PostgreSQL）裡模擬 Supabase 角色，
+// 違停全台 7,781 村里權限測試：在 PGlite（WebAssembly 版 PostgreSQL）裡模擬 Supabase 角色，
 // 先套用黃牌收件匣 migrations（共用 reviewers／is_reviewer），再套用 supabase/parking_setup.sql 與 parking_villages_seed.sql，
 // 逐條驗證「訪客只能新增回報與回訪、讀不到任何回報；審核者看不到來源指紋與追蹤雜湊；月彙總只給 service_role」。
 // 執行：npm i --no-save @electric-sql/pglite@0.2.17 && node supabase/tests/parking_rls.test.mjs
@@ -84,12 +84,12 @@ const report = (hash, extra = {}) => {
     values ('${v.village_id}', '${v.issue}', ${seen}, '${v.time_slot}', '${v.reported_110}', '${v.police_outcome}', '${hash}')`;
 };
 
-// ── 尚未啟用 ──
-await expectOk('T01 安裝後全台 7,781 個村里都停用（要另外執行啟用 SQL）', () => db.query(`select count(*)::int n, count(*) filter (where active)::int a, count(distinct county)::int c, count(*) filter (where households < 30)::int tiny from public.pk_villages`), (r) => r.rows[0].n === 7781 && r.rows[0].a === 0 && r.rows[0].c === 22 && r.rows[0].tiny === 4);
-await expectDenied('T02 未啟用時訪客不能送出回報', () => as('anon', '', report(sha(code(1)))), /尚未開放/);
-
+// ── 全台 7,781 村里預設全面開放 ──
+await expectOk('T01 安裝後全台 22 縣市 7,781 個村里即全面啟用（無試辦先行）', () => db.query(`select count(*)::int n, count(*) filter (where active)::int a, count(distinct county)::int c, count(*) filter (where households < 30)::int tiny from public.pk_villages`), (r) => r.rows[0].n === 7781 && r.rows[0].a === 7781 && r.rows[0].c === 22 && r.rows[0].tiny === 4);
+await db.exec(`update public.pk_villages set active = false where village_id = '63000030040'`);
+await expectDenied('T02 手動暫停收件的村里會攔截訪客回報', () => as('anon', '', report(sha(code(1)))), /暫停收件/);
 await db.exec(readFileSync(join(root, 'parking_activate_pilot.sql'), 'utf8'));
-await expectOk('T03 啟用後全台 22 縣市 7,781 個村里開放（訪客可依鄉鎮市區查）', () => as('anon', '', `select count(distinct county)::int c, count(*)::int n, count(*) filter (where village_id like '63000030%')::int daan from public.pk_villages where active`), (r) => r.rows[0].c === 22 && r.rows[0].n === 7781 && r.rows[0].daan === 53);
+await expectOk('T03 恢復啟用後全台 22 縣市 7,781 個村里開放（訪客可依鄉鎮市區查）', () => as('anon', '', `select count(distinct county)::int c, count(*)::int n, count(*) filter (where village_id like '63000030%')::int daan from public.pk_villages where active`), (r) => r.rows[0].c === 22 && r.rows[0].n === 7781 && r.rows[0].daan === 53);
 await expectDenied('T04 訪客讀不到里戶數欄位', () => as('anon', '', `select households from public.pk_villages`));
 
 // ── 訪客回報 ──

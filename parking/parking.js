@@ -6,9 +6,62 @@
   const idPattern = /^\d{11}$/;
   const townPattern = /^\d{8}$/;
   const areaPattern = /^\d{8}(?:\d{3})?$/;
+  const trackCodePattern = /^[A-Za-z0-9_-]{43}$/;
   const SMALL_HOUSEHOLDS = 300;
+  const LOCAL_STORAGE_KEY = 'pk_local_cases_v1';
+
+  const ISSUE_LABELS = Object.freeze({
+    red_line: '紅線停車',
+    home_object: '住家物品佔用道路',
+    space_hogging: '長期佔用停車空間',
+    other_obstruction: '其他道路障礙'
+  });
+
+  const FOLLOWUP_STATE_LABELS = Object.freeze({
+    still_there: '還在（未見改善）',
+    sometimes: '偶爾還會出現',
+    gone: '目前沒看到了（已改善）'
+  });
+
+  const PULSE_LABELS = Object.freeze({
+    quiet: { badge: '累積中', text: '近 30 天尚無多筆不同來源的鄰居回報（達 2 位不同來源且跨 2 日將亮燈）。' },
+    emerging: { badge: '🟡 已有數起鄰居回報', text: '近 30 天已有數起不同來源的鄰居回報；累積達 5 筆且跨 3 日將納入正式月報。' },
+    active: { badge: '🟠 近期多起鄰居回報（5+ 筆）', text: '近 30 天已累積多起鄰居回報，已達正式月報彙整門檻。' },
+    persistent: { badge: '🔴 持續高頻回報（10+ 筆）', text: '近 30 天持續累積多起鄰居回報，建議將匿名摘要提供給里長或地方代表關注。' }
+  });
+
+  const TREND_LABELS = Object.freeze({
+    collecting: '鄰居後續追蹤資料持續收集中（達 3 筆以上回訪將顯示趨勢）',
+    mostly_still_there: '鄰居多數回訪反映：現場狀況仍持續存在',
+    mixed: '鄰居回訪反映：現場偶爾仍會出現',
+    mostly_gone: '鄰居多數回訪反映：目前較少看到了（有改善跡象）'
+  });
+
+  const TRIAGE_GUIDES = Object.freeze({
+    red_line: {
+      channel: '建議管道：一般路邊紅線停車（車已熄火／無人）依現行法規無法線上拍照檢舉，請撥 110，或改用警政署「110 視訊報案 App」切換「無聲報案（純文字模式）」（免開鏡頭、免開口、自動帶 GPS，送出即可離開）。',
+      template: (place) => `${place}[路名或附近顯著地標]前有車輛紅線停車影響通行，請派員到場協助排除，謝謝。`
+    },
+    double_intersection: {
+      channel: '建議管道：併排停車、路口十公尺、消防栓或人行道妨礙通行，可即時透過「110 視訊報案 App（無聲報案純文字模式）」請警方到場，或依道交條例第 7 條之 1 備妥佐證至下方縣市警察局系統線上檢舉。',
+      template: (place) => `${place}[路名或附近顯著地標]有車輛於路口／人行道／併排停放阻礙通行與視線，請派員協助處理，謝謝。`
+    },
+    home_object: {
+      channel: '建議管道：店家或住家以花盆、三角錐、雜物長期佔用道路，建議優先使用各縣市 1999 市民專線或線上陳情系統（可取得正式案號追蹤，免現場衝突）；若即時阻斷車道請透過 110 無聲報案。',
+      template: (place) => `${place}[路名或附近顯著地標]旁道路遭放置固定雜物／障礙物佔用路面影響通行，請相關單位協助查察清除並提供案號追蹤，謝謝。`
+    },
+    space_hogging: {
+      channel: '建議管道：長期佔用公共停車空間或疑似無牌廢棄車輛，建議透過各縣市 1999 線上陳情或環保局／停管單位通報（可留存案號追蹤），並可於本頁留存匿名追蹤紀錄。',
+      template: (place) => `${place}[路名或附近顯著地標]周邊公共空間長期遭佔用／停放疑似久置車輛，請權責單位派員查察處理，謝謝。`
+    },
+    other_obstruction: {
+      channel: '建議管道：有即時交通安全疑慮請優先使用 110（或「110 視訊報案 App」無聲純文字模式）；屬長期環境或道路障礙可透過各縣市 1999 線上陳情。',
+      template: (place) => `${place}[路名或附近顯著地標]有道路障礙影響行人與車輛通行安全，請派員協助了解與處理，謝謝。`
+    }
+  });
+
   // 各縣市警察局交通違規檢舉入口（2026-12-11 依警政署保二總隊與花蓮縣警察局的官方連結表逐一開啟確認；
-  // 南投、雲林兩站的憑證在查證用的瀏覽器無法驗證，沿用官方連結表的網址）
+  // 2026-12-13 校正：雲林縣原舊網域 www.ylhpb.gov.tw DNS 失效，已改為官方現行檢舉系統 https://trv.ylhpb.gov.tw/；南投等海外逾時站保留官方網域待台灣網路實測）
   const POLICE_LINKS = Object.freeze({
     '63000': ['臺北市政府警察局交通違規檢舉系統', 'https://prsweb.tcpd.gov.tw/'],
     '65000': ['新北市政府警察局交通違規檢舉系統', 'https://tvrs.ntpd.gov.tw/Home/Report'],
@@ -22,7 +75,7 @@
     '10005': ['苗栗縣警察局交通違規檢舉專區', 'https://trv.mpb.gov.tw/'],
     '10007': ['彰化縣警察局交通違規檢舉', 'https://traffic.chpb.gov.tw/ViolatePetition/C005400'],
     '10008': ['南投縣政府警察局交通違規檢舉專區', 'https://jiaowei.ncpb.gov.tw/sc11/rwd/rincase1.aspx'],
-    '10009': ['雲林縣警察局交通違規檢舉專區', 'https://www.ylhpb.gov.tw/content/index.aspx?Parser=1,6,850,50'],
+    '10009': ['雲林縣警察局交通違規檢舉專區', 'https://trv.ylhpb.gov.tw/'],
     '10020': ['嘉義市警察局線上違規檢舉系統', 'https://trn.ccpb.gov.tw/'],
     '10010': ['嘉義縣警察局交通違規檢舉專區', 'https://www.cypd.gov.tw/TrafficMailbox/f21e7f75-04e2-082d-d2ae-1d038340ed7b'],
     '10013': ['屏東縣政府警察局交通違規檢舉', 'https://trafficmailbox.ptpolice.gov.tw/'],
@@ -33,12 +86,15 @@
     '09020': ['金門縣警察局交通違規檢舉專區', 'https://kpb.kinmen.gov.tw/Content_List.aspx?n=40C0F63E039C5390'],
     '09007': ['連江縣警察局交通違規檢舉專區', 'https://www.lchpd.gov.tw/Chhtml/content/2668']
   });
+
   const state = {
     counties: [], countyById: new Map(), townById: new Map(), villageById: new Map(),
-    activeByTown: new Map(), geoByCounty: new Map(),
+    activeByTown: new Map(), pulseByTown: new Map(), geoByCounty: new Map(),
     county: '', town: '', selected: null, active: [],
-    open: false, supabaseUrl: '', anonKey: '', publicRows: new Map()
+    open: false, supabaseUrl: '', anonKey: '', publicRows: new Map(),
+    lastTrackCode: ''
   };
+
   function setStatus(selector, message) {
     const node = $(selector);
     if (node) node.textContent = message;
@@ -49,6 +105,74 @@
     option.value = value;
     option.textContent = text;
     return option;
+  }
+
+  function safeReadLocalCases() {
+    try {
+      if (typeof localStorage === 'undefined') return [];
+      const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      if (!Array.isArray(parsed)) return [];
+      return parsed.filter((item) => item && trackCodePattern.test(item.code || '')).slice(0, 20);
+    } catch {
+      return [];
+    }
+  }
+
+  function safeWriteLocalCases(items) {
+    try {
+      if (typeof localStorage === 'undefined') return;
+      localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(items.slice(0, 20)));
+    } catch {
+      // Ignore storage quota or private mode errors
+    }
+  }
+
+  function addLocalCase(entry) {
+    const list = safeReadLocalCases().filter((item) => item.code !== entry.code);
+    list.unshift(entry);
+    safeWriteLocalCases(list);
+    renderLocalCases();
+  }
+
+  function updateLocalCase(code, patch) {
+    const list = safeReadLocalCases();
+    let changed = false;
+    const next = list.map((item) => {
+      if (item.code !== code) return item;
+      changed = true;
+      return { ...item, ...patch };
+    });
+    if (changed) {
+      safeWriteLocalCases(next);
+      renderLocalCases();
+    }
+  }
+
+  function clearLocalCases() {
+    try {
+      if (typeof localStorage !== 'undefined') localStorage.removeItem(LOCAL_STORAGE_KEY);
+    } catch {
+      // Ignore
+    }
+    renderLocalCases();
+  }
+
+  function daysBetweenIso(fromIso, toIso) {
+    const a = Date.parse(`${fromIso}T00:00:00Z`);
+    const b = Date.parse(`${toIso}T00:00:00Z`);
+    if (Number.isNaN(a) || Number.isNaN(b)) return 0;
+    return Math.floor((b - a) / 86400000);
+  }
+
+  async function copyText(text, statusSelector, okMessage) {
+    try {
+      await navigator.clipboard.writeText(text);
+      setStatus(statusSelector, okMessage);
+    } catch {
+      setStatus(statusSelector, '無法自動複製，請手動選取文字複製。');
+    }
   }
 
   function makePolygonPath(geometry, project) {
@@ -79,6 +203,44 @@
     if (!town) return '';
     const n = town.villages.filter((v) => v[2] < SMALL_HOUSEHOLDS).length;
     return `${town.county}${town.name}・未滿 ${SMALL_HOUSEHOLDS} 戶的 ${n} 個村里合計`;
+  }
+
+  function currentPlacePrefix() {
+    if (state.selected && state.villageById.has(state.selected)) {
+      const v = state.villageById.get(state.selected);
+      return `${v.county}${v.town}${v.name}`;
+    }
+    if (state.town && state.townById.has(state.town)) {
+      const t = state.townById.get(state.town);
+      return `${t.county}${t.name}`;
+    }
+    if (state.county && state.countyById.has(state.county)) {
+      return state.countyById.get(state.county).name;
+    }
+    return '[縣市鄉鎮村里]';
+  }
+
+  function renderTriage() {
+    const select = $('#triage-type');
+    const key = (select && TRIAGE_GUIDES[select.value]) ? select.value : 'red_line';
+    const guide = TRIAGE_GUIDES[key];
+    const channelNode = $('#triage-channel');
+    const templateNode = $('#triage-template');
+    if (channelNode) channelNode.textContent = guide.channel;
+    if (templateNode) templateNode.textContent = guide.template(currentPlacePrefix());
+  }
+
+  function connectTriage() {
+    const select = $('#triage-type');
+    if (select) select.addEventListener('change', renderTriage);
+    const copyBtn = $('#copy-triage-text');
+    if (copyBtn) {
+      copyBtn.addEventListener('click', () => {
+        const text = $('#triage-template')?.textContent || '';
+        if (text) copyText(text, '#triage-copy-status', '已複製報案文字，可直接貼進 110 無聲報案或 1999。');
+      });
+    }
+    renderTriage();
   }
 
   function drawMap() {
@@ -118,7 +280,7 @@
       path.setAttribute('class', `village-shape${active ? ' is-active' : ''}${state.selected === id ? ' is-selected' : ''}`);
       path.dataset.areaId = id;
       const title = document.createElementNS(svgNS, 'title');
-      title.textContent = active ? `${info.name}：選擇此村里` : `${info.name}：尚未開放`;
+      title.textContent = active ? `${info.name}：選擇此村里` : `${info.name}：目前暫停收件`;
       path.append(title);
       if (active) {
         path.setAttribute('role', 'button');
@@ -162,10 +324,11 @@
 
   function renderPoliceLink() {
     const holder = $('#police-link');
+    if (!holder) return;
     holder.replaceChildren();
     const entry = POLICE_LINKS[state.county];
     if (!entry) {
-      holder.textContent = '正式交通違規檢舉請使用各縣市警察局的檢舉系統；選了縣市後這裡會顯示連結。';
+      holder.textContent = '符合道交條例第 7 條之 1 之正式交通違規檢舉請使用各縣市警察局的檢舉系統；選了縣市後這裡會顯示連結。';
       return;
     }
     const link = document.createElement('a');
@@ -173,7 +336,119 @@
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
     link.textContent = entry[0];
-    holder.append('正式交通違規檢舉請使用', link, '。');
+    holder.append('符合道交條例第 7 條之 1 之正式交通違規檢舉請使用', link, '。');
+  }
+
+  function buildPulseSummaryText(townName, rows) {
+    if (!rows.length) return '';
+    const lines = [`【社區道路通行居民匿名回報近期動態｜${townName}】`];
+    for (const row of rows) {
+      const label = areaLabel(row.area_id) || row.area_id;
+      const tier = PULSE_LABELS[row.pulse_tier]?.badge || row.pulse_tier;
+      const parts = [`- ${label}：${tier}`];
+      if (row.top_issue && ISSUE_LABELS[row.top_issue]) parts.push(`主要類型為「${ISSUE_LABELS[row.top_issue]}」`);
+      if (row.followup_trend && row.followup_trend !== 'collecting' && TREND_LABELS[row.followup_trend]) {
+        parts.push(TREND_LABELS[row.followup_trend]);
+      }
+      lines.push(parts.join('；'));
+    }
+    lines.push('（資料為近 30 天跨多來源匿名彙整之粗粒度燈號，不含門牌、車牌或個資，僅供社區與地方代表了解居民反映情形，不代表違規認定或里別排名。）');
+    return lines.join('\n');
+  }
+
+  function renderPulsePanel() {
+    const panel = $('#pulse-panel');
+    const cards = $('#pulse-cards');
+    const title = $('#pulse-title');
+    const copyBtn = $('#copy-pulse-summary');
+    if (!panel || !cards) return;
+    if (!state.town) {
+      panel.hidden = true;
+      return;
+    }
+    const town = state.townById.get(state.town);
+    const rows = state.pulseByTown.get(state.town) || [];
+    const selectedAreaId = state.selected
+      ? ((state.villageById.get(state.selected)?.households || 0) < SMALL_HOUSEHOLDS ? state.selected.slice(0, 8) : state.selected)
+      : '';
+    const filtered = selectedAreaId ? rows.filter((r) => r.area_id === selectedAreaId) : rows;
+
+    panel.hidden = false;
+    if (title) {
+      title.textContent = selectedAreaId
+        ? `${areaLabel(selectedAreaId) || town.name}・鄰居近期動態`
+        : `${town.county}${town.name}・各村里鄰居近期動態`;
+    }
+    cards.replaceChildren();
+    setStatus('#pulse-copy-status', '');
+
+    if (!filtered.length) {
+      if (copyBtn) copyBtn.hidden = true;
+      const p = document.createElement('p');
+      p.className = 'empty';
+      p.textContent = selectedAreaId
+        ? '此村里近 30 天尚無多筆不同來源的已審核鄰居回報；送出回報並通過審核後，達 2 位不同來源且跨 2 日就會在這裡亮燈。'
+        : '此鄉鎮市區近 30 天尚無達亮燈門檻的村里動態（需同村里至少 2 位不同來源且跨 2 日的已審核回報）。';
+      cards.append(p);
+      return;
+    }
+
+    if (copyBtn) {
+      copyBtn.hidden = false;
+      copyBtn.dataset.summaryText = buildPulseSummaryText(`${town.county}${town.name}`, filtered);
+    }
+
+    for (const row of filtered) {
+      const card = document.createElement('article');
+      const tierKey = PULSE_LABELS[row.pulse_tier] ? row.pulse_tier : 'emerging';
+      card.className = `pulse-card tier-${tierKey}`;
+      const head = document.createElement('div');
+      head.className = 'pulse-card-head';
+      const h = document.createElement('strong');
+      h.textContent = areaLabel(row.area_id) || row.area_id;
+      const badge = document.createElement('span');
+      badge.className = 'pulse-badge';
+      badge.textContent = PULSE_LABELS[tierKey].badge;
+      head.append(h, badge);
+
+      const desc = document.createElement('p');
+      desc.className = 'pulse-meta';
+      const details = [PULSE_LABELS[tierKey].text];
+      if (row.top_issue && ISSUE_LABELS[row.top_issue]) {
+        details.push(`近期多數反映類型：${ISSUE_LABELS[row.top_issue]}。`);
+      }
+      if (row.followup_trend && TREND_LABELS[row.followup_trend]) {
+        details.push(`${TREND_LABELS[row.followup_trend]}。`);
+      }
+      desc.textContent = details.join(' ');
+      card.append(head, desc);
+      cards.append(card);
+    }
+  }
+
+  async function loadTownPulse(townId) {
+    if (!townPattern.test(townId) || !state.supabaseUrl || !state.anonKey) return [];
+    if (state.pulseByTown.has(townId)) return state.pulseByTown.get(townId);
+    try {
+      const response = await fetch(new URL('/rest/v1/rpc/pk_village_pulse', state.supabaseUrl), {
+        method: 'POST',
+        headers: {
+          apikey: state.anonKey,
+          Authorization: `Bearer ${state.anonKey}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ p_town_id: townId })
+      });
+      if (!response.ok) return [];
+      const rows = await response.json();
+      const valid = Array.isArray(rows)
+        ? rows.filter((r) => r && areaPattern.test(r.area_id || '') && Boolean(PULSE_LABELS[r.pulse_tier]))
+        : [];
+      state.pulseByTown.set(townId, valid);
+      return valid;
+    } catch {
+      return [];
+    }
   }
 
   function resetSelection() {
@@ -181,6 +456,7 @@
     $('#report-section').hidden = true;
     setStatus('#selected-village', '');
     setStatus('#small-village-note', '');
+    renderTriage();
   }
 
   async function chooseCounty(countyId) {
@@ -190,6 +466,7 @@
     resetSelection();
     renderPickers();
     renderPoliceLink();
+    renderPulsePanel();
     renderPublicRows();
     drawMap();
     $('#county-select').focus({ preventScroll: true });
@@ -202,21 +479,27 @@
     state.active = [];
     resetSelection();
     renderPickers();
+    renderPulsePanel();
     drawMap();
     $('#town-select').focus({ preventScroll: true });
     if (!state.town) return;
     const requested = state.town;
-    setStatus('#map-status', '載入開放中的村里……');
+    setStatus('#map-status', '載入開放中的村里與鄰居近期動態……');
     try {
-      const [active] = await Promise.all([loadActiveVillages(requested), loadCountyMap(state.county).catch(() => null)]);
+      const [active] = await Promise.all([
+        loadActiveVillages(requested),
+        loadTownPulse(requested),
+        loadCountyMap(state.county).catch(() => null)
+      ]);
       if (state.town !== requested) return;
       state.active = active;
       renderPickers();
+      renderPulsePanel();
       drawMap();
       $('#town-select').focus({ preventScroll: true });
       setStatus('#map-status', active.length
         ? `${town.name}目前開放 ${active.length} 個村里；從選單或地圖選擇。`
-        : `${town.name}尚未開放收件。`);
+        : `${town.name}目前暫停收件。`);
     } catch {
       if (state.town === requested) setStatus('#map-status', '資料庫暫時無法連線；目前不能送出回報。');
     }
@@ -231,12 +514,14 @@
     let note = '';
     if (info.households < SMALL_HOUSEHOLDS) {
       note = smallGroupPublishable(id.slice(0, 8))
-        ? `這個村里未滿 ${SMALL_HOUSEHOLDS} 戶，公開時只會併入${info.town}其他小村里的合計，不會單獨列出。`
-        : `這個村里未滿 ${SMALL_HOUSEHOLDS} 戶，且${info.town}只有這一個小村里，所以回報不會出現在公開摘要。`;
+        ? `這個村里未滿 ${SMALL_HOUSEHOLDS} 戶，公開與動態燈號會併入${info.town}其他小村里的合計，不會單獨列出。`
+        : `這個村里未滿 ${SMALL_HOUSEHOLDS} 戶，且${info.town}只有這一個小村里，所以回報不會出現在公開摘要或動態燈號。`;
     }
     setStatus('#small-village-note', note);
     const select = $('#village-select');
     if (select && select.value !== id) select.value = id;
+    renderTriage();
+    renderPulsePanel();
     $('#report-section').hidden = false;
     $('#village-map').querySelectorAll('.village-shape').forEach((path) => path.classList.toggle('is-selected', path.dataset.areaId === id));
     $('#report-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -263,12 +548,25 @@
     for (const row of rows) {
       const article = document.createElement('article');
       article.className = 'record';
+      const infoWrap = document.createElement('div');
       const heading = document.createElement('h3');
       const [year, month] = row.month.split('-');
-      heading.textContent = `${areaLabel(row.area_id)}・${year} 年 ${Number(month)} 月`;
+      const label = areaLabel(row.area_id);
+      heading.textContent = `${label}・${year} 年 ${Number(month)} 月`;
       const count = document.createElement('p');
       count.textContent = `居民回報 ${row.reports} 筆`;
-      article.append(heading, count);
+      infoWrap.append(heading, count);
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'button small-btn';
+      btn.textContent = '複製匿名摘要';
+      btn.addEventListener('click', () => {
+        const text = `【黃牌接力板・違停通報後追蹤月報摘要】${label} 於 ${year} 年 ${Number(month)} 月共彙整居民匿名回報 ${row.reports} 筆（達至少 5 筆且跨 3 日門檻，月底後 30 天公開；本資料為居民回報摘要，不是違規認定或里別排名）。`;
+        copyText(text, '#public-copy-status', `已複製 ${label} 月報摘要。`);
+      });
+
+      article.append(infoWrap, btn);
       holder.append(article);
     }
   }
@@ -287,7 +585,7 @@
     const url = new URL('/rest/v1/pk_villages', state.supabaseUrl);
     url.search = new URLSearchParams(params);
     const response = await fetch(url, { headers: { apikey: state.anonKey, Authorization: `Bearer ${state.anonKey}` } });
-    if (!response.ok) throw new Error('村里試辦資料尚未啟用');
+    if (!response.ok) throw new Error('村里資料庫暫時無法連線');
     const rows = await response.json();
     if (!Array.isArray(rows)) throw new Error('村里資料格式不正確');
     return rows;
@@ -394,6 +692,155 @@
       if (match) throw new Error(match[1]);
       throw new Error('送出失敗，請檢查網路後再試。');
     }
+    const text = typeof response.text === 'function' ? await response.text() : '';
+    if (!text) return null;
+    try { return JSON.parse(text); } catch { return null; }
+  }
+
+  function renderLocalCases() {
+    const box = $('#local-cases-box');
+    const listEl = $('#local-cases-list');
+    const clearBtn = $('#clear-local-cases');
+    if (!box || !listEl) return;
+    const cases = safeReadLocalCases();
+    box.hidden = !cases.length;
+    if (clearBtn) clearBtn.hidden = !cases.length;
+    listEl.replaceChildren();
+    const today = todayString();
+
+    for (const item of cases) {
+      const row = document.createElement('div');
+      row.className = 'local-case-item';
+
+      const meta = document.createElement('div');
+      meta.className = 'local-case-meta';
+      const title = document.createElement('strong');
+      title.textContent = `${item.villageLabel || '已記錄村里'}・${ISSUE_LABELS[item.issue] || '回報案件'}`;
+
+      const tag = document.createElement('span');
+      const ageDays = daysBetweenIso(item.createdDate || today, today);
+      const rounds = Number(item.followupCount || 0);
+      if (rounds >= 4 || ageDays > 90) {
+        tag.className = 'local-case-tag';
+        tag.textContent = rounds >= 4 ? '已完成 4 輪追蹤' : '已逾 90 天追蹤期';
+      } else if (ageDays >= 5) {
+        tag.className = 'local-case-tag is-ready';
+        tag.textContent = `可追蹤回訪（${rounds}/4 輪）`;
+      } else {
+        tag.className = 'local-case-tag';
+        tag.textContent = `${Math.max(1, 5 - ageDays)} 天後可回訪`;
+      }
+
+      const sub = document.createElement('span');
+      sub.className = 'local-case-sub';
+      sub.textContent = `回報日 ${item.createdDate || '—'}・目擊日 ${item.seenDate || '—'}`;
+      meta.append(title, tag, sub);
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'button small-btn';
+      btn.textContent = '查進度／回訪';
+      btn.addEventListener('click', () => {
+        const input = $('#follow-track-input');
+        if (input) input.value = item.code;
+        checkCaseStatus(item.code);
+      });
+
+      row.append(meta, btn);
+      listEl.append(row);
+    }
+  }
+
+  function renderCaseStatusCard(data) {
+    const card = $('#case-status-card');
+    if (!card) return;
+    card.replaceChildren();
+    card.hidden = false;
+
+    const heading = document.createElement('h3');
+    const villageName = areaLabel(data.village_id || data.area_id || '') || '你的申報案件';
+    heading.textContent = `${villageName}・案件追蹤進度`;
+
+    const steps = document.createElement('ol');
+    steps.className = 'case-steps';
+    const addStep = (label, statusClass) => {
+      const li = document.createElement('li');
+      li.className = `case-step ${statusClass}`;
+      li.textContent = label;
+      steps.append(li);
+    };
+
+    addStep(`1. 已匿名收件（${data.seen_month || '近期'}）`, 'is-done');
+    if (data.case_status === 'approved') {
+      addStep('2. 已審核納入村里彙整', 'is-done');
+    } else if (data.case_status === 'rejected') {
+      addStep('2. 未納入（未通過審核）', '');
+    } else {
+      addStep('2. 審核中（待志工確認）', 'is-active');
+    }
+
+    const pulseInfo = PULSE_LABELS[data.area_pulse_tier] || PULSE_LABELS.quiet;
+    addStep(`3. 鄰居動態：${pulseInfo.badge}`, data.area_pulse_tier && data.area_pulse_tier !== 'quiet' ? 'is-done' : 'is-active');
+
+    const fuCount = Number(data.followup_count || 0);
+    const maxFu = Number(data.max_followups || 4);
+    addStep(`4. 持續追蹤（${fuCount}/${maxFu} 輪）`, fuCount > 0 ? 'is-done' : (data.next_followup_eligible === 'ready' ? 'is-active' : ''));
+
+    const resonance = document.createElement('div');
+    resonance.className = 'case-resonance';
+    const p1 = document.createElement('p');
+    p1.textContent = `同村里鄰居動態：${pulseInfo.text}`;
+    const p2 = document.createElement('p');
+    p2.textContent = `鄰居改善趨勢：${TREND_LABELS[data.area_followup_trend] || TREND_LABELS.collecting}。`;
+
+    const p3 = document.createElement('p');
+    let nextText = '';
+    if (data.next_followup_eligible === 'ready') {
+      nextText = '你的案件現在可以直接在下方選擇現場狀況，送出下一輪追蹤回訪！';
+    } else if (data.next_followup_eligible === 'wait_initial') {
+      nextText = `再過約 ${data.days_until_next_followup || 1} 天（滿 5 天後）即可送出第 1 輪追蹤回訪。`;
+    } else if (data.next_followup_eligible === 'wait_cooldown') {
+      nextText = `距離上次追蹤還需約 ${data.days_until_next_followup || 1} 天（每輪間隔 7 天），歡迎屆時回來更新現場變化。`;
+    } else if (data.next_followup_eligible === 'pending_review') {
+      nextText = '此筆回報正在審核中；審核納入並滿 5 天後即可開始多輪追蹤回訪。';
+    } else {
+      nextText = fuCount >= maxFu ? '此案件已完成 4 輪完整追蹤，感謝持續記錄！' : '此案件目前不在可回訪窗口內。';
+    }
+    if (data.last_followup_state && FOLLOWUP_STATE_LABELS[data.last_followup_state]) {
+      nextText = `你上次追蹤回報為「${FOLLOWUP_STATE_LABELS[data.last_followup_state]}」。${nextText}`;
+    }
+    p3.textContent = nextText;
+
+    resonance.append(p1, p2, p3);
+    card.append(heading, steps, resonance);
+  }
+
+  async function checkCaseStatus(code) {
+    const trimmed = String(code || '').trim();
+    if (!trackCodePattern.test(trimmed)) {
+      setStatus('#follow-status', '追蹤碼格式不正確。');
+      return;
+    }
+    if (!state.supabaseUrl || !state.anonKey) {
+      setStatus('#follow-status', '資料庫尚未設定或暫時無法連線；目前無法查詢進度。');
+      return;
+    }
+    setStatus('#follow-status', '正在查詢案件進度與鄰居動態……');
+    try {
+      const data = await postgrest('/rest/v1/rpc/pk_check_case_status', {
+        method: 'POST',
+        body: JSON.stringify({ p_track_code: trimmed })
+      });
+      if (!data || typeof data !== 'object') {
+        setStatus('#follow-status', '目前資料庫尚未啟用即時進度查詢，仍可直接送出回訪。');
+        return;
+      }
+      renderCaseStatusCard(data);
+      updateLocalCase(trimmed, { followupCount: Number(data.followup_count || 0) });
+      setStatus('#follow-status', '已更新案件進度與同村里鄰居動態。');
+    } catch (error) {
+      setStatus('#follow-status', error.message || '查詢失敗，請稍後再試。');
+    }
   }
 
   function connectForms() {
@@ -429,18 +876,31 @@
       try {
         const code = makeTrackCode();
         const trackHash = await sha256Hex(code);
+        const selectedId = state.selected;
+        const issueVal = values.get('issue');
+        const seenDateVal = values.get('seen_date');
         await postgrest('/rest/v1/pk_reports', {
           method: 'POST',
           headers: { Prefer: 'return=minimal' },
           body: JSON.stringify({
-            village_id: state.selected,
-            issue: values.get('issue'),
-            seen_date: values.get('seen_date'),
+            village_id: selectedId,
+            issue: issueVal,
+            seen_date: seenDateVal,
             time_slot: values.get('time_slot'),
             reported_110: values.get('reported_110'),
             police_outcome: values.get('police_outcome'),
             track_hash: trackHash
           })
+        });
+        state.lastTrackCode = code;
+        addLocalCase({
+          code,
+          villageId: selectedId,
+          villageLabel: areaLabel(selectedId),
+          issue: issueVal,
+          seenDate: seenDateVal,
+          createdDate: todayString(),
+          followupCount: 0
         });
         form.reset();
         $('#police-outcome').disabled = false;
@@ -449,7 +909,7 @@
         $('#track-code').textContent = code;
         $('#track-result').hidden = false;
         $('#track-result').scrollIntoView({ behavior: 'smooth', block: 'center' });
-        setStatus('#report-status', '回報已收到。請保存追蹤碼；這組碼不會再次顯示。');
+        setStatus('#report-status', '回報已收到並自動暫存在本機追蹤清單；你隨時可查進度與鄰居動態。');
       } catch (error) {
         setStatus('#report-status', error.message || '送出失敗，請稍後再試。');
       } finally {
@@ -457,31 +917,75 @@
       }
     });
 
-    $('#copy-track').addEventListener('click', async () => {
-      try {
-        await navigator.clipboard.writeText($('#track-code').textContent);
-        setStatus('#copy-status', '已複製追蹤碼。');
-      } catch {
-        setStatus('#copy-status', '無法自動複製，請長按或選取追蹤碼。');
-      }
+    $('#copy-track').addEventListener('click', () => {
+      copyText($('#track-code').textContent, '#copy-status', '已複製追蹤碼。');
     });
+
+    const jumpBtn = $('#jump-to-track');
+    if (jumpBtn) {
+      jumpBtn.addEventListener('click', () => {
+        const code = $('#track-code').textContent || state.lastTrackCode;
+        const input = $('#follow-track-input');
+        if (input && code) input.value = code;
+        const panel = $('#follow-panel');
+        if (panel) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        if (code) checkCaseStatus(code);
+      });
+    }
+  }
+
+  function connectFollowForm() {
+    const checkBtn = $('#check-status-btn');
+    if (checkBtn) {
+      checkBtn.addEventListener('click', () => {
+        const input = $('#follow-track-input');
+        checkCaseStatus(input ? input.value : '');
+      });
+    }
+
+    const clearBtn = $('#clear-local-cases');
+    if (clearBtn) {
+      clearBtn.addEventListener('click', () => {
+        clearLocalCases();
+        setStatus('#follow-status', '已清除此瀏覽器本機儲存的追蹤紀錄。');
+      });
+    }
+
+    const pulseCopyBtn = $('#copy-pulse-summary');
+    if (pulseCopyBtn) {
+      pulseCopyBtn.addEventListener('click', () => {
+        const summary = pulseCopyBtn.dataset.summaryText || '';
+        if (summary) copyText(summary, '#pulse-copy-status', '已複製匿名摘要，可貼到社區群組或轉交里長。');
+      });
+    }
 
     $('#follow-form').addEventListener('submit', async (event) => {
       event.preventDefault();
       const form = event.currentTarget;
       const values = new FormData(form);
       const code = String(values.get('track_code') || '').trim();
-      if (!/^[A-Za-z0-9_-]{43}$/.test(code)) { setStatus('#follow-status', '追蹤碼格式不正確。'); return; }
+      if (!trackCodePattern.test(code)) { setStatus('#follow-status', '追蹤碼格式不正確。'); return; }
+      if (!state.supabaseUrl || !state.anonKey) {
+        setStatus('#follow-status', '資料庫尚未設定或暫時無法連線；目前無法送出回訪。');
+        return;
+      }
       const button = form.querySelector('button[type="submit"]');
       button.disabled = true;
-      setStatus('#follow-status', '正在送出回訪……');
+      setStatus('#follow-status', '正在送出持續追蹤回訪……');
       try {
-        await postgrest('/rest/v1/rpc/pk_submit_followup', {
+        const res = await postgrest('/rest/v1/rpc/pk_submit_followup', {
           method: 'POST',
           body: JSON.stringify({ p_track_code: code, p_state: values.get('state') })
         });
+        const roundNo = res && Number.isSafeInteger(res.round_no) ? res.round_no : null;
+        if (roundNo) updateLocalCase(code, { followupCount: roundNo });
         form.reset();
-        setStatus('#follow-status', '回訪已收到，謝謝補充。');
+        const input = $('#follow-track-input');
+        if (input) input.value = code;
+        setStatus('#follow-status', roundNo
+          ? `第 ${roundNo} 輪追蹤回訪已收到，謝謝持續更新！`
+          : '回訪已收到，謝謝補充。');
+        checkCaseStatus(code).catch(() => {});
       } catch (error) {
         setStatus('#follow-status', error.message || '送出失敗，請稍後再試。');
       } finally {
@@ -505,7 +1009,10 @@
   }
 
   async function start() {
+    connectTriage();
     connectMap();
+    connectFollowForm();
+    renderLocalCases();
     renderPoliceLink();
     try {
       await loadAreas();
@@ -523,7 +1030,7 @@
         setStatus('#map-status', '先選縣市和鄉鎮市區，再選村里。');
         connectForms();
       } else {
-        setStatus('#map-status', '試辦尚未開放收件，目前不能送出回報。');
+        setStatus('#map-status', '目前系統暫停收件，但仍可查詢案件進度與送出追蹤回訪。');
       }
     } catch {
       setStatus('#map-status', '資料庫尚未設定或暫時無法連線；目前不能送出回報。');

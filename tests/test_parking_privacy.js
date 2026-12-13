@@ -211,7 +211,7 @@ test('7. CLI end-to-end: export_parking.js and preflight_parking_privacy.js fail
 });
 
 
-test('8. SQL static contract check: pgcrypto extensions search_path, reviewer views, advisory locks, villages seeded inactive, nationwide activation, small-village rollup view', () => {
+test('8. SQL static contract check: pgcrypto extensions search_path, reviewer views, advisory locks, all 7,781 villages seeded active nationwide, nationwide activation, small-village rollup view', () => {
   const sql = fs.readFileSync(path.join(__dirname, '..', 'supabase', 'parking_setup.sql'), 'utf8');
   assert.ok(!/\bmd5\s*\(/i.test(sql), 'Unsalted md5() must not remain in parking_setup.sql');
   assert.ok(sql.includes('create extension if not exists pgcrypto with schema extensions;'));
@@ -223,7 +223,7 @@ test('8. SQL static contract check: pgcrypto extensions search_path, reviewer vi
   assert.ok(sql.includes("pg_advisory_xact_lock(hashtext('pk-report:' || new.client_fp))"));
   assert.ok(sql.includes('check (households >= 0)'), 'Villages under 30 households must be accepted by the master table');
   const seed = fs.readFileSync(path.join(__dirname, '..', 'supabase', 'parking_villages_seed.sql'), 'utf8');
-  assert.ok(seed.includes('select v.village_id, t.county, t.town, v.village, v.households, false'), 'Seed must insert every village inactive');
+  assert.ok(seed.includes('select v.village_id, t.county, t.town, v.village, v.households, true'), 'Seed must insert every village active nationwide by default');
   assert.ok(!/excluded\.active|set active/i.test(seed), 'Re-running the seed must never change active');
   const activate = fs.readFileSync(path.join(__dirname, '..', 'supabase', 'parking_activate_pilot.sql'), 'utf8');
   assert.ok(activate.includes('update public.pk_villages set active = true;'));
@@ -312,6 +312,141 @@ test('12. Every county has an https police reporting link, and the page shows it
     assert.ok(u.hostname.endsWith('.gov.tw'), `${name} must be a government site`);
   }
   assert.ok(!/innerHTML|insertAdjacentHTML/.test(js), 'parking.js must not build HTML from strings');
+});
+
+
+test('13. When state.open is false, #follow-form still binds submit listener and posts followup without reload', () => {
+  const vm = require('vm');
+  const root = path.join(__dirname, '..');
+  const js = fs.readFileSync(path.join(root, 'parking', 'parking.js'), 'utf8');
+
+  const elements = new Map();
+  function makeEl(id) {
+    const listeners = new Map();
+    const el = {
+      id,
+      textContent: '',
+      value: '',
+      hidden: false,
+      disabled: false,
+      required: false,
+      innerHTML: '',
+      children: [],
+      dataset: {},
+      addEventListener(type, fn) {
+        if (!listeners.has(type)) listeners.set(type, []);
+        listeners.get(type).push(fn);
+      },
+      _listeners: listeners,
+      querySelector(sel) {
+        if (sel === 'button[type="submit"]') return el._submitBtn || (el._submitBtn = makeEl(`${id}__btn`));
+        if (sel === 'option[value="not_reported"]') return makeEl('opt_nr');
+        return makeEl(sel);
+      },
+      append(...nodes) { el.children.push(...nodes); },
+      replaceChildren(...nodes) { el.children = [...nodes]; },
+      reset() { el._resetCalled = true; },
+      setAttribute() {},
+      scrollIntoView() {}
+    };
+    return el;
+  }
+  const getEl = (sel) => {
+    if (!elements.has(sel)) elements.set(sel, makeEl(sel));
+    return elements.get(sel);
+  };
+
+  const fetchCalls = [];
+  const mockFetch = async (url, opts = {}) => {
+    const u = String(url);
+    fetchCalls.push({ url: u, opts });
+    if (u.includes('areas.json')) {
+      return { ok: true, json: async () => ({ schema: 1, counties: [{ id: '63000', name: '臺北市', towns: [{ id: '63000010', name: '松山區', villages: [['63000010001', '莊敬里', 1200]] }] }] }) };
+    }
+    if (u.includes('public.json')) {
+      return { ok: true, json: async () => ({ schemaVersion: 3, rows: [] }) };
+    }
+    if (u.includes('site.config.json')) {
+      return { ok: true, json: async () => ({ supabaseUrl: 'https://example.supabase.co', supabaseAnonKey: 'anon-test-key' }) };
+    }
+    if (u.includes('/rest/v1/pk_villages')) {
+      // Simulate state.open === false (no active villages)
+      return { ok: true, json: async () => [] };
+    }
+    if (u.includes('/rest/v1/rpc/pk_submit_followup')) {
+      return { ok: true, text: async () => '' };
+    }
+    return { ok: false, status: 404, text: async () => '' };
+  };
+
+  class MockFormData {
+    constructor(form) { this._data = form._formValues || {}; }
+    get(k) { return this._data[k] ?? ''; }
+  }
+
+  const sandbox = {
+    document: {
+      querySelector: getEl,
+      querySelectorAll: () => [],
+      createElement: (tag) => makeEl(tag),
+      createElementNS: (_ns, tag) => makeEl(tag)
+    },
+    fetch: mockFetch,
+    URL,
+    URLSearchParams,
+    FormData: MockFormData,
+    navigator: { clipboard: { writeText: async () => {} } },
+    crypto: require('crypto').webcrypto,
+    console
+  };
+
+  vm.runInNewContext(js, sandbox, { filename: 'parking/parking.js' });
+
+  // Wait for async start() microtasks synchronously via deasync-free promise queue? Use static check + sync dispatch test:
+  const followForm = getEl('#follow-form');
+  const reportForm = getEl('#report-form');
+  const submitHandlers = followForm._listeners.get('submit') || [];
+  assert.strictEqual(submitHandlers.length, 1, '#follow-form must bind exactly 1 submit listener even when state.open is false');
+  assert.strictEqual((reportForm._listeners.get('submit') || []).length, 0, '#report-form must NOT bind submit listener when state.open is false');
+
+  // Verify preventDefault is called on submit (no default browser reload)
+  let prevented = false;
+  followForm._formValues = { track_code: 'short-invalid', state: 'still_there' };
+  submitHandlers[0]({ preventDefault() { prevented = true; }, currentTarget: followForm });
+  assert.strictEqual(prevented, true, '#follow-form submit handler must call preventDefault()');
+  assert.strictEqual(getEl('#follow-status').textContent, '追蹤碼格式不正確。');
+});
+
+
+test('14. SQL v4 contract check: multi-round followups (4 rounds, 7-day cooldown, 5-90 days), coarse pk_village_pulse (>=2 distinct sources & dates, 300-household rule), and pk_check_case_status', () => {
+  const sql = fs.readFileSync(path.join(__dirname, '..', 'supabase', 'parking_setup.sql'), 'utf8');
+  assert.ok(sql.includes('round_no int not null default 1 check (round_no between 1 and 4)'));
+  assert.ok(sql.includes("v_report.created_at + interval '90 days'"));
+  assert.ok(sql.includes("v_last_at + interval '7 days'"));
+  assert.ok(sql.includes('create or replace function public.pk_village_pulse(p_town_id text)'));
+  assert.ok(sql.includes('having count(*) >= 2 and count(distinct rr.seen_date) >= 2 and count(distinct rr.src_key) >= 2'));
+  assert.ok(sql.includes("when a.cnt >= 10 then 'persistent'"));
+  assert.ok(sql.includes("when a.cnt >= 5 then 'active'"));
+  assert.ok(sql.includes('create or replace function public.pk_check_case_status(p_track_code text)'));
+  assert.ok(sql.includes('grant execute on function public.pk_village_pulse(text) to anon, authenticated;'));
+  assert.ok(sql.includes('grant execute on function public.pk_check_case_status(text) to anon, authenticated;'));
+  const upg = fs.readFileSync(path.join(__dirname, '..', 'supabase', 'parking_v4_feedback_upgrade.sql'), 'utf8');
+  assert.ok(upg.includes('pk_followups_report_id_round_no_key'));
+});
+
+test('15. Frontend v4 check: parking/index.html passes HTML security audit, triage helper + status checker bind cleanly, and neutral wording holds', () => {
+  const { auditHtmlSecurity } = require('../scripts/audit_html_security');
+  const html = fs.readFileSync(path.join(__dirname, '..', 'parking', 'index.html'), 'utf8');
+  const js = fs.readFileSync(path.join(__dirname, '..', 'parking', 'parking.js'), 'utf8');
+  const sec = auditHtmlSecurity(html);
+  assert.strictEqual(sec.ok, true, sec.errors.join('; '));
+  assert.deepStrictEqual(checkNeutralWording(html, 'parking/index.html'), []);
+  assert.deepStrictEqual(checkNeutralWording(js, 'parking/parking.js'), []);
+  assert.ok(html.includes('id="triage-type"'));
+  assert.ok(html.includes('id="pulse-panel"'));
+  assert.ok(html.includes('id="check-status-btn"'));
+  assert.ok(html.includes('id="local-cases-box"'));
+  assert.ok(!/innerHTML|insertAdjacentHTML/.test(js));
 });
 
 console.log(`\nResult: ${passed} passed, ${failed} failed`);
