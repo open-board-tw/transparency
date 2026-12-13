@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://ahtzzlzsvjeqisztupbg.supabase.co; object-src 'none'; base-uri 'self'; form-action 'none';">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="theme-color" content="#f6f6f3">
+  <title>違停通報後追蹤｜黃牌接力板</title>
+  <meta name="description" content="全台 22 縣市 7,781 個村里全面開放：先 2 秒分流官方報案管道，再匿名追蹤通報後改善情況，並透過村里近期動態燈號讓鄰居彼此知道社區正在發生的問題。">
+  <link rel="icon" href="../icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./parking.css">
+  <script src="./parking.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">跳到主要內容</a>
+  <header class="site">
+    <div class="wrap header-row">
+      <a class="brand" href="../"><span class="brand-card" aria-hidden="true"></span>黃牌接力板</a>
+      <nav aria-label="主選單">
+        <a href="../">案件</a>
+        <a href="./" aria-current="page">違停追蹤</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="wrap">
+    <section class="intro" aria-labelledby="page-title">
+      <p class="eyebrow">違停通報後追蹤板・全台 22 縣市 7,781 村里全面開放</p>
+      <h1 id="page-title">通報之後，現場有改善嗎？</h1>
+      <p>先幫你快速接對官方報案管道，再匿名記錄通報與後續改善情形。公開內容嚴格以村里彙整（未滿 300 戶併入同鄉鎮市區合計），不收門牌、車牌、照片或個資，同時透過粗粒度「鄰居近期動態燈號」讓居民知道不是只有自己在關注。</p>
+    </section>
+
+    <section class="urgent triage-panel" aria-labelledby="urgent-title">
+      <div class="urgent-head">
+        <div class="urgent-mark" aria-hidden="true">110</div>
+        <div>
+          <p class="eyebrow">第一步・先解決眼前的現場狀況</p>
+          <h2 id="urgent-title">2 秒分流官方管道與無聲報案文字</h2>
+          <p>本頁不是報案或檢舉入口，也不會派員處理。選一下現場類型，直接取得正確管道與零個資報案文字模板：</p>
+        </div>
+      </div>
+
+      <div class="triage-grid">
+        <label class="field">現場遇到什麼情況？
+          <select id="triage-type">
+            <option value="red_line">紅線違停（車已熄火／無人）</option>
+            <option value="double_intersection">併排停車／路口十公尺／消防栓／人行道</option>
+            <option value="home_object">店家或住家固定路霸（花盆、三角錐、雜物）</option>
+            <option value="space_hogging">長期佔用公共停車空間／無牌廢車</option>
+            <option value="other_obstruction">其他阻礙通行狀況</option>
+          </select>
+        </label>
+        <div class="triage-advice" id="triage-advice" aria-live="polite">
+          <p class="triage-channel" id="triage-channel">建議管道：撥打 110，或改用警政署「110 視訊報案 App」切換「無聲報案（純文字模式）」（免開鏡頭、免開口、自動帶 GPS，報完即可離開）。</p>
+          <p class="triage-links">110 視訊報案官方下載：<a href="https://apps.apple.com/tw/app/110%E8%A6%96%E8%A8%8A%E5%A0%B1%E6%A1%88/id1172052836" target="_blank" rel="noopener noreferrer">iOS App Store</a>／<a href="https://play.google.com/store/apps/details?id=tw.gov.npa.videocall&amp;hl=zh_TW" target="_blank" rel="noopener noreferrer">Android Google Play</a>。</p>
+          <p id="police-link">符合道交條例第 7 條之 1 之正式交通違規檢舉請使用各縣市警察局檢舉系統；選了縣市後這裡會顯示連結。</p>
+        </div>
+      </div>
+
+      <div class="triage-template-box">
+        <div class="triage-template-head">
+          <span class="small-note">可直接貼進「110 無聲報案」或 1999 的零個資報案模板（選好村里會自動帶入地名）</span>
+          <button id="copy-triage-text" class="button" type="button">複製報案文字</button>
+        </div>
+        <p id="triage-template" class="triage-template"></p>
+        <p id="triage-copy-status" class="form-status" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section class="panel map-panel" aria-labelledby="map-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">第二步・查看鄰居動態與選擇村里</p>
+          <h2 id="map-title">選擇發生的村里</h2>
+        </div>
+        <p id="map-status" class="status-text" aria-live="polite">載入村里資料中……</p>
+      </div>
+      <p class="small-note">地圖只用來選村里；送出的資料只有村里代碼，不會傳送點擊座標。</p>
+      <div id="village-list" class="village-list" aria-label="選擇縣市、鄉鎮市區與村里"></div>
+
+      <div id="pulse-panel" class="pulse-panel" hidden aria-live="polite">
+        <div class="pulse-head">
+          <div>
+            <p class="eyebrow">鄰居近期動態（近 30 天去識別化燈號）</p>
+            <h3 id="pulse-title">村里近期動態</h3>
+          </div>
+          <button id="copy-pulse-summary" class="button" type="button" hidden>複製給社區／里長摘要</button>
+        </div>
+        <div id="pulse-cards" class="pulse-cards"></div>
+        <p id="pulse-note" class="small-note">僅在同村里（或 300 戶以上小村里合計）近 30 天累積至少 2 位不同來源且跨 2 個日期的已審核回報時亮燈；僅顯示粗粒度級距，不公開精確筆數、日期或個別位置。</p>
+        <p id="pulse-copy-status" class="form-status" aria-live="polite"></p>
+      </div>
+
+      <div id="map-frame" class="map-frame" hidden>
+        <svg id="village-map" viewBox="0 0 800 650" role="group" aria-label="村里界圖"></svg>
+        <p id="map-help" class="small-note">黃色是開放中的村里；地圖只是輔助，用上面的選單比較快。</p>
+      </div>
+    </section>
+
+    <section id="report-section" class="panel form-panel" aria-labelledby="report-title" hidden>
+      <p class="eyebrow">第三步・約 30 秒留存紀錄</p>
+      <h2 id="report-title">回報你看到的情況</h2>
+      <p id="selected-village" class="selected-village"></p>
+      <p id="small-village-note" class="small-note" aria-live="polite"></p>
+      <p class="privacy-note"><strong>請勿填入個人或可辨識資訊。</strong>表單沒有照片、車牌、門牌、精確位置或自由文字欄位；回報不需要姓名或電話。</p>
+      <form id="report-form">
+        <label class="field">問題類型
+          <select name="issue" required>
+            <option value="">請選擇</option>
+            <option value="red_line">紅線停車</option>
+            <option value="home_object">住家物品佔用道路</option>
+            <option value="space_hogging">長期佔用停車空間</option>
+            <option value="other_obstruction">其他道路障礙</option>
+          </select>
+        </label>
+        <label class="field">哪一天看到
+          <input name="seen_date" type="date" required>
+          <span class="hint">只收今天或過去 14 天內的情況。</span>
+        </label>
+        <label class="field">大約時段
+          <select name="time_slot" required>
+            <option value="">請選擇</option>
+            <option value="morning">早上</option>
+            <option value="afternoon">下午</option>
+            <option value="evening">晚上</option>
+            <option value="late_night">深夜</option>
+          </select>
+        </label>
+        <fieldset class="field">
+          <legend>當時有沒有人打 110？</legend>
+          <label class="choice"><input type="radio" name="reported_110" value="yes" required> 有，我打了</label>
+          <label class="choice"><input type="radio" name="reported_110" value="no" required> 沒有</label>
+          <label class="choice"><input type="radio" name="reported_110" value="someone_else" required> 有，別人打了</label>
+        </fieldset>
+        <label class="field">警方處理情況
+          <select name="police_outcome" id="police-outcome" required>
+            <option value="">請選擇</option>
+            <option value="ticket">開單</option>
+            <option value="towed">拖吊</option>
+            <option value="moved_on">到場後離開／勸離</option>
+            <option value="came_no_action">有到場，未見處理</option>
+            <option value="did_not_come">沒有到場</option>
+            <option value="unknown">不清楚</option>
+            <option value="not_reported">未報案</option>
+          </select>
+          <span class="hint">「未見處理」是回報者觀察，不代表警方違法認定。</span>
+        </label>
+        <label class="trap" aria-hidden="true">網站
+          <input name="website" tabindex="-1" autocomplete="off">
+        </label>
+        <label class="consent"><input name="privacy_ack" type="checkbox" required> 我確認沒有輸入個人資料或可辨識個人的細節。</label>
+        <button class="button primary" type="submit">送出匿名回報</button>
+        <p id="report-status" class="form-status" role="status" aria-live="polite"></p>
+      </form>
+      <div id="track-result" class="track-result" hidden>
+        <h3>已納入追蹤！這組匿名追蹤碼已暫存在你的本機裝置</h3>
+        <p>你可以隨時用追蹤碼查詢審核狀態與同村里鄰居動態；第 5 到 90 天內最多可持續回訪 4 次（每次間隔 7 天），讓大家看到後續有沒有改善。若會換裝置或清瀏覽器，建議一併複製備份。</p>
+        <div class="track-row">
+          <code id="track-code"></code>
+          <button id="copy-track" class="button" type="button">複製追蹤碼</button>
+          <button id="jump-to-track" class="button primary" type="button">立即查進度與鄰居動態</button>
+        </div>
+        <p id="copy-status" class="form-status" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section id="follow-panel" class="panel follow-panel" aria-labelledby="follow-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">案件追蹤與持續回訪中心（第 5–90 天・最多 4 輪）</p>
+          <h2 id="follow-title">追蹤我的申報進度與後續改善</h2>
+        </div>
+        <button id="clear-local-cases" class="button small-btn" type="button" hidden>清除本機紀錄</button>
+      </div>
+      <p>輸入追蹤碼即可即時查看審核進度、同村里鄰居近期動態，並在回報後第 5 至 90 天持續回報現場改善狀況（最多 4 輪，每輪間隔 7 天）。追蹤碼不綁定任何身分。</p>
+
+      <div id="local-cases-box" class="local-cases-box" hidden>
+        <h3>我的本機追蹤紀錄（僅存於此瀏覽器）</h3>
+        <div id="local-cases-list" class="local-cases-list"></div>
+      </div>
+
+      <form id="follow-form">
+        <label class="field">追蹤碼
+          <input name="track_code" id="follow-track-input" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" required maxlength="80" placeholder="貼上送出回報後取得的 43 碼追蹤碼，或點選上方本機紀錄">
+        </label>
+        <div class="inline-actions">
+          <button id="check-status-btn" class="button" type="button">查詢案件進度與鄰居動態</button>
+        </div>
+        <div id="case-status-card" class="case-status-card" hidden aria-live="polite"></div>
+
+        <label class="field">持續追蹤：現場目前狀況
+          <select name="state" required>
+            <option value="">請選擇</option>
+            <option value="still_there">還在（未見改善）</option>
+            <option value="sometimes">偶爾還會出現</option>
+            <option value="gone">目前沒看到了（已改善）</option>
+          </select>
+        </label>
+        <button class="button primary" type="submit">送出追蹤回訪</button>
+        <p id="follow-status" class="form-status" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <section class="panel public-panel" aria-labelledby="public-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">固定月報・資料期結束至少 30 天後</p>
+          <h2 id="public-title">公開回報摘要</h2>
+        </div>
+        <p id="public-updated" class="status-text"></p>
+      </div>
+      <p class="small-note">只公開村里級月份總量；未滿 300 戶的村里不單獨列出，只併入同鄉鎮市區其他小村里的合計（至少 2 個村里、合計 300 戶以上才公開）。至少 5 筆且分布在至少 3 個日期才列入，月份結束至少 30 天後才有資格公開。每個單位每月只發布一次，不列日期、類型、時段或個別處理結果。選了縣市後只顯示該縣市。這是居民回報摘要，不是違規認定或里別排名。</p>
+      <div id="public-records" class="record-list" aria-live="polite"><p class="empty">目前沒有符合公開門檻的資料。</p></div>
+      <p id="public-copy-status" class="form-status" aria-live="polite"></p>
+    </section>
+
+    <details class="method panel">
+      <summary>資料與方法</summary>
+      <p>村里界取自內政部國土測繪中心村里界（2026 年 8 月版，經開源專案 pdmaptw 簡化，依政府資料開放授權條款使用）；村里名稱與戶數取自內政部戶政司 115 年 10 月村里戶數統計。戶數只用來確認每個公開單位夠大，不代表回報樣本數。</p>
+      <p>各縣市警察局檢舉連結依內政部警政署與花蓮縣警察局公布的連結表逐一確認。資料查詢日期：2026-12-13。<a href="https://data.gov.tw/dataset/7438" target="_blank" rel="noopener noreferrer">內政部村里界圖</a>、<a href="https://www.ris.gov.tw/" target="_blank" rel="noopener noreferrer">內政部戶政司人口統計資料</a>、<a href="https://github.com/plotdb/pdmaptw" target="_blank" rel="noopener noreferrer">pdmaptw</a>、<a href="https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=K0040012" target="_blank" rel="noopener noreferrer">道路交通管理處罰條例</a>。</p>
+    </details>
+  </main>
+
+  <footer class="wrap footer">
+    <a href="../">回黃牌接力板</a>
+    <span>民間整理的居民回報；不是政府服務，也不取代正式報案或檢舉。</span>
+  </footer>
+</body>
+</html>
