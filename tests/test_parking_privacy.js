@@ -211,7 +211,7 @@ test('7. CLI end-to-end: export_parking.js and preflight_parking_privacy.js fail
 });
 
 
-test('8. SQL static contract check: pgcrypto extensions search_path, reviewer views, advisory locks, all 7,781 villages seeded active nationwide, nationwide activation, small-village rollup view', () => {
+test('8. SQL static contract check: pgcrypto extensions search_path, reviewer views, advisory locks, all 7,781 villages seeded inactive until activation, nationwide activation, small-village rollup view', () => {
   const sql = fs.readFileSync(path.join(__dirname, '..', 'supabase', 'parking_setup.sql'), 'utf8');
   assert.ok(!/\bmd5\s*\(/i.test(sql), 'Unsalted md5() must not remain in parking_setup.sql');
   assert.ok(sql.includes('create extension if not exists pgcrypto with schema extensions;'));
@@ -223,7 +223,9 @@ test('8. SQL static contract check: pgcrypto extensions search_path, reviewer vi
   assert.ok(sql.includes("pg_advisory_xact_lock(hashtext('pk-report:' || new.client_fp))"));
   assert.ok(sql.includes('check (households >= 0)'), 'Villages under 30 households must be accepted by the master table');
   const seed = fs.readFileSync(path.join(__dirname, '..', 'supabase', 'parking_villages_seed.sql'), 'utf8');
-  assert.ok(seed.includes('select v.village_id, t.county, t.town, v.village, v.households, true'), 'Seed must insert every village active nationwide by default');
+  assert.ok(seed.includes('select v.village_id, t.county, t.town, v.village, v.households, false'), 'Seed must insert every village inactive; activation is a separate step');
+  assert.ok(sql.includes('active boolean not null default false'));
+  assert.ok(!/set active = true/.test(fs.readFileSync(path.join(__dirname, '..', 'supabase', 'parking_v4_feedback_upgrade.sql'), 'utf8')), 'Upgrade script must not open reporting');
   assert.ok(!/excluded\.active|set active/i.test(seed), 'Re-running the seed must never change active');
   const activate = fs.readFileSync(path.join(__dirname, '..', 'supabase', 'parking_activate_pilot.sql'), 'utf8');
   assert.ok(activate.includes('update public.pk_villages set active = true;'));
@@ -418,15 +420,17 @@ test('13. When state.open is false, #follow-form still binds submit listener and
 });
 
 
-test('14. SQL v4 contract check: multi-round followups (4 rounds, 7-day cooldown, 5-90 days), coarse pk_village_pulse (>=2 distinct sources & dates, 300-household rule), and pk_check_case_status', () => {
+test('14. SQL v4 contract check: multi-round followups (4 rounds, 7-day cooldown, 5-90 days), coarse pk_village_pulse (>=5 reports, >=3 dates, >=3 sources, no issue type, 300-household rule), and pk_check_case_status', () => {
   const sql = fs.readFileSync(path.join(__dirname, '..', 'supabase', 'parking_setup.sql'), 'utf8');
   assert.ok(sql.includes('round_no int not null default 1 check (round_no between 1 and 4)'));
   assert.ok(sql.includes("v_report.created_at + interval '90 days'"));
   assert.ok(sql.includes("v_last_at + interval '7 days'"));
   assert.ok(sql.includes('create or replace function public.pk_village_pulse(p_town_id text)'));
-  assert.ok(sql.includes('having count(*) >= 2 and count(distinct rr.seen_date) >= 2 and count(distinct rr.src_key) >= 2'));
+  assert.ok(sql.includes('having count(*) >= 5 and count(distinct rr.seen_date) >= 3 and count(distinct rr.src_key) >= 3'));
+  assert.ok(sql.includes('null::text as top_issue'), 'Pulse must not reveal issue type');
+  assert.ok(!sql.includes('coalesce(r.client_fp, r.id::text)'), 'Reports without a source fingerprint must not count as distinct sources');
   assert.ok(sql.includes("when a.cnt >= 10 then 'persistent'"));
-  assert.ok(sql.includes("when a.cnt >= 5 then 'active'"));
+  assert.ok(!sql.includes("else 'emerging'"));
   assert.ok(sql.includes('create or replace function public.pk_check_case_status(p_track_code text)'));
   assert.ok(sql.includes('grant execute on function public.pk_village_pulse(text) to anon, authenticated;'));
   assert.ok(sql.includes('grant execute on function public.pk_check_case_status(text) to anon, authenticated;'));

@@ -85,11 +85,10 @@ const report = (hash, extra = {}) => {
 };
 
 // ── 全台 7,781 村里預設全面開放 ──
-await expectOk('T01 安裝後全台 22 縣市 7,781 個村里即全面啟用（無試辦先行）', () => db.query(`select count(*)::int n, count(*) filter (where active)::int a, count(distinct county)::int c, count(*) filter (where households < 30)::int tiny from public.pk_villages`), (r) => r.rows[0].n === 7781 && r.rows[0].a === 7781 && r.rows[0].c === 22 && r.rows[0].tiny === 4);
-await db.exec(`update public.pk_villages set active = false where village_id = '63000030040'`);
-await expectDenied('T02 手動暫停收件的村里會攔截訪客回報', () => as('anon', '', report(sha(code(1)))), /暫停收件/);
+await expectOk('T01 安裝後全台 7,781 個村里都停用（要另外執行開放 SQL）', () => db.query(`select count(*)::int n, count(*) filter (where active)::int a, count(distinct county)::int c, count(*) filter (where households < 30)::int tiny from public.pk_villages`), (r) => r.rows[0].n === 7781 && r.rows[0].a === 0 && r.rows[0].c === 22 && r.rows[0].tiny === 4);
+await expectDenied('T02 未開放時訪客不能送出回報', () => as('anon', '', report(sha(code(1)))), /暫停收件/);
 await db.exec(readFileSync(join(root, 'parking_activate_pilot.sql'), 'utf8'));
-await expectOk('T03 恢復啟用後全台 22 縣市 7,781 個村里開放（訪客可依鄉鎮市區查）', () => as('anon', '', `select count(distinct county)::int c, count(*)::int n, count(*) filter (where village_id like '63000030%')::int daan from public.pk_villages where active`), (r) => r.rows[0].c === 22 && r.rows[0].n === 7781 && r.rows[0].daan === 53);
+await expectOk('T03 執行開放 SQL 後全台 22 縣市 7,781 個村里開放（訪客可依鄉鎮市區查）', () => as('anon', '', `select count(distinct county)::int c, count(*)::int n, count(*) filter (where village_id like '63000030%')::int daan from public.pk_villages where active`), (r) => r.rows[0].c === 22 && r.rows[0].n === 7781 && r.rows[0].daan === 53);
 await expectDenied('T04 訪客讀不到里戶數欄位', () => as('anon', '', `select households from public.pk_villages`));
 
 // ── 訪客回報 ──
@@ -165,6 +164,25 @@ await expectOk('T51 月彙總每列都是 11 碼（≥300 戶）或 8 碼小村�
     (length(m.area_id) = 11 and exists (select 1 from public.pk_villages v where v.village_id = m.area_id and v.households >= 300))
     or (length(m.area_id) = 8 and not exists (select 1 from public.pk_villages v where v.village_id = m.area_id))
   )`), (r) => r.rows.length === 0);
+
+// ── 村里燈號門檻（負責人 2026-12-14 決定：至少 5 筆、3 天、3 個來源，不顯示問題類型）──
+const pulseRow = (i, day, fp) => `('63000030041','red_line',${taipeiToday} - ${day},'evening','no','not_reported','${sha('pulse' + i)}','approved',${fp === null ? 'null' : `'${fp}'`})`;
+const pulseInsert = (rows) => `insert into public.pk_reports (village_id, issue, seen_date, time_slot, reported_110, police_outcome, track_hash, status, client_fp) values ${rows.join(',')}`;
+const pulse = () => as('anon', '', `select * from public.pk_village_pulse('63000030')`);
+await db.exec(pulseInsert([pulseRow(1, 1, 'fpA'), pulseRow(2, 2, 'fpB'), pulseRow(3, 3, 'fpC'), pulseRow(4, 3, 'fpC')]));
+await expectOk('T52 燈號：4 筆（3 天、3 個來源）不亮', pulse, (r) => !r.rows.some((x) => x.area_id === '63000030041'));
+await db.exec(pulseInsert([pulseRow(5, 2, 'fpA')]));
+await expectOk('T53 燈號：5 筆、3 天、3 個來源才亮，且不顯示問題類型', pulse, (r) => r.rows.some((x) => x.area_id === '63000030041' && x.pulse_tier === 'active' && x.top_issue === null));
+await db.exec(`delete from public.pk_reports where village_id = '63000030041'`);
+await db.exec(pulseInsert([pulseRow(6, 1, 'fpA'), pulseRow(7, 1, 'fpB'), pulseRow(8, 1, 'fpC'), pulseRow(9, 2, 'fpA'), pulseRow(10, 2, 'fpB')]));
+await expectOk('T54 燈號：5 筆但只有 2 天不亮', pulse, (r) => !r.rows.some((x) => x.area_id === '63000030041'));
+await db.exec(`delete from public.pk_reports where village_id = '63000030041'`);
+await db.exec(pulseInsert([pulseRow(11, 1, 'fpA'), pulseRow(12, 2, 'fpA'), pulseRow(13, 3, 'fpB'), pulseRow(14, 4, 'fpB'), pulseRow(15, 5, 'fpA')]));
+await expectOk('T55 燈號：5 筆、5 天但只有 2 個來源不亮', pulse, (r) => !r.rows.some((x) => x.area_id === '63000030041'));
+await db.exec(`delete from public.pk_reports where village_id = '63000030041'`);
+await db.exec(pulseInsert([pulseRow(16, 1, null), pulseRow(17, 2, null), pulseRow(18, 3, null), pulseRow(19, 4, null), pulseRow(20, 5, null)]));
+await expectOk('T56 燈號：沒有來源指紋的回報不算不同來源，不亮', pulse, (r) => !r.rows.some((x) => x.area_id === '63000030041'));
+await db.exec(`delete from public.pk_reports where village_id = '63000030041'`);
 
 // ── 重跑安裝檔 ──
 const pepperBefore = (await db.query(`select value from public.pk_private_config`)).rows[0].value;

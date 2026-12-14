@@ -1,12 +1,12 @@
--- 違停通報後追蹤板：全台 22 縣市・7,781 村里全面開放（schemaVersion 3 + v4 持續追蹤與鄰居共振動態）。範圍：全台 22 縣市、7,781 個村里（內政部 11 碼村里代碼）。
+-- 違停通報後追蹤板：全台 22 縣市・7,781 村里（schemaVersion 3 + v4 持續追蹤與鄰居動態燈號）。範圍：全台 22 縣市、7,781 個村里（內政部 11 碼村里代碼）。
 -- 資料表以 pk_ 開頭；村里主檔另見 supabase/parking_villages_seed.sql（本檔之後執行）。
 -- 由資料庫擁有者在 Supabase SQL Editor 執行；本檔不會連線或修改資料庫。
 -- 前置條件：共用 reviewers 表與 public.is_reviewer() 已由黃牌收件匣 SQL 建立。
--- 全台 7,781 個村里預設全面啟用（active = true），無需試辦先行；若特定村里因維護須暫停收件，可由管理者手動設為 active = false。
+-- 所有村里預設停用（active = false）；照 docs/PARKING_LAUNCH_CHECKLIST.md 測完匯出與測試回報後，再執行 supabase/parking_activate_pilot.sql 開放（負責人 2026-12-14 決定）。
 -- 公開規則：戶數 300 戶以上的村里單獨公開月總數；未滿 300 戶的村里照常收件，但只併入「同鄉鎮市區未滿 300 戶村里合計」公開
 --          （負責人 2026-12-11 決定），且合計至少要涵蓋 2 個村里、300 戶，否則不公開。
 --          村里近期動態燈號（pk_village_pulse）僅輸出粗粒度區間（emerging/active/persistent），不輸出精確筆數或日期，
---          且強制至少 2 個不同來源與跨 2 個日期才亮燈，避免單一事件或差值反推。
+--          且至少 5 筆已審核回報、跨 3 個日期、3 個不同來源才亮燈，不輸出問題類型（負責人 2026-12-14 決定），避免少量回報被反推。
 -- 不收照片、車牌、門牌、精確座標、姓名、電話或自由文字。
 
 -- 1. 確保 pgcrypto 在託管 Supabase（extensions schema）與本機 PG（public schema）皆可解析
@@ -41,7 +41,7 @@ create table if not exists public.pk_villages (
   town text not null,
   village text not null,
   households int not null,
-  active boolean not null default true
+  active boolean not null default false
 );
 alter table public.pk_villages drop constraint if exists pk_villages_households_check;
 alter table public.pk_villages add constraint pk_villages_households_check check (households >= 0);
@@ -252,9 +252,10 @@ grant execute on function public.pk_submit_followup(text, text) to anon, authent
 -- 8b. 村里近期動態燈號（pk_village_pulse）：讓鄰居彼此知道「最近有這件事在發生」，同時守住零個資與防反推紅線
 --     規則：
 --       1) 僅涵蓋 300 戶以上村里，或同鄉鎮市區 >=2 個未滿 300 戶且合計 >=300 戶之小村里合計。
---       2) 僅計算近 30 天（seen_date >= today - 30）已審核（approved）案件，且必須 >=2 個不同來源指紋並跨 >=2 個日期才亮燈。
---       3) 絕不輸出精確筆數，只輸出粗粒度燈號：emerging（2-4 筆）、active（5-9 筆）、persistent（10+ 筆）。
---       4) top_issue 僅在 >=5 筆且單一類型過半時顯示；followup_trend 僅在近 90 天累積 >=3 筆回訪時顯示。
+--       2) 僅計算近 30 天（seen_date >= today - 30）已審核（approved）案件，且必須 >=5 筆、跨 >=3 個日期、>=3 個不同來源指紋才亮燈。
+--          來源只算伺服器記下的來源指紋；拿不到來源（沒有 IP 標頭）的回報不算來源，寧可不亮燈。
+--       3) 絕不輸出精確筆數，只輸出粗粒度燈號：active（5-9 筆）、persistent（10+ 筆）。
+--       4) top_issue 一律為 null（不公開問題類型；欄位保留以相容前端）；followup_trend 僅在近 90 天累積 >=3 筆回訪時顯示。
 create or replace function public.pk_village_pulse(p_town_id text)
 returns table (
   area_id text,
@@ -293,7 +294,7 @@ begin
       r.id,
       r.issue,
       r.seen_date,
-      coalesce(r.client_fp, r.id::text) as src_key
+      r.client_fp as src_key
     from public.pk_reports r
     join units u on u.village_id = r.village_id
     where r.status = 'approved'
@@ -310,7 +311,7 @@ begin
       count(*) filter (where rr.issue = 'other_obstruction')::int as c_other
     from recent_reports rr
     group by rr.unit_area_id
-    having count(*) >= 2 and count(distinct rr.seen_date) >= 2 and count(distinct rr.src_key) >= 2
+    having count(*) >= 5 and count(distinct rr.seen_date) >= 3 and count(distinct rr.src_key) >= 3
   ), latest_fu as (
     select distinct on (f.report_id)
       u.unit_area_id,
@@ -334,17 +335,9 @@ begin
     a.unit_area_id as area_id,
     case
       when a.cnt >= 10 then 'persistent'
-      when a.cnt >= 5 then 'active'
-      else 'emerging'
+      else 'active'
     end as pulse_tier,
-    case
-      when a.cnt < 5 then null
-      when a.c_red * 2 >= a.cnt then 'red_line'
-      when a.c_home * 2 >= a.cnt then 'home_object'
-      when a.c_space * 2 >= a.cnt then 'space_hogging'
-      when a.c_other * 2 >= a.cnt then 'other_obstruction'
-      else null
-    end as top_issue,
+    null::text as top_issue,
     case
       when coalesce(fa.fu_cnt, 0) < 3 then 'collecting'
       when fa.fu_still * 2 >= fa.fu_cnt then 'mostly_still_there'
