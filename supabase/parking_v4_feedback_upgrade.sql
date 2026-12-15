@@ -1,7 +1,7 @@
 -- 違停通報後追蹤板 v4 無痛升級腳本（適用於已執行過舊版 parking_setup.sql 的 Supabase 資料庫）
 -- 功能：
 --   1. pk_followups 支援每案第 5–90 天最多 4 輪持續追蹤（每輪間隔 >= 7 天）
---   2. 新增 pk_village_pulse(p_town_id)：粗粒度鄰居動態燈號（>=2 不同來源、>=2 日期、無精確筆數、遵守 300 戶保護）
+--   2. 新增 pk_village_pulse(p_town_id)：粗粒度鄰居動態燈號（>=5 筆、>=3 日期、>=3 不同來源、無精確筆數、不顯示問題類型、遵守 300 戶保護）
 --   3. 新增 pk_check_case_status(p_track_code)：憑 43 碼追蹤碼查詢個人審核進度、回訪資格與同村里鄰居共振狀態
 -- 本腳本可安全重複執行（idempotent），不刪除既有資料。
 
@@ -36,5 +36,4 @@ grant select on public.pk_followups_review to authenticated;
 --   - public.pk_village_pulse(text)
 --   - public.pk_check_case_status(text)
 
--- 4. 確保全台 22 縣市・7,781 個村里全部啟用（無試辦先行）
-update public.pk_villages set active = true;
+-- 本腳本不改動 active。開放收件請照 docs/PARKING_LAUNCH_CHECKLIST.md 另外執行 supabase/parking_activate_pilot.sql。

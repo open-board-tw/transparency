@@ -145,7 +145,7 @@ function main() {
   const sql = `-- 違停通報後追蹤板：全台村里主檔種子（${rows.length} 個村里、${areas.counties.length} 個縣市、${townLines.length} 個鄉鎮市區）。
 -- 由 scripts/build_parking_areas.js 產生，請勿手改；內容與 parking/data/areas.json 相同。
 -- 戶數：${areas.householdsSource}。名稱字形以內政部村里界資料為準。
--- 先執行 supabase/parking_setup.sql，再在 Supabase SQL Editor 貼上執行本檔。可重跑：只更新名稱與戶數，新加入的村里一律全面啟用（active = true），重跑時不覆寫既有 active。
+-- 先執行 supabase/parking_setup.sql，再在 Supabase SQL Editor 貼上執行本檔。可重跑：只更新名稱與戶數，不會改動 active（新加入的村里一律停用，開放另執行 parking_activate_pilot.sql）。
 with towns as (
   select split_part(l, ',', 1) as town_id, split_part(l, ',', 2) as county, split_part(l, ',', 3) as town
   from regexp_split_to_table($towns$
@@ -160,7 +160,7 @@ $villages$, '\\n') as l
   where l <> ''
 )
 insert into public.pk_villages (village_id, county, town, village, households, active)
-select v.village_id, t.county, t.town, v.village, v.households, true
+select v.village_id, t.county, t.town, v.village, v.households, false
 from villages v
 join towns t on t.town_id = left(v.village_id, 8)
 on conflict (village_id) do update
