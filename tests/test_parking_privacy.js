@@ -301,13 +301,21 @@ test('9. Export sends new sb_secret_ keys only in the apikey header (same as exp
   assert.ok(/replace\(\/sb_secret_/.test(src), 'Error details must redact keys');
 });
 
-test('12. Every county has an https police reporting link, and the page shows it only via DOM text (no innerHTML)', () => {
+test('12. Every county has an https police reporting link or a no-link 110 notice, and the page shows it only via DOM text (no innerHTML)', () => {
   const root = path.join(__dirname, '..');
   const js = fs.readFileSync(path.join(root, 'parking', 'parking.js'), 'utf8');
   const areas = JSON.parse(fs.readFileSync(path.join(root, 'parking', 'data', 'areas.json'), 'utf8'));
   const block = js.slice(js.indexOf('const POLICE_LINKS'), js.indexOf('});', js.indexOf('const POLICE_LINKS')));
   const links = [...block.matchAll(/'(\d{5})': \['([^']+)', '([^']+)'\]/g)];
-  assert.deepStrictEqual(links.map((m) => m[1]).sort(), areas.counties.map((c) => c.id).sort());
+  const noLinkBlock = js.slice(js.indexOf('const POLICE_NO_LINK'), js.indexOf('});', js.indexOf('const POLICE_NO_LINK')));
+  const noLinks = [...noLinkBlock.matchAll(/'(\d{5})': '([^']+)'/g)];
+  for (const [, , text] of noLinks) {
+    assert.ok(text.includes('110'), 'A county without a link must tell residents to call 110');
+    assert.ok(!/https?:/.test(text), 'A no-link notice must not contain a URL');
+  }
+  const linked = links.map((m) => m[1]);
+  assert.ok(!noLinks.some((m) => linked.includes(m[1])), 'A county cannot have both a link and a no-link notice');
+  assert.deepStrictEqual([...linked, ...noLinks.map((m) => m[1])].sort(), areas.counties.map((c) => c.id).sort());
   for (const [, , name, url] of links) {
     const u = new URL(url);
     assert.strictEqual(u.protocol, 'https:', `${name} must use https`);

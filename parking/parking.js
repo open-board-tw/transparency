@@ -61,7 +61,8 @@
   });
 
   // 各縣市警察局交通違規檢舉入口（2026-12-11 依警政署保二總隊與花蓮縣警察局的官方連結表逐一開啟確認；
-  // 2026-12-13 校正：雲林縣原舊網域 www.ylhpb.gov.tw DNS 失效，已改為官方現行檢舉系統 https://trv.ylhpb.gov.tw/；南投等海外逾時站保留官方網域待台灣網路實測）
+  // 2026-12-13 校正：雲林縣原舊網域 www.ylhpb.gov.tw DNS 失效，已改為官方現行檢舉系統 https://trv.ylhpb.gov.tw/；
+  // 2026-12-20：南投縣警察局檢舉網站在台灣的 Chrome 出現憑證錯誤（NET::ERR_CERT_AUTHORITY_INVALID），負責人決定暫不放連結，改列在 POLICE_NO_LINK）
   const POLICE_LINKS = Object.freeze({
     '63000': ['臺北市政府警察局交通違規檢舉系統', 'https://prsweb.tcpd.gov.tw/'],
     '65000': ['新北市政府警察局交通違規檢舉系統', 'https://tvrs.ntpd.gov.tw/Home/Report'],
@@ -74,7 +75,6 @@
     '10004': ['新竹縣政府警察局民眾檢舉交通違規系統', 'https://traffic.hchpb.gov.tw/'],
     '10005': ['苗栗縣警察局交通違規檢舉專區', 'https://trv.mpb.gov.tw/'],
     '10007': ['彰化縣警察局交通違規檢舉', 'https://traffic.chpb.gov.tw/ViolatePetition/C005400'],
-    '10008': ['南投縣政府警察局交通違規檢舉專區', 'https://jiaowei.ncpb.gov.tw/sc11/rwd/rincase1.aspx'],
     '10009': ['雲林縣警察局交通違規檢舉專區', 'https://trv.ylhpb.gov.tw/'],
     '10020': ['嘉義市警察局線上違規檢舉系統', 'https://trn.ccpb.gov.tw/'],
     '10010': ['嘉義縣警察局交通違規檢舉專區', 'https://www.cypd.gov.tw/TrafficMailbox/f21e7f75-04e2-082d-d2ae-1d038340ed7b'],
@@ -85,6 +85,11 @@
     '10016': ['澎湖縣政府警察局交通違規檢舉信箱', 'https://www.phpb.gov.tw/home.jsp?id=404'],
     '09020': ['金門縣警察局交通違規檢舉專區', 'https://kpb.kinmen.gov.tw/Content_List.aspx?n=40C0F63E039C5390'],
     '09007': ['連江縣警察局交通違規檢舉專區', 'https://www.lchpd.gov.tw/Chhtml/content/2668']
+  });
+
+  // 檢舉網站暫時無法安全開啟的縣市：只顯示文字，不放連結，避免居民習慣點過瀏覽器的安全警告。
+  const POLICE_NO_LINK = Object.freeze({
+    '10008': '南投縣：違規當下請撥 110，或洽南投縣政府警察局辦理交通違規檢舉。'
   });
 
   const state = {
@@ -326,6 +331,10 @@
     const holder = $('#police-link');
     if (!holder) return;
     holder.replaceChildren();
+    if (POLICE_NO_LINK[state.county]) {
+      holder.textContent = POLICE_NO_LINK[state.county];
+      return;
+    }
     const entry = POLICE_LINKS[state.county];
     if (!entry) {
       holder.textContent = '符合道交條例第 7 條之 1 之正式交通違規檢舉請使用各縣市警察局的檢舉系統；選了縣市後這裡會顯示連結。';
