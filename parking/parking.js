@@ -63,13 +63,14 @@
   // 各縣市警察局交通違規檢舉入口（2026-12-11 依警政署保二總隊與花蓮縣警察局的官方連結表逐一開啟確認；
   // 2026-12-13 校正：雲林縣原舊網域 www.ylhpb.gov.tw DNS 失效，已改為官方現行檢舉系統 https://trv.ylhpb.gov.tw/；
   // 2026-12-20：南投縣警察局檢舉網站在台灣的 Chrome 出現憑證錯誤（NET::ERR_CERT_AUTHORITY_INVALID），負責人決定暫不放連結，改列在 POLICE_NO_LINK）
+  // 2026-12-21：高雄改連交通違規檢舉聲明頁（WO-1242 台灣實測）
   const POLICE_LINKS = Object.freeze({
     '63000': ['臺北市政府警察局交通違規檢舉系統', 'https://prsweb.tcpd.gov.tw/'],
     '65000': ['新北市政府警察局交通違規檢舉系統', 'https://tvrs.ntpd.gov.tw/Home/Report'],
     '68000': ['桃園市政府警察局交通違規檢舉專區', 'https://tvrweb.typd.gov.tw:3444/'],
     '66000': ['臺中市政府警察局民眾檢舉網站', 'https://tvrweb.police.taichung.gov.tw/'],
     '67000': ['臺南市政府警察局交通檢舉信箱', 'https://www.tnpd.gov.tw/TrafficMailbox/Index/b591d651-e97c-70ae-1e46-b8b0a7d23064'],
-    '64000': ['高雄市政府警察局警政信箱（交通違規檢舉）', 'https://policemail.kcg.gov.tw/Index.aspx'],
+    '64000': ['高雄市政府警察局警政信箱（交通違規檢舉聲明）', 'https://policemail.kcg.gov.tw/Statement.aspx'],
     '10017': ['基隆市警察局交通違規檢舉專區', 'https://tptv.klg.gov.tw/reportcase/index.aspx'],
     '10018': ['新竹市警察局交通違規檢舉專區', 'https://tra2.hccp.gov.tw/new/'],
     '10004': ['新竹縣政府警察局民眾檢舉交通違規系統', 'https://traffic.hchpb.gov.tw/'],
