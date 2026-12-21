@@ -17,7 +17,7 @@
     "test:parking": "node tests/test_parking_privacy.js",
     "preflight:parking": "node scripts/preflight_parking_privacy.js --public parking/data/public.json --frontend-dir parking",
     "normalize": "node scripts/normalize_ledger.js public_ledger.json",
-    "audit:html": "node scripts/audit_html_security.js index.html && node scripts/audit_html_security.js tools.html && node scripts/audit_html_security.js submit.html && node scripts/audit_html_security.js parking/index.html",
+    "audit:html": "node scripts/audit_html_security.js index.html && node scripts/audit_html_security.js tools.html && node scripts/audit_html_security.js submit.html && node scripts/audit_html_security.js parking/index.html && node scripts/audit_html_security.js parking/legal.html",
     "modular:verify": "node scripts/modularize.js --verify-roundtrip",
     "metrics": "node scripts/repo_metrics.js",
     "health": "node scripts/generate_health_report.js",

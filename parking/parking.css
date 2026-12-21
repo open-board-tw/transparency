@@ -148,3 +148,8 @@ fieldset.field { border: 0; padding: 0; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; } }
 .map-frame #map-help { margin: 0; padding: 8px 12px 12px; }
+
+/* 停車前先看（legal.html）：22 縣市表格 */
+.table-scroll { overflow-x: auto; }
+.table-scroll table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.table-scroll th, .table-scroll td { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
